@@ -1,0 +1,31 @@
+---
+title: "Why agentic systems need an audit trail"
+summary: >-
+  Notes on making autonomous agents trustworthy: log the reasoning, not
+  just the result, and make every claim traceable to a source.
+date: "2026-11-08"
+tags: ["Agentic AI", "Engineering Practice"]
+readingTime: 6
+draft: false
+---
+
+An agent that answers questions is a demo. An agent whose answers can
+be *checked* is a product. The difference is the audit trail: a
+structured record of what the agent did, why, and which evidence it
+rested each conclusion on.
+
+Three practices made this real for me:
+
+1. **Log the plan, not just the output.** When a conclusion is wrong,
+   the plan shows *where* it went wrong. Without it you only know
+   *that* it did.
+2. **Citations are the contract.** Every factual claim in a generated
+   brief maps to a retrievable source. If the mapping is missing, the
+   claim does not ship.
+3. **Uncertainty should decompose.** A good agent asked a fuzzy
+   question splits it into sharper ones instead of guessing on the
+   vague original.
+
+The pattern generalizes: systems that expose their reasoning earn
+trust faster than systems that are merely accurate. Inspectability is
+a feature, not diagnostics.

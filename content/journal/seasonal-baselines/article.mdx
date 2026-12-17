@@ -1,0 +1,28 @@
+---
+title: "Modeling 'normal' when normal is seasonal"
+summary: >-
+  Time-series baselines for anomaly detection must respect cycles:
+  an eight o'clock spike is not an anomaly if eight o'clock always spikes.
+date: "2026-09-21"
+tags: ["Intelligent Systems", "Time Series"]
+readingTime: 5
+draft: false
+---
+
+The naive approach to anomaly detection -- flag whatever exceeds the
+mean by three sigma -- fails on anything periodic. The morning peak of
+a business process looks anomalous to a model that forgot that
+mornings exist.
+
+What worked instead:
+
+- **Baseline per phase.** Model normal *per hour-of-day and
+  day-of-week bucket*, so each instant is compared against its own kind.
+- **Deviation, not absolutes.** Score distance from the *expected
+  band*, which adapts as the process itself drifts over months.
+- **Alerts must carry context.** "Approval cycle time is 4x the
+  10:00--11:00 baseline, which held for 30 days" is actionable.
+  "Metric high" is not.
+
+The deeper lesson: in monitoring systems, the model is the easy part.
+The hard part is deciding what the human sees when the model speaks.

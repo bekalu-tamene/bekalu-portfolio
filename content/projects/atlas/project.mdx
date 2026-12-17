@@ -1,0 +1,36 @@
+---
+title: "Atlas: Autonomous Research Agent"
+summary: >-
+  A multi-agent system that plans, searches, reads, and synthesizes
+  sources into cited research briefs with a verifiable audit trail.
+status: "active"
+role: "Architect & Lead Engineer"
+timeline: "2026"
+tags: ["Agentic AI", "LLM Systems", "Python"]
+links:
+  repo: https://github.com/bekalutamene/atlas
+featured: true
+order: 1
+draft: false
+---
+
+## What it does
+
+Atlas is an autonomous research agent. Given a question, it plans a
+search strategy, retrieves sources, reads them critically, and writes a
+synthesized brief **with citations back to every claim** -- so a human
+can verify what the machine concluded and why.
+
+## How it works
+
+The core loop is plan -> retrieve -> read -> synthesize, with each step
+logged into an audit trail. When the agent is unsure, it decomposes the
+question further instead of guessing. Every brief ships with a
+structured citation list mapping claims to sources.
+
+## What I learned
+
+Agentic systems fail at the edges, not the center: the hard parts were
+context window discipline, graceful degradation when a source is
+unreachable, and making the system's reasoning inspectable enough that
+a human trusts the output.

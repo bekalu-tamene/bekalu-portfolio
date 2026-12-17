@@ -1,0 +1,33 @@
+---
+title: "Cogsworth: Process Intelligence Engine"
+summary: >-
+  An automation platform that watches business processes, learns their
+  rhythms, and flags anomalies before they become incidents.
+status: "completed"
+role: "ML Engineer"
+timeline: "2025 - 2026"
+tags: ["Intelligent Systems", "Time Series", "Automation"]
+featured: true
+order: 2
+draft: false
+---
+
+## What it does
+
+Cogsworth instruments repetitive business processes -- approvals,
+handoffs, scheduled jobs -- and builds a statistical model of what
+"normal" looks like. When a process deviates, the engine raises an
+anomaly with enough context for a human to act in minutes, not days.
+
+## How it works
+
+Event streams are aggregated into per-process baselines with
+seasonality awareness. Deviation scoring runs continuously; alerts
+carry the affected window, the expected range, and a link to the
+underlying events. Everything is explainable by design: no black-box
+scores.
+
+## What I learned
+
+Anomaly detection is 20% math and 80% presentation. The model was easy
+to tune once alerts carried the *why* alongside the *what*.

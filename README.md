@@ -39,16 +39,46 @@ Node.js >= 20.9.0 is required (`engines` field enforces it at install time on mo
 bekalu-portfolio/
 ├── app/                  # Next.js App Router: routes, layout, global styles
 │   ├── layout.tsx        # Root layout: fonts, base metadata, <body> shell
-│   ├── page.tsx          # Home route (Phase 1 placeholder content)
-│   └── globals.css       # Design token foundation (single source of truth)
+│   ├── page.tsx          # Home route
+│   ├── globals.css       # Design tokens + MDX body typography
+│   ├── work/             # /work (index + [slug]) -- Phase 2
+│   └── journal/          # /journal (index + [slug]) -- Phase 2
+├── content/              # The site's writing: projects and articles -- Phase 2
+│   ├── projects/<slug>/project.mdx
+│   └── journal/<slug>/article.mdx
 ├── docs/                 # Teaching and phase documentation
-│   └── PHASE-01-LEARNING.md
-├── lib/                  # Shared code
+├── lib/
+│   ├── content/          # Content engine: schemas, MDX renderer, registry
 │   └── tokens.css.md     # Design token reference (documentation)
+├── scripts/
+│   ├── new-project.mjs   # npm run new:project -- <slug> [title]
+│   └── new-article.mjs   # npm run new:article -- <slug> [title]
 └── config files at root  # package.json, tsconfig.json, next.config.ts, ...
 ```
 
-Directories for later phases (`components/`, `features/`, `content/`, `scripts/`, `types/`, `tests/`, `public/`) are created by the phases that fill them — the specification forbids empty folders with no purpose, and Git cannot track empty directories anyway.
+Directories for later phases (`components/`, `features/`, `public/`, `types/`, `tests/`) are created by the phases that fill them — the specification forbids empty folders with no purpose, and Git cannot track empty directories anyway.
+
+## Writing content (Phase 2)
+
+The site reads two content trees; publishing is a file edit, not a deploy:
+
+- **Project:** `content/projects/<slug>/project.mdx` — frontmatter
+  (title, summary, status, role, timeline, tags, links, featured, order,
+  draft) + Markdown/MDX body.
+- **Article:** `content/journal/<slug>/article.mdx` — frontmatter
+  (title, summary, date, tags, readingTime, draft) + body.
+
+Frontmatter is validated at build time against the Zod schemas in
+`lib/content/schemas.ts` — a typo (or an unknown key, or a malformed URL)
+fails `next build` naming the file and the exact problem. `draft: true`
+hides an entry from production but keeps it visible in `npm run dev`.
+
+Scaffold a new entry:
+
+```powershell
+npm run new:project -- my-system "My System"
+npm run new:article -- some-insight "Some Insight"
+```
 
 ## Design tokens
 
@@ -80,4 +110,5 @@ Production hosting is Vercel: import the GitHub repo, Vercel detects Next.js, ev
 
 ## Development log
 
-- **Phase 1 — Foundation and project initialization** (this state): scaffold, strict TypeScript, Tailwind v4 + design tokens, ESLint, fonts, root layout, home route, Git initialization.
+- **Phase 1 — Foundation and project initialization**: scaffold, strict TypeScript, Tailwind v4 + design tokens, ESLint, fonts, root layout, home route, Git initialization.
+- **Phase 2 — Content engine and publishing system** (this state): MDX pipeline (`@mdx-js/mdx` + remark-gfm + rehype-slug), Zod frontmatter validation, content registry (`lib/content/`), `/work` and `/journal` routes with static generation, MDX body typography, scaffolders (`npm run new:project` / `new:article`), sample content.
