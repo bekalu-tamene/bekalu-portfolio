@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getAllProjects, getProject } from "@/lib/content/registry";
+import { PageShell } from "@/components/ui/page-shell";
+import { TitleBlock } from "@/components/projects/title-block";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -27,59 +29,90 @@ export default async function ProjectPage({ params }: PageProps) {
   const project = await getProject(slug);
   if (!project) notFound();
 
+  // Prev/next navigation across the full (sorted) project index --
+  // the registry's sort order defines the sequence, so this stays
+  // correct automatically as projects are added (spec s12.20).
+  const all = await getAllProjects();
+  const i = all.findIndex((p) => p.slug === slug);
+  const prev = i > 0 ? all[i - 1] : null;
+  const next = i < all.length - 1 ? all[i + 1] : null;
+
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-16">
-      <p className="font-mono text-sm uppercase tracking-widest text-gold">
-        {project.status} - {project.timeline}
-      </p>
-      <h1 className="mt-4 font-display text-4xl font-bold text-ice sm:text-5xl">
-        {project.title}
-      </h1>
-      <p className="mt-4 max-w-2xl text-lg text-muted">{project.summary}</p>
+    <PageShell eyebrow="Case Study" title={project.title} lede={project.summary}>
+      {/* Engineering-drawing title block: the reusable case-study
+          header rendered from frontmatter (spec s12). */}
+      <TitleBlock
+        cells={[
+          { label: "Role", value: project.role },
+          { label: "Timeline", value: project.timeline },
+          { label: "Status", value: project.status },
+          { label: "Stack", value: project.tags.join(", ") },
+        ]}
+      />
 
-      <dl className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-card border border-line bg-surface p-4">
-          <dt className="font-mono text-xs uppercase tracking-wider text-muted">Role</dt>
-          <dd className="mt-1 text-ice">{project.role}</dd>
-        </div>
-        <div className="rounded-card border border-line bg-surface p-4">
-          <dt className="font-mono text-xs uppercase tracking-wider text-muted">Timeline</dt>
-          <dd className="mt-1 text-ice">{project.timeline}</dd>
-        </div>
-        <div className="rounded-card border border-line bg-surface p-4">
-          <dt className="font-mono text-xs uppercase tracking-wider text-muted">Stack</dt>
-          <dd className="mt-1 text-ice">{project.tags.join(", ")}</dd>
-        </div>
-      </dl>
-
-      <div className="mdx-body mt-12 max-w-[44rem]">{project.body}</div>
-
-      {project.links && (project.links.repo || project.links.live) && (
-        <div className="mt-10 flex flex-wrap gap-4">
-          {project.links.repo && (
+      {project.links && (project.links.repo || project.links.live) ? (
+        <div className="mt-6 flex flex-wrap gap-4">
+          {project.links.repo ? (
             <a
               href={project.links.repo}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-card border border-line-strong px-5 py-3 font-mono text-sm uppercase tracking-wider text-ice transition-colors duration-fast hover:border-blue"
+              className="rounded-card border border-line-strong px-5 py-2.5 font-mono text-sm uppercase tracking-wider text-ice transition-colors duration-fast hover:border-blue"
             >
-              Repository
+              Repository ↗
             </a>
-          )}
-          {project.links.live && (
+          ) : null}
+          {project.links.live ? (
             <a
               href={project.links.live}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-card bg-gold px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-navy transition-colors duration-fast hover:bg-gold-strong"
+              className="rounded-card bg-gold px-5 py-2.5 font-mono text-sm font-semibold uppercase tracking-wider text-navy transition-colors duration-fast hover:bg-gold-strong"
             >
-              Live
+              Live ↗
             </a>
-          )}
+          ) : null}
         </div>
-      )}
+      ) : null}
 
-      <div className="mt-14">
+      <div className="mdx-body mt-12 max-w-(--container-prose)">{project.body}</div>
+
+      {/* Prev / next project navigation (spec s12.20). */}
+      <nav
+        aria-label="Project navigation"
+        className="mt-16 grid border-t border-line pt-8 sm:grid-cols-2"
+      >
+        {prev ? (
+          <Link
+            href={`/work/${prev.slug}`}
+            className="group me-4 border border-line p-4 transition-colors duration-fast hover:border-blue sm:col-start-1"
+          >
+            <p className="font-mono text-xs uppercase tracking-wider text-muted">
+              ← Previous
+            </p>
+            <p className="mt-2 font-display text-lg font-bold text-ice group-hover:text-blue">
+              {prev.title}
+            </p>
+          </Link>
+        ) : (
+          <p className="hidden sm:col-start-1 sm:block" aria-hidden="true" />
+        )}
+        {next ? (
+          <Link
+            href={`/work/${next.slug}`}
+            className="group mt-4 border border-line p-4 text-end transition-colors duration-fast hover:border-blue sm:col-start-2 sm:mt-0"
+          >
+            <p className="font-mono text-xs uppercase tracking-wider text-muted">
+              Next →
+            </p>
+            <p className="mt-2 font-display text-lg font-bold text-ice group-hover:text-blue">
+              {next.title}
+            </p>
+          </Link>
+        ) : null}
+      </nav>
+
+      <div className="mt-12">
         <Link
           href="/work"
           className="font-mono text-sm uppercase tracking-wider text-muted transition-colors duration-fast hover:text-blue"
@@ -87,6 +120,6 @@ export default async function ProjectPage({ params }: PageProps) {
           ← All work
         </Link>
       </div>
-    </main>
+    </PageShell>
   );
 }

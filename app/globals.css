@@ -68,6 +68,150 @@
 }
 
 /* ============================================================
+   PHASE 3 — SITE STRUCTURE LAYER
+   ------------------------------------------------------------
+   Rules for the structural components (nav, footer, section
+   headers, index rows, forms). One design law governs them all:
+
+   LINE, NOT BOX. This site builds hierarchy with 1px rules,
+   numbered mono labels, and whitespace -- the visual language of
+   engineering drawings -- not filled cards, glows, gradients,
+   or glassmorphism (spec s5: the design must feel engineered,
+   not assembled from generic components).
+
+   Gold is reserved for identity moments (index numerals, rules,
+   punctuation accents). Blue is reserved for interaction states.
+   ============================================================ */
+
+/* Site header: fixed hairline at the bottom edge of the nav bar,
+   background matched to the page so it reads as structure, not box. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  background-color: var(--color-navy);
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* Blueprint grid backdrop for the hero: a drafting-paper grid drawn
+   with two linear-gradient hairlines. Static, cheap, restrained. */
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  background-size: 5rem 5rem;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 85%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 85%);
+}
+
+/* Section header: the numbered index that stamps every section
+   (01 / WORK, 02 / JOURNAL...). Gold numeral, hairline extending,
+   mono label. This one element carries most of the site identity. */
+.section-rule {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 0.75rem;
+}
+.section-rule .numeral {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: var(--color-gold);
+}
+.section-rule .label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-muted);
+}
+
+/* Index rows (project/article listings): a table-of-contents row,
+   not a card. Divider hairlines; generous row height for touch;
+   the row itself is the link target (its inner link is the
+   accessible one; the stretched-link overlay covers the row). */
+.index-row {
+  position: relative;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--color-line);
+}
+.index-row:hover .row-title,
+.index-row:focus-within .row-title {
+  color: var(--color-blue);
+}
+.index-row .row-marker {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  transition: color var(--duration-fast) var(--ease-out-soft);
+}
+.index-row:hover .row-marker {
+  color: var(--color-gold);
+}
+
+/* Case-study title block: an engineering drawing's title block.
+   A bordered metadata grid at the top of every project page. */
+.titleblock {
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+.titleblock-cell {
+  padding: 1rem 1.25rem;
+}
+.titleblock-cell + .titleblock-cell {
+  border-top: 1px solid var(--color-line);
+}
+@media (min-width: 768px) {
+  .titleblock-cell + .titleblock-cell {
+    border-top: none;
+    border-left: 1px solid var(--color-line);
+  }
+}
+
+/* Underline inputs: the form language. A single hairline that
+   thickens to blue on focus -- nothing boxy until you interact. */
+.field-line {
+  border: none;
+  border-bottom: 1px solid var(--color-line-strong);
+  background: transparent;
+  padding: 0.75rem 0;
+  width: 100%;
+  color: var(--color-ice);
+  transition: border-color var(--duration-fast) var(--ease-out-soft);
+}
+.field-line::placeholder {
+  color: var(--color-muted);
+  opacity: 0.7;
+}
+.field-line:focus {
+  border-bottom-color: var(--color-blue);
+  outline: none;
+}
+
+/* Footer colophon: the closing strip, kept quiet and typographic. */
+.site-footer {
+  border-top: 1px solid var(--color-line);
+}
+
+/* The mobile nav: a native <details> disclosure. No JS needed, no
+   focus traps to get wrong, works with keyboard and screen readers
+   out of the box (spec s10: mobile navigation experience). */
+.mobile-nav summary {
+  cursor: pointer;
+  list-style: none;
+}
+.mobile-nav summary::-webkit-details-marker {
+  display: none;
+}
+.mobile-nav[open] {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* ============================================================
    BASE LAYER
    ============================================================ */
 
