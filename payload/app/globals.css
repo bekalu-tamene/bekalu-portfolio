@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* ============================================================
+   DESIGN TOKEN FOUNDATION — Phase 1
+   ------------------------------------------------------------
+   Single source of truth for the visual identity defined in the
+   master specification (Part II, section 5). Components read these
+   tokens; they never invent their own colors or spacing values.
+
+   Tailwind v4 turns every --color-* / --font-* / --shadow-* key
+   below into a real utility class (bg-navy, text-ice, border-line,
+   font-display, ...) so templates stay token-bound and a global
+   redesign means editing this one file.
+   ============================================================ */
+
+@theme {
+  /* --- Surfaces & foundation --- */
+  --color-navy: #080d18; /* deep navy base */
+  --color-surface: #111a2a; /* raised surface */
+  --color-elevated: #1a2538; /* elevated cards */
+  --color-ice: #f0f4fa; /* ice white (primary text) */
+
+  /* --- Brand accents --- */
+  --color-gold: #c7a45c; /* metallic gold identity accent */
+  --color-gold-strong: #d9bc79; /* hover / emphasis gold */
+  --color-blue: #4a9eff; /* electric blue technical lighting */
+  --color-blue-deep: #2f6fd4; /* deep blue for gradients */
+
+  /* --- Text & lines --- */
+  --color-muted: #9aa9bd; /* secondary text */
+  --color-line: rgba(154, 169, 189, 0.16); /* subtle border */
+  --color-line-strong: rgba(154, 193, 255, 0.35); /* emphatic border */
+
+  /* --- Typography ---
+     next/font exposes each family as a CSS variable on <html>;
+     these keys bind them into the Tailwind font utilities. */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* --- Spacing (rem-based) --- */
+  --spacing-section: 5rem; /* major section separation */
+
+  /* --- Radii: "rounded but professional" --- */
+  --radius-card: 0.75rem;
+  --radius-pill: 9999px;
+
+  /* --- Shadows & glows (restrained) --- */
+  --shadow-card: 0 4px 24px 0 rgba(0, 0, 0, 0.35);
+  --glow-gold: 0 0 16px 1px rgba(199, 164, 92, 0.35);
+  --glow-blue: 0 0 20px 2px rgba(74, 158, 255, 0.3);
+
+  /* --- Motion --- */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 450ms;
+  --ease-out-soft: cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* --- Z-index conventions (documented ceiling per layer) --- */
+  --z-content: 1;
+  --z-nav: 20;
+  --z-backdrop: 30;
+  --z-overlay: 40;
+
+  /* --- Layout --- */
+  --container-prose: 44rem; /* article reading width */
+  --container-page: 76rem; /* max page width */
+}
+
+/* ============================================================
+   BASE LAYER
+   ============================================================ */
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-navy);
+  color: var(--color-ice);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus states are an accessibility requirement (Part XII, s43).
+   The design direction is honored with brand-colored rings. */
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+/* Reduced motion is honored globally (Part VIII, s27; Part XII, s43). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
