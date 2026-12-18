@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { Component, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 
 import type { NodeProject } from "./nodes";
@@ -51,6 +51,47 @@ function useMounted() {
   );
 }
 
+/** One-time WebGL capability probe (startup half of the fallback): runs
+ *  on the client after mount, destroys its probe context via
+ *  WEBGL_lose_context so no GPU resource leaks just to answer yes/no,
+ *  and caches the result on window so the store never re-probes. */
+function hasWebGL(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    if (gl) {
+      const lose = gl.getExtension("WEBGL_lose_context");
+      lose?.loseContext();
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function subscribeToWebGL() {
+  return () => {};
+}
+
+function getWebGLSnapshot(): boolean {
+  const w = window as typeof window & { __webglProbe?: boolean };
+  if (w.__webglProbe === undefined) w.__webglProbe = hasWebGL();
+  return w.__webglProbe;
+}
+
+function getServerWebGLSnapshot() {
+  return true;
+}
+
+function useWebGLAvailable() {
+  return useSyncExternalStore(
+    subscribeToWebGL,
+    getWebGLSnapshot,
+    getServerWebGLSnapshot,
+  );
+}
+
 function StaticCoreMark() {
   return (
     <svg
@@ -90,19 +131,57 @@ const IntelligenceCoreCanvas = dynamic(
   },
 );
 
+/** Error boundary (runtime half of the fallback): if the 3D layer ever
+ *  throws at RUNTIME (WebGL context lost later, GPU reset, renderer
+ *  error), React unmounts the failed subtree and the static mark takes
+ *  its place - no uncaught exception, no dead canvas, the rest of the
+ *  page untouched. Together the probe (startup) and this boundary
+ *  (runtime) make WebGL failure a designed state, not an error. */
+class SceneBoundary extends Component<
+  { children: React.ReactNode },
+  { failed: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { failed: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    // one quiet line, not a rethrow: the boundary exists precisely so
+    // the visitor never sees the failure
+    if (typeof console !== "undefined") {
+      console.warn("Intelligence Core: 3D scene disabled -", error);
+    }
+  }
+
+  render() {
+    if (this.state.failed) return <StaticCoreMark />;
+    return this.props.children;
+  }
+}
+
 export function IntelligenceCore({ projects }: { projects: NodeProject[] }) {
   const motionEnabled = useMotionPreference();
   const mounted = useMounted();
+  const webglAvailable = useWebGLAvailable();
+
+  const showScene = mounted && webglAvailable;
 
   return (
     <div className="intelligence-core" aria-hidden="true">
       <div className="intelligence-core__aura" />
       <div className="intelligence-core__canvas">
-        {mounted ? (
-          <IntelligenceCoreCanvas
-            projects={projects}
-            motionEnabled={motionEnabled}
-          />
+        {showScene ? (
+          <SceneBoundary>
+            <IntelligenceCoreCanvas
+              projects={projects}
+              motionEnabled={motionEnabled}
+            />
+          </SceneBoundary>
         ) : (
           <StaticCoreMark />
         )}
