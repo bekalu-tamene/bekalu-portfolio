@@ -1,133 +1,130 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-
 import { core } from "./config";
 import { Nucleus } from "./nucleus";
 import { Rings } from "./rings";
 import { ProjectNodes, type NodeProject } from "./nodes";
-import { Connections, orbitPosition } from "./connections";
+import { Connections } from "./connections";
+import { ParticleField } from "./particles";
 
-/**
- * IntelligenceCoreCanvas -- the full scene in one Canvas.
- *
- * Performance contract (spec s28):
- *   - DPR clamped to [1, tier dpr] -- never native 3x retina
- *   - frameloop pauses when the canvas is off-screen (Invisible)
- *   - mobile tier: no pulse lights, nucleus lattice kept, DPR 1.5
- *   - geometry budget: 1 icosahedron + 2 tori + N octahedra + 8 point
- *     spheres. No shaders, no post-processing.
- *
- * Interaction: the whole scene tilts gently toward the pointer
- * (damped, capped at maxTilt) -- a subtle "instrument responds to
- * you" cue, never a camera hijack.
- */
-
-type Tier = "desktop" | "mobile";
-
-function useTier(): Tier {
-  const [tier, setTier] = useState<Tier>("desktop");
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const update = () => setTier(mq.matches ? "mobile" : "desktop");
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return tier;
-}
-
-/** Damped pointer-follow tilt on the whole scene group. */
-function TiltGroup({ children }: { children: React.ReactNode }) {
+function SceneMotion({
+  children,
+  motionEnabled,
+}: {
+  children: React.ReactNode;
+  motionEnabled: boolean;
+}) {
   const group = useRef<THREE.Group>(null);
-  const target = useRef({ x: 0, y: 0 });
 
-  useFrame((state) => {
-    if (!group.current) return;
-    // normalized pointer -1..1; camera at +Z so pointer.y -> tilt x
-    const px = state.pointer.x;
-    const py = state.pointer.y;
-    target.current.x = py * core.interaction.maxTilt;
-    target.current.y = px * core.interaction.maxTilt;
-    const g = group.current;
-    g.rotation.x += (target.current.x - g.rotation.x) / core.interaction.rotationDamp;
-    g.rotation.y += (target.current.y - g.rotation.y) / core.interaction.rotationDamp;
+  useFrame((state, delta) => {
+    if (!motionEnabled || !group.current) return;
+    const damp = Math.min(delta * core.interaction.rotationDamp, 1);
+    const targetX = state.pointer.y * core.interaction.maxTilt;
+    const targetY = state.pointer.x * core.interaction.maxTilt;
+    group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, targetX, damp);
+    group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, targetY, damp);
   });
 
   return <group ref={group}>{children}</group>;
 }
 
-/** Stops the render loop while the canvas is off-screen (s28): the
- *  browser's IntersectionObserver watches the canvas's own element --
- *  no external container prop, no scroll listeners. */
-function Invisible() {
-  const setFrameloop = useThree((s) => s.setFrameloop);
-  const gl = useThree((s) => s.gl);
+function PauseWhenOffscreen({ motionEnabled }: { motionEnabled: boolean }) {
+  const setFrameloop = useThree((state) => state.setFrameloop);
+  const gl = useThree((state) => state.gl);
+
   useEffect(() => {
-    const el = gl.domElement.parentElement ?? gl.domElement;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setFrameloop("always");
-        } else {
-          setFrameloop("never");
-        }
-      },
-      { threshold: 0.0 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [gl, setFrameloop]);
+    const target = gl.domElement.parentElement ?? gl.domElement;
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) {
+        setFrameloop("never");
+      } else {
+        setFrameloop(motionEnabled ? "always" : "demand");
+      }
+    }, { threshold: 0.01 });
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [gl, motionEnabled, setFrameloop]);
+
   return null;
+}
+
+function StaticCanvasFallback() {
+  return (
+    <svg viewBox="0 0 520 420" className="h-full w-full" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="ai-fallback-glow">
+          <stop offset="0" stopColor="#4a9eff" stopOpacity=".3" />
+          <stop offset="1" stopColor="#4a9eff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="260" cy="210" rx="220" ry="170" fill="url(#ai-fallback-glow)" />
+      <g stroke="#4a9eff" strokeOpacity=".38" strokeWidth="1.5">
+        <path d="M110 105 260 205 410 105M110 315 260 215 410 315M260 205V70M260 215V350" />
+        <path d="M110 105V315M410 105V315" strokeOpacity=".18" />
+      </g>
+      <g fill="#102744" stroke="#4a9eff" strokeWidth="2">
+        <rect x="75" y="80" width="70" height="50" rx="5" />
+        <rect x="375" y="80" width="70" height="50" rx="5" />
+        <rect x="75" y="290" width="70" height="50" rx="5" />
+        <rect x="375" y="290" width="70" height="50" rx="5" />
+      </g>
+      <rect x="190" y="145" width="140" height="130" rx="10" fill="#102744" stroke="#c7a45c" strokeWidth="2" />
+      <rect x="220" y="178" width="80" height="64" rx="5" fill="#174577" stroke="#4a9eff" />
+      <path d="M240 210h40M260 190v40" stroke="#d9bc79" strokeWidth="3" />
+    </svg>
+  );
 }
 
 export function IntelligenceCoreCanvas({
   projects,
+  motionEnabled,
 }: {
   projects: NodeProject[];
+  motionEnabled: boolean;
 }) {
-  const tier = useTier();
-  const pulseCount = tier === "desktop" ? core.pulses.count : 0;
-  const dprMax = tier === "desktop" ? 2 : 1.5;
-
   return (
     <Canvas
       camera={{
         fov: core.camera.fov,
         position: core.camera.position,
         near: 0.1,
-        far: 100,
+        far: 30,
       }}
-      onCreated={({ camera }) => {
-        // R3F v9 applies the camera prop at creation, but the fov
-        // change only reaches the projection matrix after an explicit
-        // update -- without this, the camera silently keeps the R3F
-        // default 75deg fov and the scene renders/raycasts wider than
-        // designed (verified by pixel-position measurement in the
-        // Phase 4 verification run).
-        const c = camera as THREE.PerspectiveCamera;
-        if (c.isPerspectiveCamera && c.fov !== core.camera.fov) {
-          c.fov = core.camera.fov;
-          c.updateProjectionMatrix();
-        }
+      dpr={[1, 1.45]}
+      frameloop={motionEnabled ? "always" : "demand"}
+      gl={{
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+        stencil: false,
+        depth: true,
       }}
-      dpr={[1, dprMax]}
-      frameloop="always"
-      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
-      style={{ position: "absolute", inset: 0 }}
+      fallback={<StaticCanvasFallback />}
+      style={{ position: "absolute", inset: 0, pointerEvents: "auto" }}
+      onCreated={({ gl, camera }) => {
+        gl.setClearColor("#080d18", 0);
+        camera.lookAt(0, 0, 0);
+      }}
     >
-      <Invisible />
-      <TiltGroup>
-        <Nucleus />
-        <Rings />
-        <ProjectNodes projects={projects} />
-        <Connections count={projects.length} pulses={pulseCount} />
-      </TiltGroup>
+      <PauseWhenOffscreen motionEnabled={motionEnabled} />
+      <fog attach="fog" args={["#080d18", 6.5, 12]} />
+      <ambientLight intensity={0.68} />
+      <directionalLight position={[3, 4, 5]} color="#b7d8ff" intensity={1.15} />
+      <pointLight position={[-3, 1, 2]} color="#4a9eff" intensity={1.4} distance={8} />
+      <pointLight position={[2, -2, -2]} color="#c7a45c" intensity={0.75} distance={7} />
+
+      <SceneMotion motionEnabled={motionEnabled}>
+        <ParticleField motionEnabled={motionEnabled} />
+        <Rings motionEnabled={motionEnabled} />
+        <Connections count={Math.min(projects.length, 6)} motionEnabled={motionEnabled} />
+        <Nucleus motionEnabled={motionEnabled} />
+        <ProjectNodes projects={projects} motionEnabled={motionEnabled} />
+      </SceneMotion>
     </Canvas>
   );
 }
-
-export { orbitPosition };
-export type { NodeProject };

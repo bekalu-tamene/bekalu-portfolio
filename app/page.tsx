@@ -45,31 +45,31 @@ export default async function HomePage() {
             output, so the 3D canvas must NOT live inside it (verified
             in the Phase 4 runtime checks). Sibling, not child. */}
         <div className="blueprint-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-y-0 end-0 hidden w-[46%] items-center md:flex">
-          <div className="relative h-[70%] max-h-[560px] w-full">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[390px] opacity-35 md:inset-y-0 md:start-auto md:h-auto md:w-[56%] md:opacity-100">
+          <div className="relative h-full w-full">
             <IntelligenceCore projects={sceneProjects} />
           </div>
         </div>
         <div className="mx-auto w-full max-w-(--container-page) px-6 py-24 md:py-36">
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-gold">
+          <p className="hero-enter hero-enter--1 font-mono text-xs uppercase tracking-[0.25em] text-gold">
             {site.role} <span className="text-muted">/</span> {site.location}
           </p>
-          <h1 className="mt-6 font-display text-5xl font-bold leading-[1.02] tracking-tight text-ice md:text-7xl">
+          <h1 className="hero-enter hero-enter--2 mt-6 font-display text-5xl font-bold leading-[1.02] tracking-tight text-ice md:text-7xl">
             {site.name}
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
+          <p className="hero-enter hero-enter--3 mt-6 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
             I design and build <span className="text-ice">intelligent
             systems</span>, agentic applications, and automation --
             engineered end to end, with the reasoning visible.
           </p>
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs uppercase tracking-wider text-muted">
+          <ul className="hero-enter hero-enter--4 mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs uppercase tracking-wider text-muted">
             {site.specializations.map((s) => (
               <li key={s}>
                 <span className="text-gold">/</span> {s}
               </li>
             ))}
           </ul>
-          <div className="mt-12 flex flex-wrap gap-4">
+          <div className="hero-enter hero-enter--5 mt-12 flex flex-wrap gap-4">
             <Link
               href="/work"
               className="rounded-card bg-gold px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-navy transition-colors duration-fast hover:bg-gold-strong"
@@ -88,13 +88,8 @@ export default async function HomePage() {
 
       <div className="mx-auto w-full max-w-(--container-page) px-6">
         {/* -- 02 · Selected work: featured projects as index rows. */}
-        <Reveal>
-  <Reveal>
-  <Reveal>
-  <Reveal>
-  <Reveal>
-  <Reveal>
-  <section className="mt-20 md:mt-28">
+        <Reveal delay={0}>
+          <section className="mt-20 md:mt-28">
                       <SectionHeader
                         numeral="01"
                         label="Selected Work"
@@ -135,16 +130,12 @@ export default async function HomePage() {
                           </li>
                         ))}
                       </ul>
-                    </section>
-</Reveal>
-</Reveal>
-</Reveal>
-</Reveal>
-</Reveal>
-</Reveal>
+          </section>
+        </Reveal>
 
         {/* -- 03 · What I build: the three specializations, stated as
                an engineer's scope, not a feature wall. */}
+        <Reveal delay={70}>
         <section className="mt-20 md:mt-28">
           <SectionHeader numeral="02" label="What I Build" />
           <div className="mt-8 grid gap-px border border-line bg-line md:grid-cols-3">
@@ -173,9 +164,11 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+        </Reveal>
 
         {/* -- 04 · Approach: how the work is done, as a numbered
                sequence -- an engineering procedure, not testimonials. */}
+        <Reveal delay={120}>
         <section className="mt-20 md:mt-28">
           <SectionHeader numeral="03" label="Engineering Approach" />
           <ol className="mt-8 grid gap-px border border-line bg-line md:grid-cols-3">
@@ -208,8 +201,10 @@ export default async function HomePage() {
             ))}
           </ol>
         </section>
+        </Reveal>
 
         {/* -- 05 · Journal preview: latest articles, from the engine. */}
+        <Reveal delay={80}>
         <section className="mt-20 md:mt-28">
           <SectionHeader
             numeral="04"
@@ -249,8 +244,10 @@ export default async function HomePage() {
             ))}
           </ul>
         </section>
+        </Reveal>
 
         {/* -- 06 · About preview. */}
+        <Reveal delay={140}>
         <section className="mt-20 md:mt-28">
           <SectionHeader numeral="05" label="About" href="/about" linkLabel="Profile" />
           <div className="mt-8 grid gap-8 md:grid-cols-2">
@@ -267,8 +264,10 @@ export default async function HomePage() {
             </p>
           </div>
         </section>
+        </Reveal>
 
         {/* -- 07 · Contact finale: one quiet, direct invitation. */}
+        <Reveal delay={100}>
         <section className="mt-20 border-t border-line pt-12 md:mt-28">
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
             <div>
@@ -290,6 +289,7 @@ export default async function HomePage() {
             </Link>
           </div>
         </section>
+        </Reveal>
       </div>
     </main>
   );

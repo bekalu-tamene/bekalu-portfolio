@@ -5,94 +5,127 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
 import { core } from "./config";
-import { orbitPosition } from "./connections";
+import { nodePosition } from "./connections";
 
-/** What the scene needs to know about one project (s26: nodes are
- * content-driven; the homepage passes registry data in as props). */
 export interface NodeProject {
   slug: string;
   title: string;
-  color: string; // per-project accent within the brand blues
+  color: string;
 }
 
-/**
- * ProjectNodes -- one octahedron per project on its own orbital plane.
- * Each node:
- *   - orbits at a constant angular speed on an inclined plane,
- *   - is a pointer target: hover/selected brightens and enlarges it,
- *   - "clicking ... may offer a normal link to its case study" -- we
- *     open the case study in a new tab (never required for navigation;
- *     every project stays reachable via normal links, s26).
- */
-export function ProjectNodes({ projects }: { projects: NodeProject[] }) {
-  const count = projects.length;
-  return (
-    <>
-      {projects.map((project, i) => (
-        <Node
-          key={project.slug}
-          project={project}
-          index={i}
-          count={count}
-        />
-      ))}
-    </>
-  );
-}
-
-export function Node({
+function ProjectNode({
   project,
   index,
-  count,
+  motionEnabled,
 }: {
   project: NodeProject;
   index: number;
-  count: number;
+  motionEnabled: boolean;
 }) {
-  const mesh = useRef<THREE.Mesh>(null);
-  const [hovered, setHovered] = useState(false);
-  const [selected, setSelected] = useState(false);
+  const group = useRef<THREE.Group>(null);
+  const [active, setActive] = useState(false);
+  const [x, baseY, z] = nodePosition(index);
 
-  const baseScale = core.nodes.size;
-  const active = hovered || selected;
+  useFrame((state, delta) => {
+    const object = group.current;
+    if (!object) return;
 
-  useFrame((state) => {
-    if (!mesh.current) return;
-    // the shared orbit math: one function feeds Node, Connection,
-    // and Pulse -- they can never disagree (see connections.tsx)
-    const [x, y, z] = orbitPosition(index, count, state.clock.elapsedTime);
-    mesh.current.position.set(x, y, z);
-
-    // scale responds to hover/selection with damped easing
-    const target = active ? baseScale * 1.6 : baseScale;
-    mesh.current.scale.lerp(
-      { x: target, y: target, z: target } as THREE.Vector3,
-      0.15
+    const elapsed = state.clock.elapsedTime;
+    const targetScale = active ? 1.2 : 1;
+    const scale = THREE.MathUtils.damp(
+      object.scale.x,
+      targetScale,
+      10,
+      Math.min(delta, 0.05),
     );
+    object.scale.setScalar(scale);
+
+    if (motionEnabled) {
+      object.position.y = baseY + Math.sin(elapsed * 1.15 + index * 0.8) * 0.045;
+      object.rotation.y += Math.min(delta, 0.05) * (active ? 0.75 : 0.24);
+      object.rotation.x = Math.sin(elapsed * 0.65 + index) * 0.035;
+    } else {
+      object.position.y = baseY;
+      object.rotation.set(0, 0, 0);
+    }
   });
 
+  const color = project.color || (index % 2 === 0 ? "#4a9eff" : "#c7a45c");
+
   return (
-    <mesh
-      ref={mesh}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        setHovered(true);
+    <group
+      ref={group}
+      position={[x, baseY, z]}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        setActive(true);
         document.body.style.cursor = "pointer";
       }}
       onPointerOut={() => {
-        setHovered(false);
+        setActive(false);
         document.body.style.cursor = "auto";
       }}
-      onClick={(e) => {
-        e.stopPropagation();
-        setSelected(true);
-        // normal link to the case study in a new tab; scene keeps running
-        window.open(`/work/${project.slug}`, "_blank", "noopener");
-        setTimeout(() => setSelected(false), 400);
+      onClick={(event) => {
+        event.stopPropagation();
+        window.location.assign(`/work/${project.slug}`);
       }}
     >
-      <boxGeometry args={[0.3, 0.3, 0.3]} />
-      <meshBasicMaterial color={project.color} />
-    </mesh>
+      {/* Compact AI service module: a base, raised compute plate and status light. */}
+      <mesh>
+        <boxGeometry args={[0.34, 0.24, 0.3]} />
+        <meshStandardMaterial
+          color="#0b1728"
+          metalness={0.78}
+          roughness={0.3}
+          emissive={color}
+          emissiveIntensity={active ? 0.32 : 0.12}
+        />
+      </mesh>
+      <mesh position={[0, 0.13, 0]}>
+        <boxGeometry args={[0.22, 0.035, 0.19]} />
+        <meshStandardMaterial
+          color="#173b61"
+          metalness={0.58}
+          roughness={0.22}
+          emissive={color}
+          emissiveIntensity={active ? 1.5 : 0.62}
+        />
+      </mesh>
+      <mesh position={[0, 0.155, 0]}>
+        <boxGeometry args={[0.055, 0.012, 0.055]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+      <mesh position={[0, -0.135, 0]}>
+        <boxGeometry args={[0.4, 0.018, 0.35]} />
+        <meshBasicMaterial color={color} transparent opacity={active ? 0.82 : 0.42} />
+      </mesh>
+      <pointLight
+        color={color}
+        intensity={active ? 0.8 : 0.24}
+        distance={1.1}
+        decay={2}
+      />
+    </group>
+  );
+}
+
+export function ProjectNodes({
+  projects,
+  motionEnabled = true,
+}: {
+  projects: NodeProject[];
+  motionEnabled?: boolean;
+}) {
+  return (
+    <>
+      {projects.slice(0, 6).map((project, index) => (
+        <ProjectNode
+          key={project.slug}
+          project={project}
+          index={index}
+          motionEnabled={motionEnabled}
+        />
+      ))}
+    </>
   );
 }

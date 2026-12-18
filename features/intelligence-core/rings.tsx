@@ -1,52 +1,57 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-
 import { core } from "./config";
 
 /**
- * Rings -- the two thin gold gyroscope rings. Each is a torus with a
- * tube radius of ~2% of its main radius (a line in space, not a
- * donut), tilted at its fixed inclination and counter-rotating slowly.
- * They are what makes the core read as an instrument rather than a
- * shape.
+ * Quiet rectangular data frames behind the compute module.
+ * They provide depth and structure without orbiting/atomic symbolism.
  */
-export function Rings() {
-  const group = useRef<(THREE.Group | null)[]>([]);
+export function Rings({ motionEnabled = true }: { motionEnabled?: boolean }) {
+  const frame = useRef<THREE.Group>(null);
+  const geometries = useMemo(() => {
+    const specs = [
+      [2.5, 1.82, 0.018],
+      [3.05, 2.06, 0.018],
+    ];
+    return specs.map(([width, height, depth]) => {
+      const box = new THREE.BoxGeometry(width, height, depth);
+      const edges = new THREE.EdgesGeometry(box);
+      box.dispose();
+      return edges;
+    });
+  }, []);
 
-  useFrame((_, delta) => {
-    const d = Math.min(delta, 0.1);
-    for (let i = 0; i < core.rings.length; i++) {
-      const g = group.current[i];
-      if (!g) continue;
-      g.rotation.y += core.rings[i]!.speed * d;
-    }
+  useFrame((state, delta) => {
+    if (!motionEnabled || !frame.current) return;
+    const d = Math.min(delta, 0.05);
+    frame.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.18) * 0.035;
+    frame.current.rotation.x += core.motion.frameRotation * d;
   });
 
   return (
-    <>
-      {core.rings.map((ring, i) => (
-        <group
-          key={i}
-          ref={(el) => {
-            group.current[i] = el;
-          }}
-          rotation={[ring.tilt, 0, 0]}
+    <group ref={frame}>
+      {geometries.map((geometry, index) => (
+        <lineSegments
+          key={index}
+          geometry={geometry}
+          position={[0, 0, -0.48 - index * 0.24]}
         >
-          <mesh>
-            <torusGeometry args={[ring.radius, 0.022, 8, 128]} />
-            <meshBasicMaterial color="#c7a45c" transparent opacity={0.55} />
-          </mesh>
-          {/* one small gold marker riding each ring -- an instrument
-              bearing, giving the slow rotation something to track */}
-          <mesh position={[ring.radius, 0, 0]}>
-            <sphereGeometry args={[0.035, 12, 8]} />
-            <meshBasicMaterial color="#d9bc79" />
-          </mesh>
-        </group>
+          <lineBasicMaterial
+            color={index === 0 ? "#4a9eff" : "#c7a45c"}
+            transparent
+            opacity={index === 0 ? 0.2 : 0.1}
+          />
+        </lineSegments>
       ))}
-    </>
+      {[-0.92, 0.92].map((y) => (
+        <mesh key={y} position={[0, y, -0.28]}>
+          <boxGeometry args={[3.45, 0.008, 0.008]} />
+          <meshBasicMaterial color="#4a9eff" transparent opacity={0.24} />
+        </mesh>
+      ))}
+    </group>
   );
 }
