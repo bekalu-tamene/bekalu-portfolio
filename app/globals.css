@@ -380,3 +380,44 @@ body {
   border-radius: var(--radius-card);
 }
 
+/* ============================================================
+   PHASE 4 — MOTION & 3D LAYER
+   ------------------------------------------------------------
+   Controlled, purposeful motion only (spec s27). The split of
+   labor: IntersectionObserver (JS) sets ONE data attribute; CSS
+   does the movement; the global prefers-reduced-motion rule (base
+   layer) then removes the movement automatically for users who
+   asked for stillness. No scroll listeners, no scroll hijacking,
+   no long entrance sequences that delay reading.
+   ============================================================ */
+
+/* Section reveal: one quiet upshift (12px, 450ms, soft ease) when a
+   section enters the viewport -- once, never re-triggered. */
+.reveal {
+  opacity: 0;
+  translate: 0 12px;
+  transition:
+    opacity var(--duration-slow) var(--ease-out-soft),
+    translate var(--duration-slow) var(--ease-out-soft);
+}
+.reveal[data-revealed="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Reduced-motion users: the transition durations are already zeroed
+   globally, but the END state must also apply instantly -- otherwise
+   the sections would sit at opacity 0 waiting for a transition that
+   no longer runs. This rule guarantees content is never hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Hero backdrop for the 3D core: the blueprint grid remains as the
+   layer UNDER the canvas, so the scene fades into the drafting-paper
+   field rather than floating in void. The canvas container reserves
+   its height before hydration (no layout shift, spec s28). */
+

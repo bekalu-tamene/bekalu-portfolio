@@ -2,7 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllProjects, getAllArticles } from "@/lib/content/registry";
 import { SectionHeader } from "@/components/ui/section-header";
+import { Reveal } from "@/components/ui/reveal";
 import { site } from "@/lib/site";
+import { IntelligenceCore } from "@/features/intelligence-core";
+import type { NodeProject } from "@/features/intelligence-core/nodes";
+
+/** Node accents within the brand's electric-blue range: each project
+ *  gets its own shade, in registry (order-first) sequence. */
+const nodeColors: string[] = ["#4a9eff", "#2f6fd4", "#7ec8ff", "#1f5fc0", "#9ad3ff"];
 
 export const metadata: Metadata = {
   description:
@@ -16,13 +23,33 @@ export default async function HomePage() {
   ]);
   const featured = projects.filter((p) => p.featured).slice(0, 3);
   const recentArticles = articles.slice(0, 2);
+  // Scene nodes are the registry's projects -- a Phase 5 project
+  // becomes a node with zero scene edits (spec s26: content-driven).
+  const sceneProjects: NodeProject[] = projects.map((p, i) => ({
+    slug: p.slug,
+    title: p.title,
+    color: nodeColors[i % nodeColors.length] ?? "#4a9eff",
+  }));
 
   return (
     <main id="main" className="scroll-mt-24">
       {/* -- 01 · Hero: blueprint grid backdrop, name, role, one-line
-             positioning, and the two spec-mandated CTAs. Static,
-             server-rendered; entrance motion belongs to Phase 4. */}
-      <section className="blueprint-grid relative overflow-hidden border-b border-line">
+             positioning, and the two spec-mandated CTAs. Phase 4 adds
+             the Intelligence Core: the 3D scene overlays the grid,
+             loads lazily (ssr:false), and yields to a static mark on
+             reduced-motion / no-WebGL. Fixed-height reserved space --
+             the scene can never cause layout shift (spec s28). */}
+      <section className="relative overflow-hidden border-b border-line">
+        {/* blueprint grid as its own masked BACKDROP layer -- the mask
+            creates a compositing context that can swallow WebGL
+            output, so the 3D canvas must NOT live inside it (verified
+            in the Phase 4 runtime checks). Sibling, not child. */}
+        <div className="blueprint-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-y-0 end-0 hidden w-[46%] items-center md:flex">
+          <div className="relative h-[70%] max-h-[560px] w-full">
+            <IntelligenceCore projects={sceneProjects} />
+          </div>
+        </div>
         <div className="mx-auto w-full max-w-(--container-page) px-6 py-24 md:py-36">
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-gold">
             {site.role} <span className="text-muted">/</span> {site.location}
@@ -61,48 +88,60 @@ export default async function HomePage() {
 
       <div className="mx-auto w-full max-w-(--container-page) px-6">
         {/* -- 02 · Selected work: featured projects as index rows. */}
-        <section className="mt-20 md:mt-28">
-          <SectionHeader
-            numeral="01"
-            label="Selected Work"
-            href="/work"
-            linkLabel="All projects"
-          />
-          <ul className="mt-4">
-            {featured.map((project, i) => (
-              <li key={project.slug} className="index-row">
-                <div className="flex items-baseline gap-4 md:gap-6">
-                  <span className="row-marker shrink-0" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0">
-                    <Link
-                      href={`/work/${project.slug}`}
-                      className="row-title font-display text-xl font-bold text-ice transition-colors duration-fast md:text-2xl"
-                    >
-                      {project.title}
-                    </Link>
-                    <p className="mt-2 max-w-(--container-prose) text-sm leading-relaxed text-muted md:text-base">
-                      {project.summary}
-                    </p>
-                    <p className="mt-3 font-mono text-xs uppercase tracking-wider text-muted">
-                      {project.status} <span className="text-gold">/</span>{" "}
-                      {project.timeline}
-                      <span className="text-gold"> /</span>{" "}
-                      {project.tags.join(", ")}
-                    </p>
-                  </div>
-                  <span
-                    className="row-marker ms-auto hidden shrink-0 md:block"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Reveal>
+  <Reveal>
+  <Reveal>
+  <Reveal>
+  <Reveal>
+  <Reveal>
+  <section className="mt-20 md:mt-28">
+                      <SectionHeader
+                        numeral="01"
+                        label="Selected Work"
+                        href="/work"
+                        linkLabel="All projects"
+                      />
+                      <ul className="mt-4">
+                        {featured.map((project, i) => (
+                          <li key={project.slug} className="index-row">
+                            <div className="flex items-baseline gap-4 md:gap-6">
+                              <span className="row-marker shrink-0" aria-hidden="true">
+                                {String(i + 1).padStart(2, "0")}
+                              </span>
+                              <div className="min-w-0">
+                                <Link
+                                  href={`/work/${project.slug}`}
+                                  className="row-title font-display text-xl font-bold text-ice transition-colors duration-fast md:text-2xl"
+                                >
+                                  {project.title}
+                                </Link>
+                                <p className="mt-2 max-w-(--container-prose) text-sm leading-relaxed text-muted md:text-base">
+                                  {project.summary}
+                                </p>
+                                <p className="mt-3 font-mono text-xs uppercase tracking-wider text-muted">
+                                  {project.status} <span className="text-gold">/</span>{" "}
+                                  {project.timeline}
+                                  <span className="text-gold"> /</span>{" "}
+                                  {project.tags.join(", ")}
+                                </p>
+                              </div>
+                              <span
+                                className="row-marker ms-auto hidden shrink-0 md:block"
+                                aria-hidden="true"
+                              >
+                                →
+                              </span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+</Reveal>
+</Reveal>
+</Reveal>
+</Reveal>
+</Reveal>
+</Reveal>
 
         {/* -- 03 · What I build: the three specializations, stated as
                an engineer's scope, not a feature wall. */}
