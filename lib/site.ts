@@ -4,9 +4,15 @@
  * channels. Pages and components read from here; nothing hardcodes
  * nav items in a component.
  *
- * Spec Part I s3-4: personal identity of the owner; tagline is fixed
- * ("Engineering Intelligence. Building What Matters.") and must not
- * compete with invented slogans.
+ * PHASE 5 PLACEHOLDER CONVENTION
+ * ------------------------------
+ * Every value wrapped in [ SQUARE BRACKETS ] is a placeholder you own.
+ * Replace the text between the brackets (and the brackets themselves)
+ * with your real information. See docs/PLACEHOLDERS.md for the full
+ * list and where each one appears on the site.
+ *
+ * The design constraint stays (spec s3-4): the tagline is fixed and
+ * must not compete with invented slogans.
  */
 
 export const site = {
@@ -14,8 +20,8 @@ export const site = {
   role: "AI Engineer",
   specializations: ["Intelligent Systems", "Agentic AI", "Automation"],
   tagline: "Engineering Intelligence. Building What Matters.",
-  location: "Addis Ababa, Ethiopia",
-  availability: "Open to international freelance and engineering roles",
+  location: "[Your City, Country]",
+  availability: "[Your availability line -- e.g. Open to freelance and engineering roles]",
 } as const;
 
 export const navItems = [
@@ -38,5 +44,13 @@ export const contactChannels = [
     label: "GitHub",
     value: "github.com/bekalutamene160-byte",
     href: "https://github.com/bekalutamene160-byte",
+  },
+  // Phase 5 placeholder: your LinkedIn -- replace the value and href,
+  // or delete this whole entry if you prefer not to list it. The
+  // footer, Contact page, and About page all read from this list.
+  {
+    label: "LinkedIn",
+    value: "[Your LinkedIn handle or URL]",
+    href: "[https://www.linkedin.com/in/your-handle]",
   },
 ] as const;

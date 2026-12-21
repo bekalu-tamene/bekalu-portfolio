@@ -7,14 +7,15 @@ import { navItems } from "@/lib/site";
  * disclosure -- no JavaScript, no focus traps, keyboard- and screen-
  * reader-accessible by construction (spec s10, s43).
  *
- * The "current page" indication is CSS-only via :hover/:focus styles
- * plus this component being rendered per-route on the server: no
- * client component, no usePathname, no hydration cost. The active
- * item is marked aria-current server-side by the layout refresh.
+ * Phase 5: the header is now sticky with a translucent backdrop-blur
+ * panel, so the primary navigation stays available on long pages
+ * (journal, case studies) without a scroll-to-top. It is pure CSS
+ * position:sticky -- no JS scroll listeners, and the mobile menu
+ * remains the zero-JS <details> disclosure.
  */
 export function SiteHeader() {
   return (
-    <header className="site-header">
+    <header className="site-header sticky top-0 z-(--z-nav) border-b border-line bg-navy/80 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-(--container-page) items-center justify-between gap-6 px-6 py-4">
         <Link
           href="/"
@@ -30,7 +31,7 @@ export function SiteHeader() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="font-mono text-xs uppercase tracking-wider text-muted transition-colors duration-fast hover:text-ice focus-visible:text-ice"
+                  className="nav-link font-mono text-xs uppercase tracking-wider text-muted transition-colors duration-fast hover:text-ice focus-visible:text-ice"
                 >
                   {item.label}
                 </Link>

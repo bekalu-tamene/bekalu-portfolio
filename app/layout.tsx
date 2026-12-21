@@ -23,6 +23,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com"
+  ),
   title: {
     default: "Bekalu Tamene — AI Engineer",
     template: "%s — Bekalu Tamene",
@@ -37,6 +40,38 @@ export const metadata: Metadata = {
     "AI Automation",
   ],
   authors: [{ name: "Bekalu Tamene" }],
+  alternates: {
+    types: {
+      "application/rss+xml": "/feed.xml",
+    },
+  },
+  icons: {
+    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Bekalu Tamene — AI Engineer",
+    title: "Bekalu Tamene — AI Engineer",
+    description:
+      "Intelligent systems, agentic AI, and automation -- engineered end to end, with the reasoning visible.",
+    url: "/",
+    images: [
+      {
+        url: "/icons/og.svg",
+        width: 1200,
+        height: 630,
+        alt: "Bekalu Tamene — AI Engineer portfolio",
+        type: "image/svg+xml",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Bekalu Tamene — AI Engineer",
+    description:
+      "Intelligent systems, agentic AI, and automation -- engineered end to end, with the reasoning visible.",
+    images: ["/icons/og.svg"],
+  },
 };
 
 export default function RootLayout({

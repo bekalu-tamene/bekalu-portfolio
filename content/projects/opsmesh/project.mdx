@@ -1,0 +1,83 @@
+---
+title: "OpsMesh"
+summary: >-
+  Human-supervised, evidence-aware B2B lead-to-opportunity operations
+  agent: intake, research, qualification, draft generation, critic
+  stage, and human approval inside an explicit state machine.
+status: "active"
+role: "Architect & Lead Engineer"
+timeline: "2026"
+tags: ["Agentic AI", "LLM Systems", "Python", "Workflow Automation"]
+links:
+  repo: https://github.com/bekalutamene160-byte/opsmesh
+featured: true
+order: 2
+draft: false
+---
+
+## Problem and context
+
+B2B sales teams drown in repetitive pipeline work: researching
+inbound leads, qualifying them, drafting follow-ups, and updating the
+CRM. Full automation of that chain is risky -- a wrong message sent to
+a real prospect does real damage.
+
+OpsMesh is the middle path: an agent that does the work but stops at
+every boundary a human should own.
+
+## What the system does
+
+OpsMesh takes a lead from intake through an explicit pipeline:
+
+1. **Lead intake** -- structured capture of the inbound lead.
+2. **Research** -- gathering evidence about the company and context.
+3. **Qualification** -- scoring fit against defined criteria.
+4. **Draft generation** -- writing the follow-up, grounded in the
+   research evidence.
+5. **Critic stage** -- an independent pass that critiques the draft
+   against the evidence before it can go anywhere.
+6. **Human approval** -- a person decides; nothing sends itself.
+
+## System architecture
+
+The pipeline is an explicit workflow state machine with
+checkpointing and recovery: every transition is recorded, a failed
+run resumes from its last checkpoint, and operations are idempotent
+so retries cannot double-send. A tool gateway enforces policy on what
+the agent is allowed to call, with guardrails and explicit cost and
+execution budgets per run.
+
+Evaluation and failure tests are first-class: the repo carries
+evaluations that deliberately feed bad and ambiguous leads so the
+guardrails are tested, not assumed.
+
+## Key engineering decisions
+
+**The state machine is the architecture.** Every stage is a named
+state with declared transitions. Progress is inspectable at any
+moment, and "where is this lead?" is a query, not a mystery.
+
+**Critic before human.** The critic stage rejects unsupported claims
+in drafts before a human ever sees them. The human approval gate
+reviews a pre-checked draft, which raises the gate's signal-to-noise.
+
+**Budgets as guardrails.** Cost and execution budgets are enforced in
+the tool gateway, so a runaway loop fails safely instead of expensively.
+
+**Idempotency everywhere.** Approval actions and sends are idempotent
+operations keyed on workflow state, so a retried or recovered run
+cannot produce duplicate side effects.
+
+## What I learned
+
+Supervised autonomy is a state-machine design problem more than a
+model problem. The model work was the smallest part; the durable parts
+were checkpointing, approval semantics, idempotency, and making every
+transition auditable after the fact.
+
+## Status and what is verifiable
+
+Historical descriptions of the state count and evaluation count differ
+between versions, so exact figures are not quoted here until
+re-verified against the current repository. No live deployment is
+confirmed yet.

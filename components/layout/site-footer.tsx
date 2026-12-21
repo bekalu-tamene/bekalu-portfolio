@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { navItems, site } from "@/lib/site";
+import { navItems, site, contactChannels } from "@/lib/site";
 
 /**
  * Site footer: quiet, typographic, blueprint-adjacent. Three zones --
@@ -50,24 +50,16 @@ export function SiteFooter() {
               Direct
             </p>
             <ul className="mt-3 space-y-2 text-sm">
-              <li>
-                <a
-                  href="mailto:bekalutamene160@gmail.com"
-                  className="text-muted transition-colors duration-fast hover:text-ice"
-                >
-                  bekalutamene160@gmail.com
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/bekalutamene160-byte"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted transition-colors duration-fast hover:text-ice"
-                >
-                  github.com/bekalutamene160-byte
-                </a>
-              </li>
+              {contactChannels.map((c) => (
+                <li key={c.label}>
+                  <a
+                    href={c.href}
+                    className="text-muted transition-colors duration-fast hover:text-ice"
+                  >
+                    {c.value}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -77,7 +69,7 @@ export function SiteFooter() {
             © {year} {site.name}. Built by hand, one phase at a time.
           </p>
           <p className="font-mono text-xs text-muted">
-            Rev. 3 <span className="text-gold">/</span> Phase 3
+            Rev. 5 <span className="text-gold">/</span> Phases 5-6
           </p>
         </div>
       </div>

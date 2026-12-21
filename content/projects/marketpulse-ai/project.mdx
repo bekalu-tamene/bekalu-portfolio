@@ -1,0 +1,83 @@
+---
+title: "MarketPulse AI"
+summary: >-
+  Evidence-first market intelligence platform for independent
+  retailers: competitor price monitoring, review analytics, and
+  LLM-assisted analysis grounded in collected evidence.
+status: "active"
+role: "Architect & Lead Engineer"
+timeline: "2026"
+tags: ["FastAPI", "React 19", "PostgreSQL", "LLM Systems"]
+links:
+  repo: https://github.com/bekalutamene160-byte/marketpulse-ai
+featured: true
+order: 1
+draft: false
+---
+
+## Problem and context
+
+Independent retailers compete against chains that have dedicated
+pricing teams. They make pricing and assortment decisions with
+fragmented information: a competitor's shelf price seen in person, a
+rumor about a promotion, last season's memory of what sold.
+
+MarketPulse AI replaces that fragmentation with a system that
+collects, stores, and reasons over market evidence continuously.
+
+## What the system does
+
+The platform registers competitors and their product catalogues,
+collects price observations over time, and pulls global news and
+customer-voice signals. On top of that data layer it provides:
+
+- Competitor catalogue and price history with trend visibility.
+- Customer review collection and deterministic theme extraction.
+- Opportunity scoring that surfaces actionable price and assortment
+  moves.
+- An analyst layer combining deterministic computation with
+  LLM-assisted answers, grounded in the collected evidence.
+
+## System architecture
+
+The backend is a FastAPI application over PostgreSQL with Alembic
+migrations. The multi-tenant design keeps each retailer's competitors,
+catalogue, and observations isolated. Data integrations and collection
+workflows run as monitored background jobs; workflow monitoring makes
+collection failures visible instead of silent.
+
+The analyst layer is the interesting part: deterministic functions
+compute the numbers (price deltas, theme frequencies, opportunity
+scores), and the LLM layer is only allowed to *explain and combine*
+what the deterministic layer already verified. Answers cite the
+observations behind them.
+
+## Key engineering decisions
+
+**Multi-tenant from day one.** Isolation is a security property, not a
+feature: tenant scoping lives in the persistence layer so no query
+can accidentally cross retailers.
+
+**Deterministic theme extraction before LLM summarization.** Themes
+are counted and clustered with code first; the model narrates them.
+This keeps the analytics auditable and cheap, and it makes the LLM
+layer optional rather than load-bearing.
+
+**Collection workflows as monitored jobs.** A price scraper that fails
+silently poisons every downstream analysis, so every integration
+reports health and the system surfaces staleness explicitly.
+
+## What I learned
+
+The hard engineering was not the model, it was the evidence pipeline:
+keeping observations trustworthy (timestamped, sourced, deduplicated)
+decided whether any downstream intelligence was worth anything. An
+LLM-assisted analyst is only as good as the evidence store under it.
+
+## Status and what is verifiable
+
+The repository contains the backend, frontend, and evaluation suites.
+Test counts and evaluation figures are intentionally not quoted here
+until re-verified against the current repository state. No public
+deployment exists yet; the live link field will be filled when one is
+confirmed.

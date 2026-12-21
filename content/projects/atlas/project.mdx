@@ -1,36 +1,75 @@
 ---
-title: "Atlas: Autonomous Research Agent"
+title: "ATLAS"
 summary: >-
-  A multi-agent system that plans, searches, reads, and synthesizes
-  sources into cited research briefs with a verifiable audit trail.
-status: "active"
+  Agentic research and knowledge-intelligence system for industrial
+  maintenance: PDF/DOCX ingestion, retrieval, evidence-grounded
+  synthesis, and critic-validated citations over technical documents.
+status: "completed"
 role: "Architect & Lead Engineer"
-timeline: "2026"
-tags: ["Agentic AI", "LLM Systems", "Python"]
+timeline: "2025 -- 2026"
+tags: ["Agentic AI", "RAG", "Document Intelligence", "Python"]
 links:
-  repo: https://github.com/bekalutamene/atlas
+  repo: https://github.com/bekalutamene160-byte/atlas
+  live: https://atlas-1k7u.onrender.com/ui
 featured: true
-order: 1
+order: 3
 draft: false
 ---
 
-## What it does
+## Problem and context
 
-Atlas is an autonomous research agent. Given a question, it plans a
-search strategy, retrieves sources, reads them critically, and writes a
-synthesized brief **with citations back to every claim** -- so a human
-can verify what the machine concluded and why.
+Industrial maintenance teams sit on top of thousands of pages of
+technical documentation -- manuals, standards, service bulletins --
+and still answer the same questions from memory or by hand-searching
+PDFs. The knowledge exists but is not retrievable under pressure.
 
-## How it works
+ATLAS turns that document pile into a queryable knowledge base that
+answers with citations, so a technician can check the source behind
+every statement.
 
-The core loop is plan -> retrieve -> read -> synthesize, with each step
-logged into an audit trail. When the agent is unsure, it decomposes the
-question further instead of guessing. Every brief ships with a
-structured citation list mapping claims to sources.
+## What the system does
+
+Given a maintenance question, ATLAS plans a research approach,
+retrieves relevant document chunks, and synthesizes an answer with
+citations back to the source passages. A critic stage validates that
+the citations actually support the claims before an answer ships.
+
+## System architecture
+
+The ingestion pipeline processes PDF and DOCX sources: document
+chunking, embedding, and indexing into a retrieval layer. Query time
+runs the agentic loop -- planning, retrieval, synthesis -- with a
+citation-validation critic. Structured outputs keep answers parseable
+by downstream tooling, and evaluation fixtures pin behavior so
+regressions are caught.
+
+The reference corpus is four industrial maintenance documents
+totalling 2,067 indexed chunks.
+
+## Evaluation, stated honestly
+
+A recorded baseline evaluation reports five successful scenarios out
+of six. The failing scenario is an ambiguous-query case. That is the
+real number this page stands behind -- not "95% accurate," not
+"perfect." The evaluation fixture set is in the repository so the
+result is reproducible.
+
+## Key engineering decisions
+
+**Citation validation as a separate stage.** Retrieval gives you
+candidate passages; synthesis writes confident prose around them.
+The critic exists to catch the gap between the two: claims that
+outrun their evidence.
+
+**Chunking quality over model cleverness.** Answer quality tracked
+chunk boundaries far more than model parameters. The unglamorous
+splitter decided the ceiling.
+
+**Reproducible evaluation fixtures.** Every evaluation scenario is a
+file in the repo. "Five of six" is a checked-in test, not a claim.
 
 ## What I learned
 
-Agentic systems fail at the edges, not the center: the hard parts were
-context window discipline, graceful degradation when a source is
-unreachable, and making the system's reasoning inspectable enough that
-a human trusts the output.
+Evidence-grounded output is a pipeline property, not a prompt
+property. The system's honesty came from the citation critic and the
+fixtures, not from instructions to the model.

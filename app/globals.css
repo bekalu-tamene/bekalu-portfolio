@@ -89,7 +89,11 @@
   position: sticky;
   top: 0;
   z-index: var(--z-nav);
-  background-color: var(--color-navy);
+  /* Phase 5: translucent header over the scrolling page -- the
+     content glides underneath a blurred navy pane. */
+  background-color: color-mix(in srgb, var(--color-navy) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -416,261 +420,304 @@ body {
   }
 }
 
-/* Hero backdrop for the 3D core: the blueprint grid remains as the
-   layer UNDER the canvas, so the scene fades into the drafting-paper
-   field rather than floating in void. The canvas container reserves
-   its height before hydration (no layout shift, spec s28). */
-
-
-
 /* ============================================================
-   PHASE 4.1 — INTELLIGENCE CORE + EDITORIAL MOTION
+   PHASE 5 — PREMIUM MOTION LAYER (no WebGL)
+   ------------------------------------------------------------
+   The 3D Intelligence Core was removed in Phase 5 per the owner's
+   decision ("remove the 3D image... it is not working"). The brand
+   idea survives as the SIGNAL RING: a nucleus connected to orbiting
+   module nodes, drawn with borders, gradients and SVG strokes, and
+   animated with plain CSS transforms and opacity.
+
+   Why pure CSS/SVG instead of another WebGL scene:
+     - Zero JavaScript, zero client bundle, no hydration cost.
+     - No WebGL feature detection or fallback tree to maintain.
+     - prefers-reduced-motion is honored by the SAME global rule
+       that already zeroes all transitions and animations (base
+       layer) -- nothing extra to wire.
+     - It can never throw, never blank out, never leak a render
+       loop. The failure modes of the 3D scene are designed out.
    ============================================================ */
 
-.intelligence-core {
-  position: absolute;
-  inset: 0;
+/* Primary button: gold fill that sweeps in on hover from the inline
+   start edge. The text sits on a z-index above the fill. */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  background-color: var(--color-gold);
+  color: var(--color-navy);
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  position: relative;
   isolation: isolate;
   overflow: hidden;
-  pointer-events: none;
+  transition: box-shadow var(--duration-base) var(--ease-out-soft);
 }
-.intelligence-core__aura {
-  position: absolute;
-  inset: 5%;
-  border-radius: 9999px;
-  background:
-    radial-gradient(circle at 50% 48%, rgba(37, 105, 190, 0.17), transparent 34%),
-    radial-gradient(circle at 52% 50%, rgba(199, 164, 92, 0.075), transparent 58%);
-  filter: blur(12px);
-  animation: core-aura-breathe 9s ease-in-out infinite alternate;
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  box-shadow: 0 0 0 1px var(--color-gold),
+    0 0 24px color-mix(in srgb, var(--color-gold) 35%, transparent);
 }
-.intelligence-core__canvas {
+.btn-primary-fill {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  background: linear-gradient(90deg, #ffd97a, var(--color-gold));
+  transform: translateX(-101%);
+  transition: transform var(--duration-slow) var(--ease-out-soft);
 }
-.intelligence-core__canvas canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  outline: none;
+.btn-primary:hover .btn-primary-fill,
+.btn-primary:focus-visible .btn-primary-fill {
+  transform: translateX(0);
 }
-.intelligence-core__scanline {
-  position: absolute;
-  z-index: 2;
-  inset: 10% 5%;
-  border-top: 1px solid rgba(74, 158, 255, 0.13);
-  border-bottom: 1px solid rgba(199, 164, 92, 0.08);
-  border-radius: 50%;
-  transform: rotate(-18deg);
-  pointer-events: none;
-}
-.intelligence-core::before,
-.intelligence-core::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  width: 5px;
-  height: 5px;
-  border: 1px solid rgba(199, 164, 92, 0.8);
-  border-radius: 50%;
-  box-shadow: 0 0 18px rgba(74, 158, 255, 0.7);
-  pointer-events: none;
-}
-.intelligence-core::before { top: 18%; left: 19%; }
-.intelligence-core::after { right: 15%; bottom: 17%; }
 
-.hero-enter {
-  opacity: 0;
-  animation: hero-arrive 760ms cubic-bezier(.2,.75,.25,1) forwards;
-}
-.hero-enter--1 { animation-delay: 90ms; }
-.hero-enter--2 { animation-delay: 180ms; }
-.hero-enter--3 { animation-delay: 290ms; }
-.hero-enter--4 { animation-delay: 390ms; }
-.hero-enter--5 { animation-delay: 490ms; }
-
-.reveal {
-  opacity: 1;
-  translate: 0 0;
-}
-.reveal[data-reveal-ready="true"]:not([data-revealed="true"]) {
-  opacity: 0;
-  translate: 0 22px;
-}
-.reveal[data-revealed="true"] {
-  opacity: 1;
-  translate: 0 0;
+/* Outline button: hairline that strengthens to blue on hover. */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ice);
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   transition:
-    opacity 680ms cubic-bezier(.2,.75,.25,1) var(--reveal-delay, 0ms),
-    translate 680ms cubic-bezier(.2,.75,.25,1) var(--reveal-delay, 0ms);
+    border-color var(--duration-fast) var(--ease-out-soft),
+    color var(--duration-fast) var(--ease-out-soft),
+    background-color var(--duration-fast) var(--ease-out-soft);
+}
+.btn-outline:hover,
+.btn-outline:focus-visible {
+  border-color: var(--color-blue);
+  color: var(--color-blue);
+  background-color: color-mix(in srgb, var(--color-blue) 6%, transparent);
 }
 
-@keyframes hero-arrive {
-  from { opacity: 0; transform: translate3d(0, 16px, 0); filter: blur(5px); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
-}
-@keyframes core-aura-breathe {
-  from { opacity: .58; transform: scale(.96); }
-  to { opacity: 1; transform: scale(1.035); }
-}
-
-@media (max-width: 767px) {
-  .intelligence-core__aura { inset: 0; filter: blur(18px); }
-  .intelligence-core__scanline { inset: 8% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-enter {
-    opacity: 1;
-    animation: none;
-    transform: none;
-    filter: none;
-  }
-  .intelligence-core__aura {
-    animation: none;
-  }
-  .reveal,
-  .reveal[data-reveal-ready="true"]:not([data-revealed="true"]) {
-    opacity: 1;
-    translate: 0 0;
-    transition: none;
-  }
-}
-
-
-/* Route-level arrival and precise interaction feedback across the site. */
-main {
-  animation: page-arrive 460ms cubic-bezier(.2,.75,.25,1) both;
-}
-.index-row {
-  transition: background-color 220ms ease, padding-inline 220ms ease;
-}
-.index-row:hover {
-  background-color: rgba(74, 158, 255, 0.025);
-}
+/* Index rows: the hover underline now sweeps with a scaleX transition
+   instead of appearing instantly -- restrained, one property. */
 .index-row .row-title {
-  transition: color 180ms ease, letter-spacing 180ms ease;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--duration-base) var(--ease-out-soft);
 }
-.index-row:hover .row-title {
-  letter-spacing: 0.006em;
-}
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-@keyframes page-arrive {
-  from { opacity: .72; translate: 0 7px; }
-  to { opacity: 1; translate: 0 0; }
-}
-@media (max-width: 767px) {
-  .intelligence-core__canvas { pointer-events: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  main { animation: none; }
-  .index-row,
-  .index-row .row-title { transition: none; }
+.index-row:hover .row-title,
+.index-row .row-title:focus-visible {
+  background-size: 100% 1px;
 }
 
-
-
-/* ============================================================
-   PHASE 4.2 — AI SYSTEMS NETWORK VISUAL
-   The 3D language is a connected compute platform, not a planet,
-   atom, or abstract physics experiment.
-   ============================================================ */
-
-.intelligence-core {
-  pointer-events: none;
-  isolation: isolate;
-  overflow: hidden;
+/* -- The Signal Ring ------------------------------------------------
+   A square stage (aspect-ratio) holds four concentric parts:
+     .signal-ring__core      the nucleus: a layered double ring
+                             with a soft gold glow breathing
+     .signal-ring__orbit--N  four circular orbits, each rotating
+                             at a different period/direction; the
+                             module dot sits ON the orbit edge
+     .signal-ring__links     SVG lines from center to module
+                             positions, with a traveling dash
+   Sizes are all relative (%, em) so the whole visual scales with
+   its container and needs no JS measurement. */
+.signal-ring {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
 }
-.intelligence-core__aura {
-  inset: 2%;
-  border-radius: 48%;
+
+.signal-ring__core {
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  border: 1px solid var(--color-line-strong);
   background:
-    radial-gradient(ellipse at 52% 48%, rgba(34, 104, 184, 0.24), transparent 36%),
-    radial-gradient(ellipse at 52% 50%, rgba(199, 164, 92, 0.11), transparent 66%);
-  filter: blur(18px);
-  animation: ai-network-aura 8s ease-in-out infinite alternate;
+    radial-gradient(circle at 50% 40%,
+      color-mix(in srgb, var(--color-gold) 28%, transparent) 0%,
+      transparent 70%);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--color-gold) 18%, transparent);
+  display: grid;
+  place-items: center;
+  animation: core-breathe 6s ease-in-out infinite;
 }
-.intelligence-core__canvas {
+.signal-ring__dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--color-gold);
+  box-shadow: 0 0 12px var(--color-gold);
+}
+
+@keyframes core-breathe {
+  0%, 100% { box-shadow: 0 0 24px color-mix(in srgb, var(--color-gold) 14%, transparent); }
+  50%      { box-shadow: 0 0 52px color-mix(in srgb, var(--color-gold) 30%, transparent); }
+}
+
+/* Orbits: absolutely-centered squares rotated about their center;
+   the module is a child placed at the top edge, so rotating the
+   orbit carries the module around the ring. Periods are coprime-ish
+   so alignments look organic rather than metronomic. */
+.signal-ring__orbit {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--color-line) 90%, transparent);
+  animation: orbit-rotate linear infinite;
 }
-.intelligence-core__canvas canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  pointer-events: auto;
-  outline: none;
-  touch-action: pan-y;
-}
-.intelligence-core__scanline {
-  inset: 7% 3%;
-  border: 1px solid rgba(74, 158, 255, 0.1);
-  border-radius: 8%;
-  transform: perspective(700px) rotateY(-8deg) rotateX(4deg);
-  opacity: 0.75;
-}
-.intelligence-core::before,
-.intelligence-core::after {
-  width: 4px;
-  height: 4px;
-  border-color: rgba(199, 164, 92, 0.75);
-  box-shadow: 0 0 14px rgba(74, 158, 255, 0.65);
-}
-.intelligence-core::before { top: 13%; left: 12%; }
-.intelligence-core::after { right: 11%; bottom: 13%; }
+.signal-ring__orbit--1 { animation-duration: 26s; }
+.signal-ring__orbit--2 { animation-duration: 34s; animation-direction: reverse; }
+.signal-ring__orbit--3 { animation-duration: 44s; }
+.signal-ring__orbit--4 { animation-duration: 56s; animation-direction: reverse; }
 
-@keyframes ai-network-aura {
-  from { opacity: 0.62; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1.035); }
+@keyframes orbit-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
-/* Every route gets a short, quiet entrance. Content remains visible
-   immediately; the animation never delays navigation or interaction. */
-main {
-  animation: portfolio-page-arrive 420ms cubic-bezier(.2,.72,.25,1) both;
+/* A module dot riding an orbit. data-hue picks a blue tint for
+   variety, staying inside the brand's electric-blue range. */
+.signal-ring__module {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  translate: -50% 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--color-blue);
+  border: 1px solid color-mix(in srgb, var(--color-blue) 60%, #fff 8%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-blue) 55%, transparent);
 }
-@keyframes portfolio-page-arrive {
-  from { opacity: 0.88; transform: translate3d(0, 7px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+.signal-ring__module[data-hue="1"] { opacity: 0.95; }
+.signal-ring__module[data-hue="2"] {
+  background: color-mix(in srgb, var(--color-blue) 70%, #fff 10%);
 }
-
-/* Small interaction feedback shared across the whole portfolio. */
-a, button {
-  -webkit-tap-highlight-color: transparent;
+.signal-ring__module[data-hue="3"] {
+  background: color-mix(in srgb, var(--color-blue) 85%, #000 12%);
 }
-.index-row {
-  transition: border-color 180ms ease, transform 180ms ease;
-}
-.index-row:hover {
-  border-bottom-color: rgba(74, 158, 255, 0.42);
-}
-:where(a, button):focus-visible {
-  scroll-margin-block: 6rem;
-}
-
-@media (max-width: 767px) {
-  .intelligence-core__aura {
-    inset: 8%;
-    filter: blur(22px);
-  }
-  .intelligence-core__scanline {
-    inset: 12% 7%;
-    opacity: 0.45;
-  }
-  .intelligence-core__canvas canvas {
-    pointer-events: none;
-  }
+.signal-ring__module[data-hue="4"] {
+  background: color-mix(in srgb, var(--color-blue) 60%, #fff 16%);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  main {
-    animation: none;
+/* The SVG links: center to four module anchor points. stroke-dashoffset
+   animation makes each line carry a subtle signal pulse outward. */
+.signal-ring__links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.signal-link {
+  stroke: color-mix(in srgb, var(--color-blue) 45%, transparent);
+  stroke-width: 0.75;
+  stroke-dasharray: 2 5;
+  animation: link-pulse 3.2s linear infinite;
+}
+.signal-link:nth-of-type(2) { animation-delay: -0.8s; }
+.signal-link:nth-of-type(3) { animation-delay: -1.6s; }
+.signal-link:nth-of-type(4) { animation-delay: -2.4s; }
+
+@keyframes link-pulse {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -7; }
+}
+
+/* Hero entrance: the copy staggers in with three tiny delays.
+   The animations are SHORT (450ms) and run once -- the hero must
+   never delay reading (spec s27). Reduced-motion: the global rule
+   already sets animation-duration to ~0; the elements' final state
+   is their laid-out position, so nothing hides content. */
+.hero-copy > * {
+  animation: hero-rise var(--duration-slow) var(--ease-out-soft) both;
+}
+.hero-copy > *:nth-child(1) { animation-delay: 0ms; }
+.hero-copy > *:nth-child(2) { animation-delay: 60ms; }
+.hero-copy > *:nth-child(3) { animation-delay: 120ms; }
+.hero-copy > *:nth-child(4) { animation-delay: 180ms; }
+.hero-copy > *:nth-child(5) { animation-delay: 240ms; }
+
+@keyframes hero-rise {
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* The ring itself fades/scales in once, then only its orbits move. */
+.hero-visual {
+  animation: visual-arrive 700ms var(--ease-out-soft) both;
+}
+@keyframes visual-arrive {
+  from { opacity: 0; scale: 0.96; }
+  to   { opacity: 1; scale: 1; }
+}
+
+/* System status strip under the hero: a live pulse dot. */
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem 0.75rem 0;
+  border-top: 1px solid var(--color-line);
+}
+.hero-meta__pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  box-shadow: 0 0 8px var(--color-gold);
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+
+/* ============================================================
+   PHASE 6 — PRINT (résumé page)
+   ------------------------------------------------------------
+   The résumé is a page, not a PDF asset: the print stylesheet
+   strips the site chrome (header, footer, skip link) and prints
+   the record on white. One sheet, no dark background ink.
+   ============================================================ */
+@media print {
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .hero-visual,
+  .blueprint-grid {
+    display: none !important;
   }
-  .intelligence-core__aura {
-    animation: none;
+  html {
+    background: #fff;
+  }
+  body {
+    color: #111;
+    background: #fff;
+  }
+  .page-shell,
+  .mx-auto {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    translate: 0 0 !important;
+  }
+  .text-ice,
+  .text-gold,
+  .text-muted {
+    color: #111 !important;
+  }
+  section {
+    break-inside: avoid;
   }
 }
+
+

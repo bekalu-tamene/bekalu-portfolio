@@ -1,0 +1,78 @@
+---
+title: "UAT Prep Pro"
+summary: >-
+  University admission exam-preparation platform for Ethiopian
+  students: exam simulator, question bank with explanations, progress
+  tracking, and payment-reference verification -- deployed and live.
+status: "completed"
+role: "Founder & Lead Engineer"
+timeline: "2025"
+tags: ["Next.js", "React", "TypeScript", "Supabase", "EdTech"]
+links:
+  repo: https://github.com/bekalutamene160-byte/uat-prep-pro
+  live: https://uat-prep-pro-gamma.vercel.app
+featured: false
+order: 4
+draft: false
+---
+
+## Problem and context
+
+Ethiopian university admission exams decide futures, but preparation
+resources are scarce, scattered, and unaffordable for many students.
+A prep platform has to work within real constraints: low-bandwidth
+users, mobile-first studying, and a payment reality where card
+payments are not the norm.
+
+## What the system does
+
+UAT Prep Pro gives students a structured preparation loop:
+
+- An **exam simulator** that mirrors the real exam's timing and
+  question mix.
+- A **question bank** where every question carries an explanation and
+  a pro tip, not just an answer.
+- A **student dashboard** with progress and mastery tracking across
+  subjects.
+- **Free and premium tiers**, with a payment-reference submission and
+  verification workflow suited to local payment methods.
+- **Telegram notifications** for payment and account events.
+
+## System architecture
+
+Next.js and React with TypeScript on the front; Supabase provides
+authentication, the database, and admin tooling. The administrative
+interface manages the question bank and verifies submitted payment
+references. An exam simulator engine assembles timed sessions from the
+question bank, and mastery tracking scores performance per subject
+area to drive what the dashboard shows next.
+
+## Key engineering decisions
+
+**Explanations as the product.** An answer key trains recognition; an
+explanation trains transfer. Every question in the bank carries one,
+which is why the content pipeline is designed as carefully as the
+features.
+
+**Payment-reference verification instead of card flows.** The
+workflow accepts proof of payment through a reference number, queues
+it for verification, and grants premium access on confirmation. It
+fits the local payment reality; the verification queue is the honest
+cost of that choice.
+
+**Mastery tracking over raw scores.** The dashboard tracks per-topic
+mastery, so a student sees *what* to study next, not just a
+percentage.
+
+## What I learned
+
+Building for a constrained environment is a product-design exercise:
+the Telegram integration, the payment-reference flow, and the
+low-bandwidth considerations were each decisions about the users'
+reality, not technology preferences.
+
+## Status and what is verifiable
+
+The site is deployed and live at the link above. Question data and
+payment operations are still being inspected for exact production
+claims; nothing beyond the deployed product is asserted here.
