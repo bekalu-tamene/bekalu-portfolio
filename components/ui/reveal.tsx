@@ -1,49 +1,51 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 
+/**
+ * Reveal -- controlled section entrance (spec s27: "controlled
+ * section reveals"; "hero entrance animation" is intentionally NOT
+ * included: the hero must never delay reading).
+ *
+ * How it works -- three technologies, each doing its natural job:
+ *   IntersectionObserver : the browser tells us WHEN the section
+ *                          crosses the viewport bottom (async, cheap,
+ *                          no scroll listeners, no scroll hijack)
+ *   a data attribute      : the ONLY thing JS writes (one bit of
+ *                          state on the element)
+ *   CSS transition        : does the actual motion, so
+ *                          prefers-reduced-motion (already honored
+ *                          globally in globals.css) kills it
+ *                          automatically -- no JS animation code to
+ *                          maintain, no library to load.
+ */
 export function Reveal({
   children,
   className = "",
-  delay = 0,
 }: {
   children: React.ReactNode;
   className?: string;
-  delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-      element.dataset.revealed = "true";
-      return;
-    }
-
-    element.dataset.revealReady = "true";
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          element.dataset.revealed = "true";
-          observer.disconnect();
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          el.dataset.revealed = "true";
+          io.disconnect(); // reveal once; never re-hide on scroll-up
         }
       },
-      { rootMargin: "0px 0px -9% 0px", threshold: 0.08 }
+      { rootMargin: "0px 0px -12% 0px" } // slightly below the fold
     );
-
-    observer.observe(element);
-    return () => observer.disconnect();
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className={`reveal ${className}`.trim()}
-      style={{ "--reveal-delay": `${delay}ms` } as CSSProperties}
-    >
+    <div ref={ref} className={`reveal ${className}`.trim()}>
       {children}
     </div>
   );

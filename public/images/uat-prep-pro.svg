@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="UAT Prep Pro cover placeholder">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111a2a"/>
+      <stop offset="1" stop-color="#080d18"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#pbg)"/>
+  <g stroke="#3d4a61" stroke-width="0.5" opacity="0.3">
+    <path d="M0 125h800M0 250h800M0 375h800"/>
+    <path d="M200 0v500M400 0v500M600 0v500"/>
+  </g>
+  <g stroke="#c7a45c" stroke-width="1.5" fill="none">
+    <path d="M12 28V12h16M788 28V12h-16M12 472v16h16M788 472v16h-16"/>
+  </g>
+  <g fill="none" stroke-width="1.5">
+  <circle cx="180" cy="250" r="34" stroke="#4a9eff"/>
+  <circle cx="360" cy="250" r="34" stroke="#4a9eff" stroke-width="2"/>
+  <circle cx="540" cy="250" r="34" stroke="#4a9eff"/>
+  <circle cx="660" cy="250" r="20" stroke="#9aa9bd" stroke-dasharray="4 4"/>
+  <path d="M214 250h112M394 250h112M574 250h66" stroke="#4a9eff" stroke-dasharray="6 6"/>
+  <text x="180" y="254" font-family="ui-monospace, monospace" font-size="10" fill="#9aa9bd" text-anchor="middle">IN</text>
+  <text x="360" y="254" font-family="ui-monospace, monospace" font-size="10" fill="#f0f4fa" text-anchor="middle">PROCESS</text>
+  <text x="540" y="254" font-family="ui-monospace, monospace" font-size="10" fill="#9aa9bd" text-anchor="middle">OUT</text>
+  <path d="M180 284v40h360v-40" stroke="#3d4a61"/>
+</g>
+  <text x="40" y="440" font-family="ui-monospace, monospace" font-size="14" fill="#f0f4fa" letter-spacing="2">UAT PREP PRO</text>
+  <text x="40" y="462" font-family="ui-monospace, monospace" font-size="10" fill="#9aa9bd" letter-spacing="2">CASE STUDY COVER — REPLACE WITH REAL IMAGE</text>
+</svg>

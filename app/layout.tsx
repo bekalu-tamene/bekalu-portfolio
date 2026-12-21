@@ -1,26 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import "./fonts/fonts.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { CommandPalette } from "@/components/layout/command-palette";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
+/**
+ * v1.0.4: fonts are SELF-HOSTED (app/fonts/*.woff2 + fonts.css).
+ * The previous next/font/google setup silently fell back to system
+ * fonts whenever the build machine could not reach
+ * fonts.googleapis.com -- which is exactly what the production log
+ * showed (41 "Failed to download" warnings): every font on the site
+ * was a fallback, so the whole design read as generic. Local
+ * variable fonts load from the repo at build time, need no network,
+ * and render identically on every machine.
+ *
+ * The CSS variables (--font-space-grotesk / --font-inter /
+ * --font-jetbrains-mono) keep the same names the @theme tokens in
+ * globals.css already bind to, so no token or utility changes.
+ */
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -78,10 +76,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="en">
       <body className="flex min-h-screen flex-col">
         {/* Skip link: the first focusable element on every page, for
             keyboard users (spec s43 -- the site must be usable
@@ -95,6 +90,9 @@ export default function RootLayout({
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
+        {/* v1.0.4: K / Ctrl-K command palette (site-wide), rendered
+            once here so every page gets keyboard navigation. */}
+        <CommandPalette />
       </body>
     </html>
   );

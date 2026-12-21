@@ -45,3 +45,21 @@ evaluation honestly (5 of 6).
 3. `og.svg` at `public/icons/` — swap for a PNG if a platform's
    preview rejects SVG (some do).
 4. Add your photo (optional): `public/images/` then use it in About.
+
+
+## v1.0.4 additions
+
+- `public/fonts/*.woff2` are the self-hosted typefaces (replace freely; keep names)
+- `public/images/profile.svg` — profile image placeholder (hero).
+  Replace the FILE (keep the name) with a real portrait; the frame,
+  ratio, and caption stay.
+- `public/images/<slug>.svg` — case-study cover placeholders
+  (marketpulse-ai, opsmesh, atlas, uat-prep-pro). Replace each with
+  a real screenshot at the same path, or point frontmatter
+  `image:` at another /images file.
+- `lib/site.ts` `heroStats` / `stackTicker` / `testimonials` — the
+  stats strip, tool marquee, and testimonial rail data. The
+  testimonial quotes/authors are placeholders: replace with real
+  client feedback or delete the section from app/page.tsx.
+- The signal-ring / nucleus hero animation was removed by owner
+  request (v1.0.4); no action needed.

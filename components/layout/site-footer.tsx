@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { navItems, site, contactChannels } from "@/lib/site";
+import { CopyEmail, LocalTime } from "@/components/ui/copy-email";
 
 /**
  * Site footer: quiet, typographic, blueprint-adjacent. Three zones --
@@ -58,6 +59,10 @@ export function SiteFooter() {
                   >
                     {c.value}
                   </a>
+                  {/* v1.0.4: one-click copy for the email channel only. */}
+                  {c.label === "Email" ? (
+                    <CopyEmail email="bekalutamene160@gmail.com" />
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -68,6 +73,7 @@ export function SiteFooter() {
           <p className="font-mono text-xs text-muted">
             © {year} {site.name}. Built by hand, one phase at a time.
           </p>
+          <LocalTime timeZone="Africa/Addis_Ababa" />
           <p className="font-mono text-xs text-muted">
             Rev. 5 <span className="text-gold">/</span> Phases 5-6
           </p>

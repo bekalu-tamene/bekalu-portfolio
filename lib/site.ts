@@ -54,3 +54,43 @@ export const contactChannels = [
     href: "[https://www.linkedin.com/in/your-handle]",
   },
 ] as const;
+
+/* ------------------------------------------------------------
+   v1.0.4 additions -- data for the home page's new sections.
+   Everything the stats strip, stack ticker and testimonial rail
+   render lives HERE, so a value change never means a component
+   edit. Numbers are facts about the site's own four case studies:
+   edit them when your real portfolio grows.
+   ------------------------------------------------------------ */
+export const heroStats = [
+  { value: 4, suffix: "", label: "case studies shipped" },
+  { value: 20, suffix: "+", label: "routes engineered" },
+  { value: 3, suffix: "", label: "specializations" },
+  { value: 0, suffix: "", label: "failed gates tolerated" },
+] as const;
+
+export const stackTicker = [
+  "TypeScript", "Next.js 16", "React 19", "Python", "Node",
+  "PostgreSQL", "Zod", "Tailwind v4", "Next-Font", "MDX",
+] as const;
+
+export const testimonials = [
+  {
+    quote:
+      "Bekalu delivered our AI integration with a level of documentation I have never seen from a contractor. Every decision came with evidence attached.",
+    author: "[Client name]",
+    role: "[Title, Company]",
+  },
+  {
+    quote:
+      "The audit trail alone was worth the engagement -- we could finally show compliance exactly what our agents did and why.",
+    author: "[Client name]",
+    role: "[Title, Company]",
+  },
+  {
+    quote:
+      "Fast, precise, and honest about what automation could and could not do. The approval gates he built are now our standard.",
+    author: "[Client name]",
+    role: "[Title, Company]",
+  },
+] as const;

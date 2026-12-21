@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { getAllProjects, getProject } from "@/lib/content/registry";
+import { BackToTop } from "@/components/ui/back-to-top";
 import { PageShell } from "@/components/ui/page-shell";
 import { TitleBlock } from "@/components/projects/title-block";
 
@@ -38,7 +40,8 @@ export default async function ProjectPage({ params }: PageProps) {
   const next = i < all.length - 1 ? all[i + 1] : null;
 
   return (
-    <PageShell eyebrow="Case Study" title={project.title} lede={project.summary}>
+    <>
+      <PageShell eyebrow="Case Study" title={project.title} lede={project.summary}>
       {/* Engineering-drawing title block: the reusable case-study
           header rendered from frontmatter (spec s12). */}
       <TitleBlock
@@ -49,6 +52,25 @@ export default async function ProjectPage({ params }: PageProps) {
           { label: "Stack", value: project.tags.join(", ") },
         ]}
       />
+
+      {/* v1.0.4: the case-study cover figure -- a full-width
+          blueprint placeholder (public/images/<slug>.svg) until a
+          real screenshot replaces the file. The frame matches the
+          engineering-drawing language: hairline border, mono
+          caption. */}
+      <figure className="case-cover mt-8">
+        <Image
+          src={project.image ?? `/images/${project.slug}.svg`}
+          alt={`Cover artwork for ${project.title}`}
+          width={800}
+          height={500}
+          priority
+          className="case-cover__img"
+        />
+        <figcaption className="font-mono text-xs uppercase tracking-wider text-muted">
+          fig. 00 <span className="text-gold">/</span> {project.title} <span className="text-gold">/</span> placeholder cover -- replace in public/images
+        </figcaption>
+      </figure>
 
       {project.links && (project.links.repo || project.links.live) ? (
         <div className="mt-6 flex flex-wrap gap-4">
@@ -120,6 +142,8 @@ export default async function ProjectPage({ params }: PageProps) {
           ← All work
         </Link>
       </div>
-    </PageShell>
+      </PageShell>
+      <BackToTop />
+    </>
   );
 }

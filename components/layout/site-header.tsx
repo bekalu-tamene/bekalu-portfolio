@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { navItems } from "@/lib/site";
+import { ActiveNav } from "@/components/layout/active-nav";
 
 /**
  * Site header. Desktop: brand mark + inline nav + availability flag,
@@ -24,20 +25,12 @@ export function SiteHeader() {
           BT<span className="text-gold">.</span>
         </Link>
 
-        {/* Desktop navigation */}
+        {/* Desktop navigation: v1.0.4 ActiveNav highlights the
+            current section (gold + underline) -- the reference-site
+            pattern (brittanychiang.com). Server-rendered links with
+            a client wrapper for the pathname check. */}
         <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-6">
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="nav-link font-mono text-xs uppercase tracking-wider text-muted transition-colors duration-fast hover:text-ice focus-visible:text-ice"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ActiveNav />
         </nav>
 
         {/* Mobile navigation: native disclosure, zero JS */}

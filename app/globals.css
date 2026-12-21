@@ -516,119 +516,6 @@ body {
   background-size: 100% 1px;
 }
 
-/* -- The Signal Ring ------------------------------------------------
-   A square stage (aspect-ratio) holds four concentric parts:
-     .signal-ring__core      the nucleus: a layered double ring
-                             with a soft gold glow breathing
-     .signal-ring__orbit--N  four circular orbits, each rotating
-                             at a different period/direction; the
-                             module dot sits ON the orbit edge
-     .signal-ring__links     SVG lines from center to module
-                             positions, with a traveling dash
-   Sizes are all relative (%, em) so the whole visual scales with
-   its container and needs no JS measurement. */
-.signal-ring {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  width: 100%;
-}
-
-.signal-ring__core {
-  position: absolute;
-  inset: 38%;
-  border-radius: 50%;
-  border: 1px solid var(--color-line-strong);
-  background:
-    radial-gradient(circle at 50% 40%,
-      color-mix(in srgb, var(--color-gold) 28%, transparent) 0%,
-      transparent 70%);
-  box-shadow: 0 0 40px color-mix(in srgb, var(--color-gold) 18%, transparent);
-  display: grid;
-  place-items: center;
-  animation: core-breathe 6s ease-in-out infinite;
-}
-.signal-ring__dot {
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: 50%;
-  background: var(--color-gold);
-  box-shadow: 0 0 12px var(--color-gold);
-}
-
-@keyframes core-breathe {
-  0%, 100% { box-shadow: 0 0 24px color-mix(in srgb, var(--color-gold) 14%, transparent); }
-  50%      { box-shadow: 0 0 52px color-mix(in srgb, var(--color-gold) 30%, transparent); }
-}
-
-/* Orbits: absolutely-centered squares rotated about their center;
-   the module is a child placed at the top edge, so rotating the
-   orbit carries the module around the ring. Periods are coprime-ish
-   so alignments look organic rather than metronomic. */
-.signal-ring__orbit {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px dashed color-mix(in srgb, var(--color-line) 90%, transparent);
-  animation: orbit-rotate linear infinite;
-}
-.signal-ring__orbit--1 { animation-duration: 26s; }
-.signal-ring__orbit--2 { animation-duration: 34s; animation-direction: reverse; }
-.signal-ring__orbit--3 { animation-duration: 44s; }
-.signal-ring__orbit--4 { animation-duration: 56s; animation-direction: reverse; }
-
-@keyframes orbit-rotate {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-/* A module dot riding an orbit. data-hue picks a blue tint for
-   variety, staying inside the brand's electric-blue range. */
-.signal-ring__module {
-  position: absolute;
-  top: -4px;
-  left: 50%;
-  translate: -50% 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--color-blue);
-  border: 1px solid color-mix(in srgb, var(--color-blue) 60%, #fff 8%);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-blue) 55%, transparent);
-}
-.signal-ring__module[data-hue="1"] { opacity: 0.95; }
-.signal-ring__module[data-hue="2"] {
-  background: color-mix(in srgb, var(--color-blue) 70%, #fff 10%);
-}
-.signal-ring__module[data-hue="3"] {
-  background: color-mix(in srgb, var(--color-blue) 85%, #000 12%);
-}
-.signal-ring__module[data-hue="4"] {
-  background: color-mix(in srgb, var(--color-blue) 60%, #fff 16%);
-}
-
-/* The SVG links: center to four module anchor points. stroke-dashoffset
-   animation makes each line carry a subtle signal pulse outward. */
-.signal-ring__links {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.signal-link {
-  stroke: color-mix(in srgb, var(--color-blue) 45%, transparent);
-  stroke-width: 0.75;
-  stroke-dasharray: 2 5;
-  animation: link-pulse 3.2s linear infinite;
-}
-.signal-link:nth-of-type(2) { animation-delay: -0.8s; }
-.signal-link:nth-of-type(3) { animation-delay: -1.6s; }
-.signal-link:nth-of-type(4) { animation-delay: -2.4s; }
-
-@keyframes link-pulse {
-  from { stroke-dashoffset: 0; }
-  to   { stroke-dashoffset: -7; }
-}
-
 /* Hero entrance: the copy staggers in with three tiny delays.
    The animations are SHORT (450ms) and run once -- the hero must
    never delay reading (spec s27). Reduced-motion: the global rule
@@ -646,15 +533,6 @@ body {
 @keyframes hero-rise {
   from { opacity: 0; translate: 0 14px; }
   to   { opacity: 1; translate: 0 0; }
-}
-
-/* The ring itself fades/scales in once, then only its orbits move. */
-.hero-visual {
-  animation: visual-arrive 700ms var(--ease-out-soft) both;
-}
-@keyframes visual-arrive {
-  from { opacity: 0; scale: 0.96; }
-  to   { opacity: 1; scale: 1; }
 }
 
 /* System status strip under the hero: a live pulse dot. */
@@ -676,6 +554,338 @@ body {
 @keyframes pulse-dot {
   0%, 100% { opacity: 0.35; }
   50%      { opacity: 1; }
+}
+
+
+/* ============================================================
+   v1.0.4 — IDENTITY & UTILITY COMPONENTS
+   ------------------------------------------------------------
+   New surface treatments for the profile image, stats strip,
+   stack ticker, testimonials, tag filter, command palette,
+   back-to-top, reading progress, and copy-email control. All of
+   them obey the same law as Phase 3: lines, not boxes; gold is
+   identity, blue is interaction; motion stays under 450ms and
+   disappears under prefers-reduced-motion.
+   ============================================================ */
+
+/* -- Portrait frame (hero) --------------------------------------
+   The profile image lives in an engineering-drawing frame: hairline
+   border, gold registration corners, mono caption on a plate. The
+   image fills the frame at a fixed 6:7 ratio so a real photo swap
+   never reflows the hero. */
+.portrait-frame {
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  padding: 0.75rem;
+  box-shadow: var(--shadow-card);
+}
+.portrait-frame__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius-card) - 4px);
+}
+.portrait-frame__caption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--color-muted);
+}
+
+/* -- Stats strip ------------------------------------------------ */
+.stats-strip {
+  /* border/bg-line hairline grid already provided by utilities */
+}
+
+/* -- Stack ticker ------------------------------------------------
+   One quiet marquee of the current tool line. It is aria-hidden
+   (decoration, not information) and frozen under reduced motion. */
+.stack-ticker {
+  overflow: hidden;
+  border-block: 1px solid var(--color-line);
+  padding-block: 0.9rem;
+}
+.stack-ticker__track {
+  display: flex;
+  gap: 2.5rem;
+  width: max-content;
+  animation: ticker-scroll 36s linear infinite;
+}
+.stack-ticker__item {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-ticker__track { animation: none; }
+}
+
+/* -- Tag filter chips --------------------------------------------- */
+.tag-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tag-chip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-muted);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  padding: 0.35rem 0.8rem;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    border-color var(--duration-fast) var(--ease-out-soft);
+}
+.tag-chip:hover {
+  color: var(--color-ice);
+  border-color: var(--color-line-strong);
+}
+.tag-chip.is-active {
+  color: var(--color-navy);
+  background-color: var(--color-gold);
+  border-color: var(--color-gold);
+}
+.tag-chip__count {
+  opacity: 0.7;
+}
+
+/* -- Command palette (cmdk) ---------------------------------------- */
+.cmdk-trigger {
+  position: fixed;
+  bottom: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: var(--z-nav);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-muted);
+  background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition:
+    color var(--duration-fast) var(--ease-out-soft),
+    border-color var(--duration-fast) var(--ease-out-soft);
+}
+.cmdk-trigger:hover,
+.cmdk-trigger:focus-visible {
+  color: var(--color-gold);
+  border-color: var(--color-line-strong);
+}
+.cmdk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: start center;
+  padding-top: clamp(4rem, 14vh, 9rem);
+  background-color: color-mix(in srgb, var(--color-navy) 72%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.cmdk-panel {
+  width: min(92vw, 34rem);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.cmdk-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ice);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  padding: 0.9rem 1.1rem;
+}
+.cmdk-input:focus {
+  outline: none;
+  border-bottom-color: var(--color-blue);
+}
+.cmdk-list {
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: 0.4rem;
+}
+.cmdk-item {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.8rem;
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--radius-card) - 4px);
+  cursor: pointer;
+  text-align: start;
+}
+.cmdk-item__label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-ice);
+}
+.cmdk-item__hint {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-muted);
+}
+.cmdk-item.is-active {
+  background-color: var(--color-elevated);
+  box-shadow: inset 2px 0 0 var(--color-gold);
+}
+.cmdk-empty {
+  padding: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+.cmdk-foot {
+  border-top: 1px solid var(--color-line);
+  padding: 0.5rem 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--color-muted);
+}
+
+/* -- Back to top --------------------------------------------------- */
+.back-to-top {
+  position: fixed;
+  bottom: 4.5rem;
+  inset-inline-end: 1.25rem;
+  z-index: var(--z-nav);
+  width: 2.4rem;
+  height: 2.4rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 6px;
+  transition:
+    opacity var(--duration-base) var(--ease-out-soft),
+    translate var(--duration-base) var(--ease-out-soft),
+    color var(--duration-fast) var(--ease-out-soft),
+    border-color var(--duration-fast) var(--ease-out-soft);
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  translate: 0 0;
+}
+.back-to-top:hover,
+.back-to-top:focus-visible {
+  color: var(--color-gold);
+  border-color: var(--color-line-strong);
+}
+
+/* -- Reading progress -----------------------------------------------
+   A 2px gold rule fixed under the header; scaleX transform only. */
+.reading-progress {
+  position: fixed;
+  top: var(--progress-top, 3.5rem);
+  inset-inline: 0;
+  z-index: var(--z-backdrop);
+  height: 2px;
+  background: var(--color-gold);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* -- Copy email ------------------------------------------------------ */
+.copy-email {
+  margin-inline-start: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-gold);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 40%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 0.15rem 0.55rem;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out-soft),
+    border-color var(--duration-fast) var(--ease-out-soft);
+}
+.copy-email:hover,
+.copy-email:focus-visible {
+  color: var(--color-gold-strong);
+  border-color: var(--color-gold);
+}
+
+/* -- Work index thumb + case-study cover ----------------------------- */
+.work-thumb-link {
+  display: block;
+}
+.work-thumb {
+  width: 88px;
+  height: 66px;
+  object-fit: cover;
+  border: 1px solid var(--color-line);
+  border-radius: calc(var(--radius-card) - 4px);
+  transition: border-color var(--duration-fast) var(--ease-out-soft);
+}
+.index-row:hover .work-thumb {
+  border-color: var(--color-line-strong);
+}
+.case-cover {
+  max-width: var(--container-prose);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  padding: 0.75rem;
+}
+.case-cover__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius-card) - 4px);
+}
+.case-cover figcaption {
+  padding-top: 0.6rem;
+}
+
+/* -- Active nav ------------------------------------------------------ */
+.nav-link--active {
+  color: var(--color-gold);
+  border-bottom: 1px solid var(--color-gold);
+  padding-bottom: 0.2rem;
 }
 
 /* ============================================================
@@ -721,3 +931,9 @@ body {
 }
 
 
+
+/* FilterRow wrapper: display:contents keeps the <ul> semantics while
+   letting the wrapped <li> lay out exactly as before. */
+.tag-filter-row {
+  display: contents;
+}

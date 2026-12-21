@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 /**
  * ProjectRow -- one project as an index row, not a card. The whole
@@ -16,6 +17,8 @@ export function ProjectRow({
   status,
   timeline,
   tags,
+  image,
+  dataTags,
 }: {
   index: number;
   slug: string;
@@ -24,14 +27,34 @@ export function ProjectRow({
   status: string;
   timeline: string;
   tags: string[];
+  image?: string;
+  dataTags?: string;
 }) {
   const numeral = String(index + 1).padStart(2, "0");
   return (
-    <li className="index-row">
+    <li className="index-row" data-tags={dataTags ?? tags.join(" ")}>
       <div className="flex items-baseline gap-4 md:gap-6">
         <span className="row-marker shrink-0" aria-hidden="true">
           {numeral}
         </span>
+        {/* v1.0.4: the case-study cover -- the placeholder blueprint
+            SVG until a real image replaces the file. Fixed 88x66
+            thumb keeps the row rhythm; the row itself stays a
+            table-of-contents line, not a card. */}
+        <Link
+          href={`/work/${slug}`}
+          className="work-thumb-link shrink-0"
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          <Image
+            src={image ?? `/images/${slug}.svg`}
+            alt=""
+            width={88}
+            height={66}
+            className="work-thumb"
+          />
+        </Link>
         <div className="min-w-0">
           <Link
             href={`/work/${slug}`}

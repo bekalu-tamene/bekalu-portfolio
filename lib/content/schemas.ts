@@ -17,6 +17,12 @@ const dateString = z
 export const projectSchema = z.strictObject({
   title: z.string().min(1),
   summary: z.string().min(1).max(300),
+  // v1.0.4: optional case-study cover image (path under /public).
+  // Absent = pages fall back to a neutral blueprint cover.
+  image: z
+    .string()
+    .regex(/^\/images\/.+\.(svg|png|jpg|jpeg|webp)$/, "must be an /images/... path")
+    .optional(),
   status: z.enum(["completed", "active", "planned"]),
   role: z.string().min(1),
   timeline: z.string().min(1),

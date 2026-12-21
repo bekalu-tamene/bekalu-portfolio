@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ReadingProgress } from "@/components/ui/reading-progress";
+import { BackToTop } from "@/components/ui/back-to-top";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getAllArticles, getArticle } from "@/lib/content/registry";
@@ -35,7 +37,9 @@ export default async function ArticlePage({ params }: PageProps) {
   const next = i < all.length - 1 ? all[i + 1] : null;
 
   return (
-    <PageShell eyebrow="Journal" title={article.title}>
+    <>
+      <ReadingProgress />
+      <PageShell eyebrow="Journal" title={article.title}>
       <p className="max-w-(--container-prose) font-medium leading-relaxed text-muted">
         {article.summary}
       </p>
@@ -90,6 +94,8 @@ export default async function ArticlePage({ params }: PageProps) {
           ← All articles
         </Link>
       </div>
-    </PageShell>
+      </PageShell>
+      <BackToTop />
+    </>
   );
 }

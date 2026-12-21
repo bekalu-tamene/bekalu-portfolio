@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { getAllProjects, getAllArticles } from "@/lib/content/registry";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Reveal } from "@/components/ui/reveal";
-import { site } from "@/lib/site";
+import { CountUp } from "@/components/ui/count-up";
+import { site, heroStats, stackTicker, testimonials } from "@/lib/site";
 
 export const metadata: Metadata = {
   description:
@@ -20,14 +22,15 @@ export default async function HomePage() {
 
   return (
     <main id="main" className="scroll-mt-24">
-      {/* -- 01 · Hero. Phase 5 replaces the WebGL Intelligence Core
-             with a pure-CSS/SVG "signal ring" -- the same brand idea
-             (a nucleus connected to satellite modules) expressed in
-             strokes and gradients instead of meshes. It weighs zero
-             kilobytes of JS, needs no WebGL fallback tree, respects
-             prefers-reduced-motion automatically (pure CSS), and can
-             never cause a layout shift: it is sized by the box model
-             like any other element. */}
+      {/* -- 01 · Hero. v1.0.4 replaces the animated signal-ring with
+             the profile image the owner asked for: a portrait in an
+             engineering-drawing frame (gold registration corners,
+             blueprint grid, mono caption). The orbit/nucleus
+             animation is GONE by request -- the visual is a static
+             composed image, so there is nothing animating in the
+             hero at all. The image is a self-made placeholder SVG
+             (public/images/profile.svg): swap that one file for a
+             real portrait and the frame stays. */}
       <section className="hero-section relative overflow-hidden border-b border-line">
         <div className="blueprint-grid pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="mx-auto grid w-full max-w-(--container-page) items-center gap-12 px-6 py-24 md:py-32 lg:grid-cols-[1.2fr_1fr]">
@@ -67,47 +70,50 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Signal ring: animated nucleus + orbiting module nodes.
-              Pure CSS transforms on inline SVG; aria-hidden because it
-              is decoration, not information.
-              Sizing note: w-full is REQUIRED. Grid items with mx-auto
-              (auto margins) do not stretch -- they shrink-wrap to their
-              content, and this visual's content is entirely
-              position:absolute children (inset: 0), which contribute
-              zero intrinsic size. Without an explicit width the ring
-              collapses to 0x0 (verified in the Phase 5 browser audit). */}
-          <div className="hero-visual mx-auto hidden w-full max-w-md lg:block" aria-hidden="true">
-            <div className="signal-ring">
-              <div className="signal-ring__core">
-                <span className="signal-ring__dot" />
-              </div>
-              <div className="signal-ring__orbit signal-ring__orbit--1">
-                <span className="signal-ring__module" data-hue="1" />
-              </div>
-              <div className="signal-ring__orbit signal-ring__orbit--2">
-                <span className="signal-ring__module" data-hue="2" />
-              </div>
-              <div className="signal-ring__orbit signal-ring__orbit--3">
-                <span className="signal-ring__module" data-hue="3" />
-              </div>
-              <div className="signal-ring__orbit signal-ring__orbit--4">
-                <span className="signal-ring__module" data-hue="4" />
-              </div>
-              <svg className="signal-ring__links" viewBox="0 0 200 200" fill="none">
-                <line x1="100" y1="100" x2="100" y2="14" className="signal-link" />
-                <line x1="100" y1="100" x2="182" y2="72" className="signal-link" />
-                <line x1="100" y1="100" x2="154" y2="176" className="signal-link" />
-                <line x1="100" y1="100" x2="46" y2="176" className="signal-link" />
-              </svg>
-            </div>
+          {/* Profile image: framed portrait placeholder. The frame is
+              structural (border + registration corners), the image
+              itself is the placeholder SVG until a real photo exists. */}
+          <div className="hero-visual mx-auto w-full max-w-md lg:block">
+            <figure className="portrait-frame">
+              <Image
+                src="/images/profile.svg"
+                alt="Portrait of Bekalu Tamene (placeholder)"
+                width={480}
+                height={560}
+                priority
+                className="portrait-frame__img"
+              />
+              <figcaption className="portrait-frame__caption font-mono">
+                fig. 01 <span className="text-gold">/</span> the engineer
+              </figcaption>
+            </figure>
           </div>
         </div>
         <div className="hero-meta font-mono text-[10px] uppercase tracking-[0.3em] text-muted/70">
           <span>sys.status</span>
           <span className="hero-meta__pulse" aria-hidden="true" />
           <span>online</span>
+          <span className="ms-auto hidden sm:inline">press ⌘K to navigate</span>
         </div>
       </section>
+
+      {/* -- 01b · Stats strip: counts up when scrolled into view. */}
+      <Reveal>
+        <div className="mx-auto w-full max-w-(--container-page) px-6 pt-10">
+          <dl className="stats-strip grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
+            {heroStats.map((stat) => (
+              <div key={stat.label} className="bg-navy p-6">
+                <dd className="font-display text-3xl font-bold text-ice md:text-4xl">
+                  <CountUp to={stat.value} suffix={stat.suffix} />
+                </dd>
+                <dt className="mt-2 font-mono text-xs uppercase tracking-wider text-muted">
+                  {stat.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </Reveal>
 
       <div className="mx-auto w-full max-w-(--container-page) px-6">
         {/* -- 02 · Selected work: featured projects as index rows. */}
@@ -153,6 +159,21 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
+          </section>
+        </Reveal>
+
+        {/* -- 02b · Stack ticker: the tool line, one quiet marquee. */}
+        <Reveal>
+          <section className="mt-20 md:mt-28" aria-label="Current stack">
+            <div className="stack-ticker" aria-hidden="true">
+              <div className="stack-ticker__track">
+                {[...stackTicker, ...stackTicker].map((item, i) => (
+                  <span key={i} className="stack-ticker__item">
+                    {item} <span className="text-gold">/</span>
+                  </span>
+                ))}
+              </div>
+            </div>
           </section>
         </Reveal>
 
@@ -267,10 +288,39 @@ export default async function HomePage() {
           </section>
         </Reveal>
 
+        {/* -- 05b · Testimonials: placeholder rail, clearly marked. */}
+        <Reveal>
+          <section className="mt-20 md:mt-28">
+            <SectionHeader numeral="05" label="Field Notes" />
+            <ul className="mt-8 grid gap-px border border-line bg-line md:grid-cols-3">
+              {testimonials.map((t, i) => (
+                <li key={i} className="bg-navy p-6 md:p-8">
+                  <p className="font-display text-3xl leading-none text-gold" aria-hidden="true">
+                    &ldquo;
+                  </p>
+                  <blockquote className="mt-2 text-sm leading-relaxed text-muted">
+                    {t.quote}
+                  </blockquote>
+                  <p className="mt-4 font-mono text-xs uppercase tracking-wider text-ice">
+                    {t.author}
+                  </p>
+                  <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted">
+                    {t.role}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 font-mono text-xs text-muted">
+              [Testimonial placeholders -- replace quotes and attributions in
+              lib/site.ts with real client feedback.]
+            </p>
+          </section>
+        </Reveal>
+
         {/* -- 06 · About preview. */}
         <Reveal>
           <section className="mt-20 md:mt-28">
-            <SectionHeader numeral="05" label="About" href="/about" linkLabel="Profile" />
+            <SectionHeader numeral="06" label="About" href="/about" linkLabel="Profile" />
             <div className="mt-8 grid gap-8 md:grid-cols-2">
               <p className="text-lg leading-relaxed text-muted">
                 I am an AI Engineer in {site.location}, working across
