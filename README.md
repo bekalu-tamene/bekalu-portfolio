@@ -1,114 +1,163 @@
-# BEKALU TAMENE — Personal AI Engineering Portfolio
+# Bekalu Tamene — Personal AI Engineering Portfolio
 
-Premium, production-ready, extensible personal engineering portfolio.
+> **Engineering Intelligence. Building What Matters.**
 
-**Identity:** AI Engineer — Intelligent Systems · Agentic AI · Automation
-**Brand:** Engineering Intelligence. Building What Matters.
+A premium, production-ready personal portfolio for an AI Engineer
+specializing in **Intelligent Systems · Agentic AI · Automation**.
+Dark engineering-drawing aesthetic (deep navy, metallic gold accents,
+hairline rules, mono labels), a signature animated hero, and a content
+engine that turns plain Markdown folders into validated, indexed,
+searchable pages.
+
+[![Deploy with Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/new)
+[![Next.js](https://img.shields.io/badge/Next.js%2016-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-C7A45C?style=flat-square)](#license)
 
 ---
 
-## Stack
+## Highlights
+
+- **Content-as-folders engine** — projects and articles are Markdown
+  files under `content/`. Add a folder, it's a new page; delete it,
+  it's gone everywhere (indexes, filters, tag counts, sitemap, RSS).
+- **Build-time validation** — Zod schemas check every file's
+  frontmatter; a typo fails `npm run build` naming the file and the
+  exact field. A broken page can never ship.
+- **Motion layer with a conscience** — aurora hero, kinetic word,
+  spotlight cursor, tilt cards, magnetic CTA, marquee, count-ups:
+  all pure CSS/`requestAnimationFrame`, zero animation libraries, and
+  everything auto-disables under `prefers-reduced-motion`.
+- **Self-hosted variable fonts** — Inter, Space Grotesk, JetBrains
+  Mono served from the repo: identical rendering everywhere, no
+  network dependency at build time.
+- **Full SEO surface** — metadata, Open Graph, sitemap, robots, RSS
+  feed, PWA manifest — all generated from the content registry.
+- **⌘K command palette** — keyboard navigation to every route,
+  built with vanilla JS.
+
+## Tech Stack
 
 | Area | Choice | Why |
 |---|---|---|
-| Framework | Next.js 16 (App Router) | File-based routing, server components, static generation, first-class Vercel deploy |
-| Language | TypeScript (strict) | Type-safe implementation; `z.infer` schema types later |
-| UI | React 19 | Component model |
-| Styling | Tailwind CSS v4 | Token-driven design system, responsive layouts |
-| Content | MDX (Phase 2) | Projects and articles as structured files under `content/` |
-| Validation | Zod (Phase 2) | Build-time validation of frontmatter |
-| 3D | Three.js + React Three Fiber (Phase 4) | Intelligence Core, lazy-loaded with fallback |
+| Framework | Next.js 16 (App Router) | Static generation for every route, server components, native Vercel deploys |
+| Language | TypeScript (strict) | Type-safe content schemas and components |
+| Styling | Tailwind CSS v4 | Token-driven design system in one `@theme` block |
+| Content | MDX + gray-matter | Structured frontmatter + rich Markdown bodies |
+| Validation | Zod | Frontmatter checked at build time |
+| Fonts | Self-hosted woff2 | No runtime/build network dependency |
+| Motion | Pure CSS + rAF | No GSAP/Framer payload; reduced-motion honored |
 
-Phase 1 intentionally installs only the foundation subset: `next`, `react`, `react-dom`, TypeScript, Tailwind, and ESLint. Content, validation, and 3D dependencies arrive with the phases that use them.
+Node.js **≥ 20.9** is required (enforced by `engines`).
 
-## Commands
+## Quick Start
 
 ```powershell
-npm run dev        # development server → http://localhost:3000
-npm run build      # production build
-npm run start      # serve the production build locally
-npm run lint       # ESLint over the whole project
-npm run typecheck  # tsc --noEmit
+git clone https://github.com/bekalutamene160-byte/bekalu-portfolio.git
+cd bekalu-portfolio
+npm install
+npm run dev        # → http://localhost:3000
 ```
 
-Node.js >= 20.9.0 is required (`engines` field enforces it at install time on modern npm).
+### All commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Production build (also validates all content) |
+| `npm run start` | Serve the production build locally |
+| `npm run lint` | ESLint across the project |
+| `npm run typecheck` | TypeScript strict check |
+| `npm run validate:content` | Validate every content file's frontmatter |
+| `npm run new:project -- <slug> [title]` | Scaffold a new project |
+| `npm run new:article -- <slug> [title]` | Scaffold a new journal article |
+
+## Writing content — the whole workflow
+
+Content lives in plain Markdown; components are never touched to
+publish. Full guide: **[docs/CONTENT.md](docs/CONTENT.md)**. The
+60-second version:
+
+```powershell
+# add a project
+npm run new:project -- my-system "My System"
+# edit content/projects/my-system/project.mdx, set draft: false
+
+# add an article
+npm run new:article -- some-insight "Some Insight"
+```
+
+```
+content/
+├── projects/<slug>/project.mdx   # a case study (URL: /work/<slug>)
+└── journal/<slug>/article.mdx    # an article   (URL: /journal/<slug>)
+```
+
+`draft: true` hides an entry from production builds but shows it in
+`npm run dev` — the preview loop. Removing a project is deleting its
+folder; every generated surface updates on the next build.
 
 ## Project structure
 
 ```
-bekalu-portfolio/
-├── app/                  # Next.js App Router: routes, layout, global styles
-│   ├── layout.tsx        # Root layout: fonts, base metadata, <body> shell
-│   ├── page.tsx          # Home route
-│   ├── globals.css       # Design tokens + MDX body typography
-│   ├── work/             # /work (index + [slug]) -- Phase 2
-│   └── journal/          # /journal (index + [slug]) -- Phase 2
-├── content/              # The site's writing: projects and articles -- Phase 2
-│   ├── projects/<slug>/project.mdx
-│   └── journal/<slug>/article.mdx
-├── docs/                 # Teaching and phase documentation
+├── app/                    # Routes (App Router) + global styles
+│   ├── page.tsx            # Home (aurora hero, stats, featured work)
+│   ├── work/, journal/     # Index + [slug] pages, statically generated
+│   ├── about/, capabilities/, resume/, contact/
+│   ├── feed.xml/route.ts   # RSS
+│   └── sitemap.ts, robots.ts, manifest.ts
+├── components/
+│   ├── layout/             # Header, footer, active nav, ⌘K palette
+│   ├── projects/, journal/, contact/
+│   └── ui/                 # Reveal, CountUp, Aurora, TiltCard, Magnetic…
+├── content/                # ← everything you edit lives here
 ├── lib/
-│   ├── content/          # Content engine: schemas, MDX renderer, registry
-│   └── tokens.css.md     # Design token reference (documentation)
-├── scripts/
-│   ├── new-project.mjs   # npm run new:project -- <slug> [title]
-│   └── new-article.mjs   # npm run new:article -- <slug> [title]
-└── config files at root  # package.json, tsconfig.json, next.config.ts, ...
+│   ├── content/            # Registry, Zod schemas, MDX pipeline
+│   └── site.ts             # Name, links, stats, quotes
+├── public/                 # Fonts, images, icons
+├── docs/                   # CONTENT.md, PLACEHOLDERS.md, learning notes
+└── scripts/                # new:project / new:article / validate:content
 ```
 
-Directories for later phases (`components/`, `features/`, `public/`, `types/`, `tests/`) are created by the phases that fill them — the specification forbids empty folders with no purpose, and Git cannot track empty directories anyway.
+## Design system
 
-## Writing content (Phase 2)
+One file — `app/globals.css` — holds the entire visual identity in a
+Tailwind v4 `@theme` block: colors (navy `#080D18`, gold `#C7A45C`,
+electric blue `#4A9EFF`, ice `#F0F4FA`), fonts, spacing, radii,
+shadows, motion curves, z-index conventions. Every component reads
+those tokens (`text-gold`, `bg-navy`, `duration-fast`…), so a global
+redesign is a one-file edit. The design law is *lines, not boxes*:
+hairline rules, numbered mono labels, whitespace — the visual language
+of engineering drawings.
 
-The site reads two content trees; publishing is a file edit, not a deploy:
+## Deploying to Vercel
 
-- **Project:** `content/projects/<slug>/project.mdx` — frontmatter
-  (title, summary, status, role, timeline, tags, links, featured, order,
-  draft) + Markdown/MDX body.
-- **Article:** `content/journal/<slug>/article.mdx` — frontmatter
-  (title, summary, date, tags, readingTime, draft) + body.
+1. Push this repository to GitHub (it is already Vercel-ready: no
+   config files needed).
+2. On [vercel.com/new](https://vercel.com/new) import the repo —
+   Next.js is auto-detected, `npm run build` runs, done.
+3. Set one environment variable so canonical URLs, sitemap, RSS and
+   Open Graph resolve against your real domain:
+   **Settings → Environment Variables →**
+   `NEXT_PUBLIC_SITE_URL` = `https://your-domain.com` (Production).
+4. Every push to `main` redeploys automatically.
 
-Frontmatter is validated at build time against the Zod schemas in
-`lib/content/schemas.ts` — a typo (or an unknown key, or a malformed URL)
-fails `next build` naming the file and the exact problem. `draft: true`
-hides an entry from production but keeps it visible in `npm run dev`.
+No database, no API keys, no server: the whole site is static output.
 
-Scaffold a new entry:
+## Environment
 
-```powershell
-npm run new:project -- my-system "My System"
-npm run new:article -- some-insight "Some Insight"
-```
+| Variable | Purpose | Default |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for SEO/RSS/OG | `https://example.com` |
 
-## Design tokens
+Copy `.env.example` to `.env.local` for local builds (git-ignored).
 
-All colors, fonts, spacing, radii, shadows, motion values, and z-index conventions live in `app/globals.css` under `@theme`. Tailwind v4 converts these into utilities (`bg-navy`, `text-muted`, `border-line`, `rounded-card`, `duration-fast`, ...). **Components must use these utilities, never raw hex values** — that rule is what makes a global redesign a one-file change.
+## Placeholders to personalize
 
-## Fonts offline fallback
+A few values are still wrapped in `[square brackets]` (location,
+availability line, LinkedIn handle, testimonial names). The complete
+list with locations: **[docs/PLACEHOLDERS.md](docs/PLACEHOLDERS.md)**.
 
-The three Google fonts are downloaded once at build time and self-hosted. If
-your network blocks that fetch, `npm run dev`/`npm run build` will fail with
-a font request error. Next.js provides an official escape hatch for locked
-down machines — build once with mocked font responses:
+## License
 
-```powershell
-$env:NEXT_FONT_GOOGLE_MOCKED_RESPONSES = "[]"
-npm run build
-```
-
-The site will use locally matched fallback fonts. When network access
-returns, clear it and re-run a normal build:
-
-```powershell
-Remove-Item Env:\NEXT_FONT_GOOGLE_MOCKED_RESPONSES
-npm run build
-```
-
-## Deployment (Phase 7 preview)
-
-Production hosting is Vercel: import the GitHub repo, Vercel detects Next.js, every push to `main` deploys. Do not configure this until Phase 7.
-
-## Development log
-
-- **Phase 1 — Foundation and project initialization**: scaffold, strict TypeScript, Tailwind v4 + design tokens, ESLint, fonts, root layout, home route, Git initialization.
-- **Phase 2 — Content engine and publishing system** (this state): MDX pipeline (`@mdx-js/mdx` + remark-gfm + rehype-slug), Zod frontmatter validation, content registry (`lib/content/`), `/work` and `/journal` routes with static generation, MDX body typography, scaffolders (`npm run new:project` / `new:article`), sample content.
+MIT — use it, learn from it, make it yours.

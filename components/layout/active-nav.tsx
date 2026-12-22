@@ -32,9 +32,7 @@ export function ActiveNav() {
             href={item.href}
             aria-current={isActive(item.href) ? "page" : undefined}
             className={`nav-link font-mono text-xs uppercase tracking-wider transition-colors duration-fast ${
-              isActive(item.href)
-                ? "text-gold nav-link--active"
-                : "text-muted hover:text-ice focus-visible:text-ice"
+              isActive(item.href) ? "text-gold nav-link--active" : "text-muted hover:text-ice focus-visible:text-ice"
             }`}
           >
             {item.label}

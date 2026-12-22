@@ -78,6 +78,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col">
+        {/* v1.0.5: film-grain overlay -- one fixed, pointer-transparent
+            layer that gives the flat navy surfaces a physical texture.
+            Decorative only; aria-hidden, no reduced-motion concerns. */}
+        <div className="grain-overlay" aria-hidden="true" />
         {/* Skip link: the first focusable element on every page, for
             keyboard users (spec s43 -- the site must be usable
             without a mouse). */}

@@ -38,7 +38,7 @@ export function Reveal({
           io.disconnect(); // reveal once; never re-hide on scroll-up
         }
       },
-      { rootMargin: "0px 0px -12% 0px" } // slightly below the fold
+      { rootMargin: "0px 0px -15% 0px" } // fires at ~85% up the viewport
     );
     io.observe(el);
     return () => io.disconnect();

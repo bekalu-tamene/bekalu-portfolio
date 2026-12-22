@@ -25,10 +25,8 @@ export function SiteHeader() {
           BT<span className="text-gold">.</span>
         </Link>
 
-        {/* Desktop navigation: v1.0.4 ActiveNav highlights the
-            current section (gold + underline) -- the reference-site
-            pattern (brittanychiang.com). Server-rendered links with
-            a client wrapper for the pathname check. */}
+        {/* Desktop navigation: ActiveNav highlights the current section
+            (gold + roll-up underline on hover, v1.0.5). */}
         <nav aria-label="Primary" className="hidden md:block">
           <ActiveNav />
         </nav>

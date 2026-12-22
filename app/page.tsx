@@ -5,6 +5,11 @@ import { getAllProjects, getAllArticles } from "@/lib/content/registry";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Reveal } from "@/components/ui/reveal";
 import { CountUp } from "@/components/ui/count-up";
+import { Aurora } from "@/components/ui/aurora";
+import { Spotlight } from "@/components/ui/spotlight";
+import { KineticWord } from "@/components/ui/kinetic-word";
+import { Magnetic } from "@/components/ui/magnetic";
+import { TiltCard } from "@/components/ui/tilt-card";
 import { site, heroStats, stackTicker, testimonials } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -21,18 +26,17 @@ export default async function HomePage() {
   const recentArticles = articles.slice(0, 2);
 
   return (
-    <main id="main" className="scroll-mt-24">
-      {/* -- 01 · Hero. v1.0.4 replaces the animated signal-ring with
-             the profile image the owner asked for: a portrait in an
-             engineering-drawing frame (gold registration corners,
-             blueprint grid, mono caption). The orbit/nucleus
-             animation is GONE by request -- the visual is a static
-             composed image, so there is nothing animating in the
-             hero at all. The image is a self-made placeholder SVG
-             (public/images/profile.svg): swap that one file for a
-             real portrait and the frame stays. */}
-      <section className="hero-section relative overflow-hidden border-b border-line">
+    <main id="main" className="page-enter scroll-mt-24">
+      {/* -- 01 · Hero. v1.0.5: the signature moment is the aurora —
+             a slow-breathing gold/blue light field behind the
+             blueprint grid (pure CSS, honors reduced-motion). The
+             spotlight cursor and magnetic CTA live in the same zone.
+             The framed portrait (v1.0.4) stays: swap
+             public/images/profile.svg for a real photo. */}
+      <section className="hero-section spotlight-zone relative overflow-hidden border-b border-line">
+        <Aurora />
         <div className="blueprint-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <Spotlight />
         <div className="mx-auto grid w-full max-w-(--container-page) items-center gap-12 px-6 py-24 md:py-32 lg:grid-cols-[1.2fr_1fr]">
           <div className="hero-copy">
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-gold">
@@ -42,9 +46,9 @@ export default async function HomePage() {
               {site.name}
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted md:text-xl">
-              I design and build <span className="text-ice">intelligent
-              systems</span>, agentic applications, and automation --
-              engineered end to end, with the reasoning visible.
+              I design and build <span className="text-ice">intelligent{" "}
+              systems</span> — <KineticWord /> that plan, use tools, and
+              act on real-world signals, with the reasoning visible.
             </p>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs uppercase tracking-wider text-muted">
               {site.specializations.map((s) => (
@@ -54,25 +58,20 @@ export default async function HomePage() {
               ))}
             </ul>
             <div className="mt-12 flex flex-wrap gap-4">
-              <Link
-                href="/work"
-                className="btn-primary group relative overflow-hidden"
-              >
-                <span className="btn-primary-fill" aria-hidden="true" />
-                <span className="relative z-(--z-content)">Explore my work</span>
-              </Link>
-              <Link
-                href="/contact"
-                className="btn-outline group"
-              >
+              <Magnetic>
+                <Link href="/work" className="btn-primary group relative overflow-hidden">
+                  <span className="btn-primary-fill" aria-hidden="true" />
+                  <span className="relative z-(--z-content)">Explore my work</span>
+                </Link>
+              </Magnetic>
+              <Link href="/contact" className="btn-outline group">
                 Contact me
               </Link>
             </div>
           </div>
 
-          {/* Profile image: framed portrait placeholder. The frame is
-              structural (border + registration corners), the image
-              itself is the placeholder SVG until a real photo exists. */}
+          {/* Profile image: framed portrait placeholder (v1.0.4). The
+              frame is structural; replace the SVG with a real photo. */}
           <div className="hero-visual mx-auto w-full max-w-md lg:block">
             <figure className="portrait-frame">
               <Image
@@ -177,7 +176,8 @@ export default async function HomePage() {
           </section>
         </Reveal>
 
-        {/* -- 03 · What I build: the three specializations. */}
+        {/* -- 03 · What I build: the three specializations, now tilt
+                cards with a border-tracking glow. */}
         <Reveal>
           <section className="mt-20 md:mt-28">
             <SectionHeader numeral="02" label="What I Build" />
@@ -196,13 +196,15 @@ export default async function HomePage() {
                   body: "Pipelines that remove repetitive work: intake, research, qualification, and workflow execution, with human approval gates.",
                 },
               ].map((item) => (
-                <div key={item.title} className="bg-navy p-6 md:p-8">
-                  <p className="font-mono text-xs uppercase tracking-widest text-gold">
-                    {item.title}
-                  </p>
-                  <p className="mt-4 text-sm leading-relaxed text-muted">
-                    {item.body}
-                  </p>
+                <div key={item.title} className="bg-navy">
+                  <TiltCard className="h-full p-6 md:p-8">
+                    <p className="font-mono text-xs uppercase tracking-widest text-gold">
+                      {item.title}
+                    </p>
+                    <p className="mt-4 text-sm leading-relaxed text-muted">
+                      {item.body}
+                    </p>
+                  </TiltCard>
                 </div>
               ))}
             </div>
