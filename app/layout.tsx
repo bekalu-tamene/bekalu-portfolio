@@ -17,6 +17,12 @@ const BOOT_SCRIPT = `(function(){var d=document.documentElement;d.className+=" j
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  // Google Search Console ownership check: set NEXT_PUBLIC_GOOGLE_VERIFICATION
+  // in Vercel (or .env.local) to the code Search Console gives you. When it is
+  // unset the tag is simply omitted, so nothing breaks.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION } }
+    : {}),
   title: {
     default: `${site.name} · ${site.role} | ${site.specialization}`,
     template: `%s · ${site.name}`,

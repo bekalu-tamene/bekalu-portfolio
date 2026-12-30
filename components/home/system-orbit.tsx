@@ -28,6 +28,7 @@ const CY = VB / 2 - 6;
 const RING_R = 196;
 const NODE_W = 150;
 const NODE_H = 52;
+// the core holds the portrait; satellites keep a wider ring so nothing overlaps
 
 type Body = { x: number; y: number; vx: number; vy: number; hx: number; hy: number; dragging: boolean };
 
@@ -222,15 +223,25 @@ export function SystemOrbit() {
           />
         ))}
 
-        {/* core */}
+        {/* core: the engineer — the four systems orbit this */}
         <g>
-          <circle cx={CX} cy={CY} r={56} className="orbit-core-bg" />
-          <circle cx={CX} cy={CY} r={56} fill="none" stroke="var(--accent)" strokeWidth={1.4} strokeDasharray="2 7" className="orbit-core-ring" />
-          <text x={CX} y={CY + 2} textAnchor="middle" className="orbit-core-mark">
-            BT
-          </text>
-          <text x={CX} y={CY + 24} textAnchor="middle" className="orbit-core-sub">
-            AI engineer
+          <circle cx={CX} cy={CY} r={62} fill="var(--surface)" className="orbit-core-bg" />
+          <clipPath id="orbit-core-clip">
+            <circle cx={CX} cy={CY} r={48} />
+          </clipPath>
+          <image
+            href="/images/portrait.jpg"
+            x={CX - 48}
+            y={CY - 48}
+            width={96}
+            height={96}
+            clipPath="url(#orbit-core-clip)"
+            preserveAspectRatio="xMidYMid slice"
+          />
+          <circle cx={CX} cy={CY} r={48} fill="none" stroke="var(--line-strong)" strokeWidth={1.2} />
+          <circle cx={CX} cy={CY} r={62} fill="none" stroke="var(--accent)" strokeWidth={1.4} strokeDasharray="2 7" className="orbit-core-ring" />
+          <text x={CX} y={CY + 92} textAnchor="middle" className="orbit-core-sub">
+            AI Engineer · Addis Ababa
           </text>
         </g>
 

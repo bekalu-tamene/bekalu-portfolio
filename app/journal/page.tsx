@@ -4,7 +4,7 @@ import { getArticleIndex } from "@/lib/content/registry";
 import { PageShell } from "@/components/ui/page-shell";
 import { Reveal } from "@/components/ui/reveal";
 import { AppLink } from "@/components/ui/app-link";
-import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
+import { ArrowRight } from "@/components/ui/icons";
 import { shortDate } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -80,26 +80,6 @@ export default function JournalIndexPage() {
         </div>
       ) : null}
 
-      <Reveal>
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-[var(--r-xl)] border border-line bg-surface p-6 sm:p-8">
-          <div>
-            <p className="kicker text-accent-text">Follow along</p>
-            <p className="display mt-2 text-[1.6rem] text-ink sm:text-3xl">New notes land here first.</p>
-            <p className="mt-1.5 max-w-md text-[0.95rem] leading-relaxed text-ink-soft">
-              Subscribe to the feed, or tell me what you are building. Good questions make good next notes.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <a href="/feed.xml" className="btn btn-ghost">
-              RSS feed
-            </a>
-            <AppLink href="/contact" className="btn btn-primary">
-              Suggest a topic
-              <ArrowUpRight className="arrow text-[1.05em]" />
-            </AppLink>
-          </div>
-        </div>
-      </Reveal>
     </PageShell>
   );
 }

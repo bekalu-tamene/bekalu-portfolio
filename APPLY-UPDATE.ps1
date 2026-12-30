@@ -51,7 +51,7 @@ if ($pkg.version -notmatch "^2\.") {
     Write-Host ("  X This folder still has the previous site (package version " + $pkg.version + ").") -ForegroundColor Red
     Write-Host "    The new files were not extracted here yet. Run this first:"
     Write-Host ""
-    Write-Host ('      Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.4.zip" -DestinationPath "." -Force') -ForegroundColor White
+    Write-Host ('      Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.6.zip" -DestinationPath "." -Force') -ForegroundColor White
     Write-Host ""
     Write-Host "    (use the name of the zip you downloaded), then run this script again."
     Write-Host "    Nothing was changed."
@@ -99,6 +99,7 @@ $stale = @(
 $generated = @(
     ".next",
     "cache",
+    "AGENTS.md",
     "tsconfig.tsbuildinfo",
     "next-env.d.ts",
     "public\images\projects",

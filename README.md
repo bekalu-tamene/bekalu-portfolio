@@ -1,140 +1,162 @@
-# bekalu-portfolio
+# Bekalu Tamene — AI Engineer Portfolio
 
-Personal portfolio of **Bekalu Tamene** — AI Engineer, Intelligent Systems & Automation (Addis Ababa, Ethiopia).
+The personal portfolio of **Bekalu Tamene**, an AI engineer in Addis Ababa, Ethiopia, working on applied AI and agentic systems. Four flagship systems — **ATLAS**, **OpsMesh**, **MarketPulse AI** and **UAT Prep Pro** — with case studies grounded in their public repositories, an engineering journal, a printable résumé, and a capabilities overview.
 
-A fast, animated, content-driven site: Next.js 16 (App Router, static generation), React 19, TypeScript, Tailwind CSS v4, and MDX content compiled on the server. No CMS, no database — every project and article is a folder you can edit in Notepad.
-
-```
-npm install      # once
-npm run dev      # http://localhost:3000
-```
+Built as a fast, static, content-driven site: **Next.js 16 (App Router)**, **React 19**, **TypeScript (strict)**, **Tailwind CSS v4** and **MDX** compiled on the server. No CMS, no database, no client-side content fetching — every project and journal note is a plain-text file you can edit in any editor.
 
 ---
 
-## At a glance
+## Highlights
 
-| Page | What it is | Where the content lives |
-| --- | --- | --- |
-| `/` | Home: hero with a live agent-graph, selected work, practice areas, journal, contact | `app/page.tsx` + `lib/site.ts` |
-| `/work` + `/work/<slug>` | Case studies with architecture diagram, metrics, gallery | `content/projects/<slug>/project.mdx` |
-| `/journal` + `/journal/<slug>` | Engineering notes with table of contents and reading progress | `content/journal/<slug>/article.mdx` |
-| `/capabilities` | What I build, standards I hold | `app/capabilities/page.tsx` |
-| `/about` | Short bio, principles, a year in builds | `lib/profile.ts` |
-| `/resume` | Printable résumé; Download PDF / Print buttons | `lib/profile.ts` + `public/resume/` |
-| `/contact` | Contact channels and a compose-email form | `lib/site.ts` |
-| `/feed.xml`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | RSS, SEO, install metadata | generated |
-
-Keyboard: `Ctrl/⌘ + K` opens a command palette. The theme toggle (header) switches dark/light; the choice is remembered.
+- **Interactive hero** — the four flagship systems orbit the portrait as draggable satellites with spring physics; click one to open its case study. A second interactive exhibit ("the agent loop") lets you drag the stages of a real agent architecture.
+- **Case studies with evidence** — architecture diagrams, verified metrics, product screenshots from the live deployments, and links to code. Every number on the site traces to a public repository.
+- **Engineering journal** — long-form notes on agent security and citation honesty, with sources, syntax-highlighted code, figures and a table of contents.
+- **One-file résumé** — the whole résumé lives in `content/resume.mdx`; the page and the downloadable PDF render from it.
+- **Beginner-safe content tools** — guided wizards for adding projects and articles, and a validator that explains every problem in plain English before anything can go public.
+- **Craft details** — dark/light themes with a circular reveal, keyboard command palette (`Ctrl/⌘ + K`), scroll-reveal choreography, view-transition page morphs, RSS, sitemap, robots and Open Graph share cards, WCAG 2.1 AA verified with zero axe violations in both themes.
 
 ---
 
-## Everyday commands
+## Quick start
+
+You need **Node.js 20.9 or newer** (22 LTS recommended): <https://nodejs.org>
+
+```powershell
+cd C:\dev\bekalu-portfolio
+npm install        # once
+npm run dev        # http://localhost:3000
+```
+
+On Windows you can simply double-click **`START-SITE.bat`** — it installs on the first run and opens the preview. Close the window (or `Ctrl+C`) to stop.
+
+---
+
+## Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Local preview at http://localhost:3000 — refreshes as you save |
-| `npm run new:project` | Guided wizard: adds a project (also `ADD-NEW-PROJECT.bat`) |
-| `npm run new:article` | Guided wizard: adds a journal article (also `ADD-NEW-JOURNAL-ARTICLE.bat`) |
+| `npm run dev` | Local preview at <http://localhost:3000>, refreshes as you save |
+| `npm run new:project` | Guided wizard: adds a project (or double-click `ADD-NEW-PROJECT.bat`) |
+| `npm run new:article` | Guided wizard: adds a journal note (or double-click `ADD-NEW-JOURNAL-ARTICLE.bat`) |
 | `npm run new` | Asks which of the two you want |
-| `npm run check` | Syncs pictures, validates every content file in plain English, type-checks and lints. **Run before publishing.** |
+| `npm run check` | Syncs pictures, validates every content file in plain English, type-checks, lints. **Run before publishing.** |
 | `npm run build` | Production build (runs the picture sync first) |
 | `npm run start` | Serves the production build locally |
-| `npm run og` | Redraws the 1200×630 share cards in `public/icons/og/` (optional; needs Playwright, see below) |
-| `npm run lint` / `npm run typecheck` | ESLint / TypeScript only |
-
-Windows users can double-click `START-SITE.bat`, `ADD-NEW-PROJECT.bat`, `ADD-NEW-JOURNAL-ARTICLE.bat`, `CHECK-MY-SITE.bat` and `BUILD-SITE.bat` instead of typing commands.
+| `npm run og` | Redraws the 1200×630 social share cards from current content (optional; needs Playwright) |
+| `npm run lint` · `npm run typecheck` | ESLint / TypeScript only |
 
 ---
 
-## Applying an update delivered as a zip
+## Editing content
 
-When you receive a new version as a zip (for example `bekalu-portfolio-v2.0.4.zip`), put it in the project folder — the one that contains `package.json` — and run these two commands in PowerShell from that folder:
+Everything you would ever need to change is a text file. The long-form guide is **[docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md)** — written for complete beginners, with every setting explained and every error message documented.
 
-```powershell
-Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.4.zip" -DestinationPath "." -Force
-powershell -NoProfile -ExecutionPolicy Bypass -File .\APPLY-UPDATE.ps1
-```
+| I want to change… | Edit |
+| --- | --- |
+| A project (case study) | `content/projects/<slug>/project.mdx` (+ `cover.*`, `gallery/`) |
+| A journal note | `content/journal/<slug>/article.mdx` |
+| **The résumé** (one file — page and PDF) | `content/resume.mdx` |
+| About text, principles | `lib/profile.ts` |
+| Name, role, headline, availability, stats, social links, email | `lib/site.ts` |
+| Capabilities page | `app/capabilities/page.tsx` |
+| Add a picture | Drop `cover.png` / `gallery/*.jpg` into the project or article folder; the sync step copies them into `public/images/` automatically |
 
-1. The first command unpacks the new files on top of the project (overwriting same-named files; nothing else is touched).
-2. `APPLY-UPDATE.ps1` then finishes the job: it moves files from the previous version into a dated `backups\` folder (so they cannot break the build), installs, runs `npm run check` and `npm run build`, and tells you at every step what it did. Close any running dev server first.
+The workflow is always the same: **edit → `npm run dev` to look → `npm run check` → `npm run build`**. A broken content file stops the build with the file name and the fix; nothing half-written can reach the public site.
 
-If the script stops, read its last lines: they name the file and the fix, and nothing has been deleted. `backups\` can be deleted once the site works.
+### Drafts
+
+Every new file starts with `draft: true`. Drafts never appear in any list, feed or sitemap in any mode; their pages open only via direct address in the local preview and 404 in production. Set `draft: false` to publish.
 
 ---
 
-## Where things live
+## Project structure
 
 ```
-app/                      pages (App Router): one folder per route
-components/               UI pieces (layout, home, projects, ui, content, resume, contact)
+app/                        pages (App Router): one folder per route
+components/                 UI: layout, home, projects, journal, ui primitives
 lib/
-  site.ts                 name, role, headline, links, stats — edit here first
-  profile.ts              about text, principles, timeline, résumé data
-  content/                the content engine (schemas, registry, MDX + syntax highlighting)
-  og.ts                   share-card lookup with a safe fallback
+  site.ts                   identity: name, role, headline, stats, links, email
+  profile.ts                About text, working principles
+  og.ts                     share-card lookup with a safe fallback
+  content/
+    schemas.ts              Zod schemas — the rules every content file must pass
+    registry.ts             the only module that reads content/
+    mdx.ts, highlight.ts    server-side MDX pipeline + dual-theme syntax highlighting
 content/
-  projects/<slug>/        project.mdx + cover.* + gallery/
-  journal/<slug>/         article.mdx (+ optional cover.*)
-public/                   static files: fonts, icons, share cards, résumé PDF
-scripts/                  content wizards, validator, picture sync, share-card generator
-docs/CONTENT-GUIDE.md     the beginner guide for adding and editing content
+  resume.mdx                the whole résumé (page + PDF render from this)
+  projects/<slug>/          project.mdx + cover.* + gallery/
+  journal/<slug>/           article.mdx (+ optional cover.*)
+public/                     generated images, fonts (self-hosted), icons, résumé PDF
+scripts/                    wizards, validator, picture sync, share-card generator
+docs/CONTENT-GUIDE.md       the beginner guide to all content editing
 ```
 
-### Editing personal information
+### How the content engine works
 
-* `lib/site.ts` — name, role, specialization, homepage headline and intro, availability line, the four headline stats, social links.
-* `lib/profile.ts` — About paragraphs, principles, timeline, and every résumé field.
-* Résumé PDF: after changing `lib/profile.ts`, open `/resume` in the browser → **Print → Save as PDF** (enable "Background graphics", A4) and replace `public/resume/bekalu-tamene-resume.pdf`.
-
-### Adding content
-
-Read **[docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md)**. The short version:
-
-1. Run `npm run new:project` (or `new:article`) and answer the questions.
-2. Write the story in the file it opens (it starts as `draft: true`, visible only to you).
-3. Drop a `cover.png` (or `.jpg`/`.webp`) next to the file — optional, but every case study should have one.
-4. Set `draft: false`, run `npm run check`, then `npm run build`.
-
-Nothing in `app/` or `components/` needs to change for a new project or article.
+- **Schemas** (`lib/content/schemas.ts`, Zod) define every setting; a typo is caught before the site can render it, with a message that names the file and the setting.
+- **Registry** (`lib/content/registry.ts`) loads frontmatter, sorts projects (flagship → featured → order → year), computes reading time and never lists drafts.
+- **MDX pipeline** (`lib/content/mdx.ts`) compiles Markdown with GFM tables, heading anchors and Shiki syntax highlighting (light + dark) — all on the server, so no highlighter ships to the browser.
+- **Picture sync** (`scripts/sync-images.mjs`) mirrors `content/` pictures into `public/images/` before every dev/build/check and prunes anything without a source.
+- **Share cards** (`lib/og.ts`) use `public/icons/og/<slug>.png` when present and fall back to the default card, so a new project never ships a broken image URL.
 
 ---
 
-## How the content engine works (for the curious)
+## The interactive hero
 
-* **Schemas** (`lib/content/schemas.ts`, Zod) define every setting. A typo is caught *before* the site can render it, and the message names the file and the setting.
-* **Registry** (`lib/content/registry.ts`) is the only module that reads `content/`. It loads frontmatter, sorts projects (flagship → featured → `order` → year), computes reading time, and hides drafts in production.
-* **MDX pipeline** (`lib/content/mdx.ts`, `highlight.ts`): `@mdx-js/mdx` `evaluate` with remark-gfm, rehype-slug anchors and a Shiki-based syntax highlighter (dual light/dark tokens) — all on the server, so no highlighter ships to the browser.
-* **Picture sync** (`scripts/sync-images.mjs`) copies `cover.*` and `gallery/` into `public/images/` before `dev`/`build`/`check`; `public/images/` is generated and safe to delete.
-* **Share cards**: `ogImage(slug)` in `lib/og.ts` returns `public/icons/og/<slug>.png` when it exists and falls back to the default card, so a new project never ships a broken image URL.
+Two hand-built pieces, both zero-library:
 
-### Share cards (`npm run og`)
+- **SystemOrbit** — the four flagship systems are draggable satellites on a dashed ring around the portrait. Spring physics bring each one home, the cursor repels them, and a short click navigates to the case study. Reduced-motion users get a static layout plus a plain link list.
+- **AgentGraph** — a draggable diagram of a real agent loop (query → planner → retriever → synthesizer → critic → answer) with pulses travelling the edges. Stages spring back when released.
 
-The cards are pre-rendered for the current content. If you add projects and want per-project cards, install Playwright once and redraw:
-
-```powershell
-npm install --save-dev playwright
-npx playwright install chromium
-npm run og
-```
-
-Playwright is not a dependency of the site itself; the site builds and runs without it.
+Both live in `components/home/` and are self-contained if you want to study or adapt them.
 
 ---
 
 ## Deployment
 
-The site is fully static (`next build` with `output` default). Any Node host works; on Vercel just import the repository — no configuration needed.
+The site is fully static. On **Vercel**: push the repository (see below), import it, keep the defaults, deploy — every push redeploys. Any other Node host works with `npm run build && npm run start`.
 
-1. Set `NEXT_PUBLIC_SITE_URL` to the final origin (e.g. `https://your-domain.com`) — see `.env.example`. It is used for the sitemap, RSS, canonical URLs and JSON-LD.
-2. `npm run check && npm run build` must pass locally before every deploy.
+Before deploying:
+
+1. Set **`NEXT_PUBLIC_SITE_URL`** to the final address (Vercel → Settings → Environment Variables, or `.env.local` locally — see `.env.example`). It drives the sitemap, RSS, canonical URLs and structured data.
+2. `npm run check && npm run build` must pass locally.
+3. The résumé PDF (`public/resume/bekalu-tamene-resume.pdf`) is rendered from the `/resume` page: open it, `Ctrl+P` → Save as PDF (A4, background graphics on) and replace the file after résumé changes.
 
 ---
 
-## Requirements
+## Updating from a zip
 
-* Node.js **20.9 or newer** (22 LTS recommended) and npm.
-* Fonts (Instrument Sans, Instrument Serif, JetBrains Mono) ship in `public/fonts/` with their licences — no network fonts are loaded.
+When you receive a new version as a zip, put it in the project folder (the one containing `package.json`) and run:
 
-## Licence notes
+```powershell
+Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.6.zip" -DestinationPath "." -Force
+powershell -NoProfile -ExecutionPolicy Bypass -File .\APPLY-UPDATE.ps1
+```
 
-Fonts in `public/fonts/` are used under the SIL Open Font License 1.1 — the full notices sit next to each font file (`LICENSE-*.txt`). The site's own code and content are Bekalu Tamene's; ask before reusing.
+`APPLY-UPDATE.ps1` moves superseded source files into a dated `backups\` folder, removes generated output, installs, checks and builds — explaining every step. Nothing of yours is deleted: generated files rebuild themselves and old backups go to the Recycle Bin.
+
+---
+
+## Git
+
+The repository ships with a complete `.gitignore` (dependencies, build output, backups and environment files are excluded). First commit:
+
+```powershell
+git init
+git add .
+git status          # node_modules, .next and backups must NOT appear
+git commit -m "Initial commit: AI engineer portfolio"
+git branch -M main
+git remote add origin https://github.com/bekalu-tamene/bekalu-portfolio.git
+git push -u origin main
+```
+
+Ongoing changes: `git add .` → `git commit -m "what changed"` → `git push`.
+
+---
+
+## Requirements & licences
+
+- Node.js **20.9+** (22 LTS recommended), npm.
+- Fonts are self-hosted in `public/fonts/` — no CDN calls at build or run time: Instrument Sans, Instrument Serif and JetBrains Mono under the SIL Open Font License 1.1; Satoshi under the ITF Free Font License. The full licence texts sit next to each font file (`LICENSE-*.txt`).
+- `npm run og` (optional) needs Playwright once: `npm install --save-dev playwright && npx playwright install chromium`. The site itself does not depend on it.

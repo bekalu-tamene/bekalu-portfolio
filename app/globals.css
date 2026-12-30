@@ -702,8 +702,7 @@ html.js:not(.no-motion) .orbit-ring { animation: orbit-dash 60s linear infinite;
 html.no-motion .orbit-ring { animation: none; }
 .orbit-core-bg { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
 .orbit-core-ring { opacity: 0.85; }
-.orbit-core-mark { fill: var(--ink); font: 700 34px var(--font-display); letter-spacing: -0.02em; }
-.orbit-core-sub { fill: var(--ink-faint); font: 500 10.5px var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; }
+.orbit-core-sub { fill: var(--ink-soft); font: 500 11px var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; }
 .orbit-sat-bg {
   fill: var(--surface);
   stroke: var(--line-strong);
