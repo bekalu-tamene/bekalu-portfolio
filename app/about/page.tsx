@@ -1,133 +1,145 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import { PageShell } from "@/components/ui/page-shell";
-import { SectionHeader } from "@/components/ui/section-header";
 import { Reveal } from "@/components/ui/reveal";
-import { site, contactChannels } from "@/lib/site";
+import { AppLink } from "@/components/ui/app-link";
+import { TiltCard } from "@/components/ui/tilt-card";
+import { CopyButton } from "@/components/ui/copy-button";
+import { ChannelIcon } from "@/components/ui/icons";
+import { about, principles } from "@/lib/profile";
+import { site, contactChannels, email } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
-  description:
-    "Bekalu Tamene, AI Engineer -- professional background, engineering values, and current focus areas.",
+  description: `${site.name}, ${site.role} · ${site.specialization}. Working principles, a year of public builds, and the writing behind them.`,
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {
   return (
-    <PageShell eyebrow="About" title="The engineer behind the systems">
-      <Reveal>
-        <div className="max-w-(--container-prose) space-y-6 text-lg leading-relaxed text-muted">
-          <p>
-            I am <span className="text-ice">{site.name}</span>, an AI Engineer in{" "}
-            {site.location}. I design and build intelligent systems, agentic
-            applications, and automation -- software that observes a domain,
-            reasons about it, and acts inside well-defined limits.
-          </p>
-          <p>
-            My work spans research agents that synthesize cited briefs,
-            process-intelligence platforms that model what &ldquo;normal&rdquo; looks
-            like, and lead-to-opportunity agents with human approval gates.
-            Across all of it, one principle repeats: a system earns trust
-            when a human can inspect its reasoning -- its plans, evidence,
-            and limits -- not just its outputs.
-          </p>
-          {/* Phase 5 placeholder paragraph -- your fuller background
-              story. Replace or delete this whole block. */}
-          <p className="rounded-card border border-line bg-surface p-5 font-mono text-xs leading-relaxed text-muted">
-            [About placeholder] A longer professional narrative goes here:
-            how you came into AI engineering, the problems that pull you,
-            and what a reader should understand about how you work. Keep it
-            factual -- no invented employers or credentials.
-          </p>
-        </div>
-      </Reveal>
-
-      <div className="mt-16 space-y-16">
-        <Reveal>
-          <section>
-            <SectionHeader numeral="01" label="Engineering Values" />
-            <ul className="mt-6 max-w-(--container-prose) space-y-4">
-              {[
-                {
-                  title: "Evidence over claims",
-                  body: "Every technical claim on this site traces to something inspectable: a repository, an evaluation, or a build. Nothing is inflated.",
-                },
-                {
-                  title: "Guardrails are features",
-                  body: "Autonomy that runs inside explicit budgets, approval gates, and audit trails is more useful -- and more honest -- than unchecked cleverness.",
-                },
-                {
-                  title: "Maintainable beats impressive",
-                  body: "Typed, validated, documented systems that the next engineer (including future me) can extend without archaeology.",
-                },
-              ].map((v) => (
-                <li key={v.title}>
-                  <p className="font-display text-lg font-bold text-ice">{v.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted md:text-base">
-                    {v.body}
+    <PageShell
+      eyebrow="About"
+      title={
+        <>
+          The engineer behind the <span className="accent-word">systems</span>.
+        </>
+      }
+      lede={about.paragraphs[0]}
+    >
+      <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <aside className="lg:col-span-4">
+          <div className="lg:sticky lg:top-24">
+            <TiltCard>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--r-xl)] border border-line bg-surface">
+                <Image
+                  src="/images/portrait.jpg"
+                  alt={`Portrait of ${site.name}`}
+                  fill
+                loading="eager"
+                  sizes="(min-width: 1024px) 380px, 100vw"
+                  fetchPriority="high"
+                  className="object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas/95 to-transparent p-5 pt-20">
+                  <p className="display text-2xl text-ink">{site.name}</p>
+                  <p className="kicker mt-1 text-ink-soft">
+                    {site.role} · {site.location.city}
                   </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </Reveal>
+                </div>
+              </div>
+            </TiltCard>
 
-        <Reveal>
-          <section>
-            <SectionHeader numeral="02" label="Current Focus" />
-            <div className="mt-6 grid gap-px border border-line bg-line md:grid-cols-3">
-              {site.specializations.map((s) => (
-                <p key={s} className="bg-navy p-6 font-mono text-xs uppercase tracking-widest text-ice">
-                  <span className="text-gold">/</span> {s}
-                </p>
-              ))}
-            </div>
-            <p className="mt-6 max-w-(--container-prose) text-sm leading-relaxed text-muted md:text-base">
-              I am currently building agentic research systems with
-              verifiable audit trails, and process-intelligence tooling
-              for business workflows. {site.availability}.
-            </p>
-          </section>
-        </Reveal>
+            <dl className="mt-6 space-y-3 text-sm">
+              <div>
+                <dt className="kicker text-ink-faint">Focus</dt>
+                <dd className="mt-1 text-ink">{site.specialization}</dd>
+              </div>
+              <div>
+                <dt className="kicker text-ink-faint">Education</dt>
+                <dd className="mt-1 text-ink">B.Sc. candidate, Mechanical Engineering — Addis Ababa University</dd>
+              </div>
+              <div>
+                <dt className="kicker text-ink-faint">Availability</dt>
+                <dd className="mt-1 flex items-center gap-2 text-ink">
+                  <span className="dot-live" />
+                  {site.availability}
+                </dd>
+              </div>
+              <div>
+                <dt className="kicker text-ink-faint">Elsewhere</dt>
+                <dd className="mt-2 flex flex-wrap gap-2">
+                  {contactChannels.map((c) => (
+                    <a key={c.key} href={c.href} target="_blank" rel="noopener noreferrer" className="chip hover:border-ink-soft hover:text-ink">
+                      <ChannelIcon name={c.key} style={{ fontSize: "0.95rem" }} />
+                      {c.label}
+                    </a>
+                  ))}
+                </dd>
+              </div>
+              <div>
+                <dt className="kicker text-ink-faint">Email</dt>
+                <dd className="mt-1">
+                  <CopyButton text={email} label={email} />
+                </dd>
+              </div>
+            </dl>
 
-        <Reveal>
-          <section>
-            <SectionHeader numeral="03" label="Direct Channels" />
-            <ul className="mt-6 max-w-(--container-prose) space-y-2">
-              {contactChannels.map((c) => (
-                <li key={c.label} className="flex flex-wrap items-baseline gap-2">
-                  <span className="font-mono text-xs uppercase tracking-wider text-gold">
-                    {c.label}
-                  </span>
-                  <a
-                    href={c.href}
-                    className="text-sm text-muted transition-colors duration-fast hover:text-ice"
-                  >
-                    {c.value}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </Reveal>
-
-        <Reveal>
-          <section className="border-t border-line pt-8">
-            <div className="flex flex-wrap gap-4">
-              <Link
-                href="/work"
-                className="rounded-card bg-gold px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-navy transition-colors duration-fast hover:bg-gold-strong"
-              >
+            <div className="mt-6 flex flex-wrap gap-2">
+              <AppLink href="/work" className="btn btn-primary btn-sm">
                 See the work
-              </Link>
-              <Link
-                href="/resume"
-                className="rounded-card border border-line-strong px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-ice transition-colors duration-fast hover:border-blue"
-              >
+              </AppLink>
+              <AppLink href="/resume" className="btn btn-ghost btn-sm">
                 Résumé
-              </Link>
+              </AppLink>
             </div>
-          </section>
-        </Reveal>
+          </div>
+        </aside>
+
+        <div className="space-y-16 lg:col-span-8">
+          <Reveal as="section">
+            <p className="kicker">
+              <span className="text-accent-text">01</span>
+              <span className="mx-2 text-ink-faint">·</span>
+              The short version
+            </p>
+            <div className="mt-5 space-y-5 text-[1.125rem] leading-relaxed text-ink-soft">
+              {about.paragraphs.slice(1).map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </Reveal>
+
+          <Reveal as="section">
+            <p className="kicker">
+              <span className="text-accent-text">02</span>
+              <span className="mx-2 text-ink-faint">·</span>
+              How I work
+            </p>
+            <ol className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
+              {principles.map((p, i) => (
+                <li key={p.title} className="border-t border-line pt-4">
+                  <span className="num text-xs text-accent-text">0{i + 1}</span>
+                  <h3 className="mt-1 text-lg font-semibold tracking-tight text-ink">{p.title}</h3>
+                  <p className="mt-1.5 text-[0.97rem] leading-relaxed text-ink-soft">{p.body}</p>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+
+<Reveal as="section" className="border-t border-line pt-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <p className="display max-w-md text-2xl text-ink sm:text-3xl">Want the full picture?</p>
+              <div className="flex flex-wrap gap-3">
+                <AppLink href="/resume" className="btn btn-ghost">
+                  Read the résumé
+                </AppLink>
+                <AppLink href="/contact" className="btn btn-primary">
+                  Get in touch
+                </AppLink>
+              </div>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </PageShell>
   );

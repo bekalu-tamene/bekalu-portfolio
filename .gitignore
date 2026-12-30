@@ -31,5 +31,6 @@ Thumbs.db
 # Vercel local state
 .vercel
 
-# Phase package backups created by APPLY_PHASE.ps1 (local safety only)
+# Local backups made by APPLY-UPDATE.ps1 before an update (safe to delete later)
 /backups/
+/cache/

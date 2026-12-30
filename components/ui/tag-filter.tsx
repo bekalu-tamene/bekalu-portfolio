@@ -1,66 +1,65 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, type ReactNode } from "react";
 
 /**
- * TagFilter (v1.0.4) -- client-side tag filtering for /work. The
- * chip bar writes the active tag onto the LIST element as a data
- * attribute (data-active-tag), and CSS attribute selectors hide
- * non-matching rows:
- *
- *   ul[data-active-tag]:not([data-active-tag=""]) li.index-row
- *       { display: none }
- *   ...re-shown when the row's own data-tags attribute contains it.
- *
- * Implementation detail: rows carry data-tags="TagA TagB"; the CSS
- * below uses [data-tags~="X"] (whitespace word match) driven by the
- * ACTIVE attribute value injected into the selector via a <style>
- * element React renders -- a small, deterministic string, safe against
- * injection (it is one of the tag literals from our own content).
- *
- * Server markup is unchanged by any of this; the entire mechanism
- * runs after mount. JS disabled = full index visible.
+ * TagFilter — chips across the top of an index. The rows themselves are
+ * server-rendered children carrying `data-tags="a b c"`; the client only
+ * toggles their visibility. Rows without `data-tags` are always visible.
  */
-
-const ATTR = "data-active-tag";
-
-export function TagFilter({ tags, counts }: { tags: string[]; counts: Record<string, number> }) {
+export function TagFilter({
+  tags,
+  counts,
+  children,
+  label = "Filter by topic",
+}: {
+  tags: string[];
+  counts: Record<string, number>;
+  children: ReactNode;
+  label?: string;
+}) {
   const [active, setActive] = useState<string | null>(null);
 
-  useEffect(() => {
-    const list = document.querySelector("ul.work-index");
-    if (!list) return;
-    if (active) list.setAttribute(ATTR, active);
-    else list.setAttribute(ATTR, "");
-  }, [active]);
-
-  // CSS rule for the active tag (word-match on each row's data-tags).
-  const selector = active
-    ? `ul.work-index[data-active-tag]:not([data-active-tag=""]) li.index-row:not([data-tags~="${CSS.escape(active)}"]) { display: none; }`
-    : "";
+  function select(tag: string | null) {
+    setActive(tag);
+    const root = document.querySelector("[data-filter-root]");
+    if (!root) return;
+    for (const row of root.querySelectorAll<HTMLElement>("[data-tags]")) {
+      const rowTags = (row.dataset.tags ?? "").split(" ").filter(Boolean);
+      row.hidden = tag !== null && !rowTags.includes(tag);
+    }
+    const region = document.querySelector<HTMLElement>("[data-filter-empty]");
+    if (region) region.hidden = root.querySelector("[data-tags]:not([hidden])") !== null;
+  }
 
   return (
-    <div className="tag-filter" role="group" aria-label="Filter projects by tag">
-      {selector ? <style>{selector}</style> : null}
-      <button
-        type="button"
-        className={`tag-chip ${active === null ? "is-active" : ""}`}
-        aria-pressed={active === null}
-        onClick={() => setActive(null)}
-      >
-        all
-      </button>
-      {tags.map((tag) => (
+    <div>
+      <div role="group" aria-label={label} className="flex flex-wrap gap-2">
         <button
-          key={tag}
           type="button"
-          className={`tag-chip ${active === tag ? "is-active" : ""}`}
-          aria-pressed={active === tag}
-          onClick={() => setActive(active === tag ? null : tag)}
+          aria-pressed={active === null}
+          onClick={() => select(null)}
+          className={`chip transition-colors ${active === null ? "chip-solid" : "hover:border-ink-soft hover:text-ink"}`}
         >
-          {tag} <span className="tag-chip__count">×{counts[tag] ?? 0}</span>
+          All
         </button>
-      ))}
+        {tags.map((tag) => (
+          <button
+            key={tag}
+            type="button"
+            aria-pressed={active === tag}
+            onClick={() => select(tag)}
+            className={`chip transition-colors ${active === tag ? "chip-solid" : "hover:border-ink-soft hover:text-ink"}`}
+          >
+            {tag}
+            <span className="text-ink-faint">{counts[tag] ?? 0}</span>
+          </button>
+        ))}
+      </div>
+      {children}
+      <p data-filter-empty hidden className="kicker mt-8">
+        Nothing matches this filter yet.
+      </p>
     </div>
   );
 }

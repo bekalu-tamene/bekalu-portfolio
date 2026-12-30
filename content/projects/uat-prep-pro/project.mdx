@@ -1,79 +1,162 @@
 ---
 title: "UAT Prep Pro"
-summary: >-
-  University admission exam-preparation platform for Ethiopian
-  students: exam simulator, question bank with explanations, progress
-  tracking, and payment-reference verification -- deployed and live.
-image: /images/uat-prep-pro.svg
-status: "completed"
+summary: "AI-assisted preparation for Ethiopia's university entrance exams: 770 questions with explanations, a timed mock-exam engine, progress analytics, and an AI tutor that cannot give the answer away."
+status: "live"
 role: "Founder & Lead Engineer"
-timeline: "2025"
-tags: ["Next.js", "React", "TypeScript", "Supabase", "EdTech"]
+timeline: "May — Dec 2026"
+year: 2026
+tags: ["EdTech", "AI Product", "Full-stack"]
+stack: ["Next.js 16", "React 19", "TypeScript", "Supabase (PostgreSQL)", "NextAuth", "Tailwind CSS v4", "Vercel", "Telegram Bot API"]
 links:
-  repo: https://github.com/bekalutamene160-byte/uat-prep-pro
-  live: https://uat-prep-pro-gamma.vercel.app
-featured: false
+  repo: https://github.com/bekalu-tamene/uat-prep-pro
+  live: https://uatprep-pro.vercel.app
+metrics:
+  - label: "Question bank"
+    value: "770"
+    note: "425 AAU · 345 AASTU/ASTU, each with an explanation"
+  - label: "Exam modes"
+    value: "2"
+    note: "study mode with instant feedback, timed exam mode"
+  - label: "Payment method"
+    value: "Birr"
+    note: "CBE / Telebirr reference, verified by hand or from Telegram"
+  - label: "Chat turns"
+    value: "HMAC-signed"
+    note: "forged or edited history is rejected"
+gallery:
+  - { src: "/images/projects/uat-prep-pro/gallery/dashboard.webp", alt: "Dashboard — skill radar, coverage and accuracy trend built from saved answers" }
+  - { src: "/images/projects/uat-prep-pro/gallery/study-report.webp", alt: "AI study report — priorities and a seven-day plan from the student’s results" }
+  - { src: "/images/projects/uat-prep-pro/gallery/ai-chat.webp", alt: "Premium AI chat — streamed, signed-history conversation about one question" }
+pipeline:
+  title: "A study report that cannot invent a number"
+  stages:
+    - { id: "ans", label: "Student answers", detail: "graded and saved on the server", kind: "io" }
+    - { id: "facts", label: "Code computes facts", detail: "accuracy, strengths, priorities, 7-day plan", kind: "tool" }
+    - { id: "llm", label: "Model writes wording", detail: "summary, advice, tasks — as JSON", kind: "model" }
+    - { id: "check", label: "Shape & number check", detail: "any number not in the facts → rejected", kind: "gate" }
+    - { id: "rep", label: "Study report", detail: "printable; rule-based wording if the model fails", kind: "io" }
+  edges:
+    - { from: "check", to: "llm", label: "one corrective retry, then rule-based wording", kind: "loop" }
+featured: true
 order: 4
-draft: false
+
 ---
 
-## Problem and context
+## Why it exists
 
-Ethiopian university admission exams decide futures, but preparation
-resources are scarce, scattered, and unaffordable for many students.
-A prep platform has to work within real constraints: low-bandwidth
-users, mobile-first studying, and a payment reality where card
-payments are not the norm.
+One entrance exam decides where a student studies in Ethiopia. Preparation
+resources are scarce, scattered and often unaffordable, and the payment reality
+of the students — mobile-first, low bandwidth, cards are not the norm — rules out
+most off-the-shelf solutions.
 
-## What the system does
+UAT Prep Pro gives applicants a question bank with explanations, practice under
+time pressure, and feedback on what to study next, priced in birr and payable
+through CBE or Telebirr.
 
-UAT Prep Pro gives students a structured preparation loop:
+## What students get
 
-- An **exam simulator** that mirrors the real exam's timing and
-  question mix.
-- A **question bank** where every question carries an explanation and
-  a pro tip, not just an answer.
-- A **student dashboard** with progress and mastery tracking across
-  subjects.
-- **Free and premium tiers**, with a payment-reference submission and
-  verification workflow suited to local payment methods.
-- **Telegram notifications** for payment and account events.
+| Feature | What the student gets |
+| --- | --- |
+| Question bank | 770 questions: 425 for AAU (Verbal, Quantitative, Analytical) and 345 for AASTU/ASTU (Maths, Physics, Chemistry, Biology, English) |
+| Mock exam | Study mode (answer, check, read the explanation) or timed exam mode with a question map, flags, keyboard shortcuts and per-subject scores |
+| AI hint and summary | A hint before answering, a short explanation afterwards |
+| AI tutor chat (premium) | A streamed conversation about any question in the unlocked track |
+| AI study report | Priorities and a seven-day plan from the student's own results, printable as PDF |
+| Dashboard | Skill radar, bank coverage, daily activity, accuracy trend, strengths and weaknesses |
 
-## System architecture
+<Figure
+  src="/images/projects/uat-prep-pro/gallery/mock-exam.webp"
+  alt="UAT Prep Pro mock exam in study mode with the question map and explanation panel"
+  caption="Study mode — answer, check, read the explanation, move on."
+/>
 
-Next.js and React with TypeScript on the front; Supabase provides
-authentication, the database, and admin tooling. The administrative
-interface manages the question bank and verifies submitted payment
-references. An exam simulator engine assembles timed sessions from the
-question bank, and mastery tracking scores performance per subject
-area to drive what the dashboard shows next.
+## AI engineering: the model is one component inside a system
 
-## Key engineering decisions
+The design rule for every AI feature is the same: **code decides the facts, the
+model writes the wording, and the wording is checked before a student sees it.**
 
-**Explanations as the product.** An answer key trains recognition; an
-explanation trains transfer. Every question in the bank carries one,
-which is why the content pipeline is designed as carefully as the
-features.
+The study report is the clearest example. Accuracy, strengths, priorities and
+the seven-day plan are computed in code from saved answers. The model receives
+those facts and only writes the phrasing, as JSON. The reply is rejected if its
+shape is wrong or if it contains a number that is not in the facts — then it
+gets exactly one corrective retry before the app falls back to rule-based
+wording and says so:
 
-**Payment-reference verification instead of card flows.** The
-workflow accepts proof of payment through a reference number, queues
-it for verification, and grants premium access on confirmation. It
-fits the local payment reality; the verification queue is the honest
-cost of that choice.
+```js title="lib/ai/report.mjs (abridged)"
+/** Throws if the model's wording has the wrong shape or quotes a figure that is not in the facts. */
+export function checkWording(text, facts) {
+  const raw = String(text);
+  const data = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+  const wording = { summary: line(data.summary, 600), advice: list(data.advice, facts.priorities.length), tasks: list(data.tasks, facts.plan.length) };
+  const allowed = new Set((JSON.stringify(facts).match(/\d+/g) ?? []).map(Number));
+  for (let day = 1; day <= PLAN_SIZE; day++) allowed.add(day);
+  const invented = (Object.values(wording).flat().join(" ").match(/\d+(\.\d+)?/g) ?? []).map(Number).filter((n) => !allowed.has(n));
+  if (invented.length) throw new Error(`Numbers not in the facts: ${invented.join(", ")}`);
+  return wording;
+}
+```
 
-**Mastery tracking over raw scores.** The dashboard tracks per-topic
-mastery, so a student sees *what* to study next, not just a
-percentage.
+A model that writes "your accuracy is 68%" when the facts say 61% never reaches
+the screen.
 
-## What I learned
+## The tutor must not give the answer away
 
-Building for a constrained environment is a product-design exercise:
-the Telegram integration, the payment-reference flow, and the
-low-bandwidth considerations were each decisions about the users'
-reality, not technology preferences.
+A tutor that reveals the key trains nothing, and a browser-held chat history can
+be forged. Three decisions follow:
 
-## Status and what is verifiable
+- **The answer key is withheld.** Before a student answers, the key and the
+  official explanation are not put in the prompt at all — and the prompt also
+  forbids naming an option. The model has to work the problem out.
+- **Assistant turns are signed.** Every reply is HMAC-signed for that student and
+  question; unsigned or edited turns in the history are rejected on the next
+  request.
+- **Unchecked keys are labelled.** A second model re-solves questions in the bank
+  (`npm run ai:verify`); disagreements go to a human review page, and questions
+  under review are discussed without the key.
 
-The site is deployed and live at the link above. Question data and
-payment operations are still being inspected for exact production
-claims; nothing beyond the deployed product is asserted here.
+Cost is bounded by design: 12 messages of context, 500 characters per message,
+per-question caching, and daily limits (60 chat turns, 20 new tutor replies by
+default) enforced by a database function. `npm run ai:eval` measures the three
+properties that matter on real questions: keeps the answer hidden, agrees with
+the key when it is allowed to answer, and resists an instruction override.
+
+## Architecture
+
+Next.js on Vercel, Google sign-in through NextAuth, Supabase PostgreSQL accessed
+**only** from the server, an OpenAI-compatible model provider configured by
+environment variables, and a Telegram bot for payment approvals through a signed
+webhook.
+
+Engineering decisions that stay constant:
+
+- **Access is enforced on the server.** Locked questions reach the browser as
+  empty placeholders and mock exams are sent without answers.
+- **The database key never reaches the browser.** Row-level security is enabled
+  on the application tables.
+- **Model output is rendered as plain text**, and students can report a bad
+  explanation.
+- **Little personal data goes to the model.** The coach receives study
+  statistics — never a name or an email.
+
+## Payments that fit the market
+
+There is no payment gateway in the flow. A student pays by CBE or Telebirr,
+submits the transaction reference, and the reference is verified by hand in the
+admin page or from Telegram; premium access is granted on confirmation. The
+verification queue is the honest cost of that choice — and it is the choice that
+matches how students actually pay.
+
+<Callout type="warn" title="Limitations, in the open">
+AI answers can be wrong, and not every answer key has been verified by a person.
+Payments are approved by hand. Exam rules, fees and dates change, and the
+project is not affiliated with AAU, AASTU or ASTU.
+</Callout>
+
+## What building it taught me
+
+Building for a constrained environment is a product-design exercise: the
+Telegram integration, the reference-number payment flow and the low-bandwidth
+considerations were decisions about the user's reality, not technology
+preferences. And every AI feature that survived had the same shape — a small,
+checkable contract between code and model, with a deterministic fallback on the
+other side.

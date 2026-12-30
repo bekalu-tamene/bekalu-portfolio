@@ -1,33 +1,41 @@
 {
   "name": "bekalu-portfolio",
-  "version": "0.1.0",
+  "version": "2.0.4",
   "private": true,
-  "description": "Personal AI engineering portfolio for Bekalu Tamene — Intelligent Systems, Agentic AI, Automation.",
+  "description": "Personal portfolio of Bekalu Tamene \u2014 AI Engineer, Intelligent Systems & Automation. Next.js 16, TypeScript, MDX content.",
   "engines": {
     "node": ">=20.9.0"
   },
   "scripts": {
     "dev": "next dev",
+    "predev": "node scripts/sync-images.mjs",
     "build": "next build",
+    "prebuild": "node scripts/sync-images.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "validate:content": "node --import tsx scripts/validate-content.mjs",
+    "check": "node scripts/sync-images.mjs && node --import tsx scripts/validate-content.mjs && tsc --noEmit && eslint .",
     "new:project": "node scripts/new-project.mjs",
     "new:article": "node scripts/new-article.mjs",
-    "validate:content": "node --import tsx scripts/validate-content.mjs"
+    "new": "node scripts/new.mjs",
+    "og": "node scripts/build-og.mjs"
   },
   "dependencies": {
     "@mdx-js/mdx": "^3.1.1",
     "gray-matter": "^4.0.3",
+    "image-size": "2.4.0",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
+    "shiki": "4.8.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
+    "@types/hast": "3.0.5",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

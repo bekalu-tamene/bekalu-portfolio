@@ -1,96 +1,99 @@
 /**
- * Site configuration -- the single place where global, non-content
- * facts about the site live: identity, navigation, and contact
- * channels. Pages and components read from here; nothing hardcodes
- * nav items in a component.
+ * ============================================================================
+ *  YOUR INFO — edit this file to change who you are across the whole site.
+ * ============================================================================
+ *  Everything about YOU that is not a project or an article lives here:
+ *  name, headline, links, contact channels and the headline numbers.
+ *  Save the file and the dev server (`npm run dev`) reloads instantly.
  *
- * PHASE 5 PLACEHOLDER CONVENTION
- * ------------------------------
- * Every value wrapped in [ SQUARE BRACKETS ] is a placeholder you own.
- * Replace the text between the brackets (and the brackets themselves)
- * with your real information. See docs/PLACEHOLDERS.md for the full
- * list and where each one appears on the site.
- *
- * The design constraint stays (spec s3-4): the tagline is fixed and
- * must not compete with invented slogans.
+ *  Projects live in   content/projects/<slug>/project.mdx
+ *  Articles live in   content/journal/<slug>/article.mdx
+ *  Longer bio/résumé  → lib/profile.ts
+ * ============================================================================
  */
 
 export const site = {
   name: "Bekalu Tamene",
+  initials: "BT",
   role: "AI Engineer",
-  specializations: ["Intelligent Systems", "Agentic AI", "Automation"],
-  tagline: "Engineering Intelligence. Building What Matters.",
-  location: "[Your City, Country]",
-  availability: "[Your availability line -- e.g. Open to freelance and engineering roles]",
+  specialization: "Intelligent Systems & Automation",
+  /** Brand headline (homepage h1). */
+  headline: "Engineering Intelligent Systems for Real-World Problems.",
+  /** One-sentence positioning statement used in meta descriptions. */
+  statement:
+    "I build intelligent systems that turn complex workflows, information, and real-world problems into practical AI-powered solutions.",
+  /** Homepage supporting introduction. */
+  intro:
+    "I'm Bekalu Tamene, an AI Engineer focused on intelligent systems and automation. I build practical AI-powered systems spanning research intelligence, agentic workflows, business automation, and market intelligence.",
+  location: {
+    city: "Addis Ababa",
+    country: "Ethiopia",
+    timeZone: "Africa/Addis_Ababa",
+  },
+  /** Shown as a status line in the hero, résumé and contact pages. */
+  availability: "Open to AI engineering roles and automation projects",
+} as const;
+
+/** Primary and secondary calls to action on the homepage. */
+export const homeCtas = {
+  primary: { label: "Explore My Work", href: "/work" },
+  secondary: { label: "Contact Me", href: "/contact" },
 } as const;
 
 export const navItems = [
-  { href: "/", label: "Home" },
   { href: "/work", label: "Work" },
-  { href: "/capabilities", label: "Capabilities" },
   { href: "/journal", label: "Journal" },
+  { href: "/capabilities", label: "Capabilities" },
   { href: "/about", label: "About" },
   { href: "/resume", label: "Résumé" },
-  { href: "/contact", label: "Contact" },
 ] as const;
 
+/**
+ * Contact channels. GitHub and LinkedIn are the primary professional
+ * platforms (shown everywhere); Facebook is secondary (footer/contact).
+ */
 export const contactChannels = [
   {
-    label: "Email",
-    value: "bekalutamene160@gmail.com",
-    href: "mailto:bekalutamene160@gmail.com",
-  },
-  {
+    key: "github",
     label: "GitHub",
-    value: "github.com/bekalutamene160-byte",
-    href: "https://github.com/bekalutamene160-byte",
+    handle: "github.com/bekalu-tamene",
+    href: "https://github.com/bekalu-tamene",
+    primary: true,
   },
-  // Phase 5 placeholder: your LinkedIn -- replace the value and href,
-  // or delete this whole entry if you prefer not to list it. The
-  // footer, Contact page, and About page all read from this list.
   {
+    key: "linkedin",
     label: "LinkedIn",
-    value: "[Your LinkedIn handle or URL]",
-    href: "[https://www.linkedin.com/in/your-handle]",
+    handle: "linkedin.com/in/bekalu-tamene-81057a343",
+    href: "https://www.linkedin.com/in/bekalu-tamene-81057a343",
+    primary: true,
+  },
+  {
+    key: "facebook",
+    label: "Facebook",
+    handle: "web.facebook.com/bekaluai",
+    href: "https://web.facebook.com/bekaluai",
+    primary: false,
   },
 ] as const;
 
-/* ------------------------------------------------------------
-   v1.0.4 additions -- data for the home page's new sections.
-   Everything the stats strip, stack ticker and testimonial rail
-   render lives HERE, so a value change never means a component
-   edit. Numbers are facts about the site's own four case studies:
-   edit them when your real portfolio grows.
-   ------------------------------------------------------------ */
+export const email = "bekalutamene160@gmail.com";
+
+/**
+ * Headline numbers ("proof strip"). Each is a verifiable fact from the
+ * public repositories (as of December 2026). Update them when things grow.
+ */
 export const heroStats = [
-  { value: 4, suffix: "", label: "case studies shipped" },
-  { value: 20, suffix: "+", label: "routes engineered" },
-  { value: 3, suffix: "", label: "specializations" },
-  { value: 0, suffix: "", label: "failed gates tolerated" },
+  { value: 4, suffix: "", label: "flagship systems built end to end" },
+  { value: 3, suffix: "", label: "live deployments in production" },
+  { value: 2500, suffix: "+", label: "automated tests across my repos" },
+  { value: 29, suffix: "", label: "architecture decision records" },
 ] as const;
 
+/** Tool/stack marquee for the homepage. */
 export const stackTicker = [
-  "TypeScript", "Next.js 16", "React 19", "Python", "Node",
-  "PostgreSQL", "Zod", "Tailwind v4", "Next-Font", "MDX",
+  "Python", "FastAPI", "Pydantic", "PostgreSQL", "SQLite", "React 19",
+  "Next.js 16", "TypeScript", "Tailwind v4", "Docker", "Groq gpt-oss",
+  "Jina Embeddings", "Redis", "Supabase", "GitHub Actions", "OpenTelemetry",
 ] as const;
 
-export const testimonials = [
-  {
-    quote:
-      "Bekalu delivered our AI integration with a level of documentation I have never seen from a contractor. Every decision came with evidence attached.",
-    author: "[Client name]",
-    role: "[Title, Company]",
-  },
-  {
-    quote:
-      "The audit trail alone was worth the engagement -- we could finally show compliance exactly what our agents did and why.",
-    author: "[Client name]",
-    role: "[Title, Company]",
-  },
-  {
-    quote:
-      "Fast, precise, and honest about what automation could and could not do. The approval gates he built are now our standard.",
-    author: "[Client name]",
-    role: "[Title, Company]",
-  },
-] as const;
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";

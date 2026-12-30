@@ -1,0 +1,78 @@
+---
+title: "Record the model once, run evals for free"
+summary: "Fixture-based evaluation: how recording real LLM responses turned ATLAS's benchmark and OpsMesh's eval suite into deterministic, zero-cost runs that gate every push."
+date: "2026-12-24"
+tags: ["Evaluation", "Agentic AI"]
+draft: false
+---
+
+The first time I tried to run a 20-case evaluation of ATLAS, the arithmetic was
+depressing. About 12k tokens per case, 20 cases, 240k tokens — over the 200k
+free daily quota before a single real user showed up. Every eval run cost the
+product its capacity to answer questions. And because the model is
+non-deterministic, two runs of the same benchmark disagreed with each other,
+which made it useless for catching regressions.
+
+## Record, then replay
+
+The fix is a small provider that wraps the real one:
+
+- **Record mode** passes every request through to the real provider, then writes
+  the response to a fixture file keyed by the request.
+- **Replay mode** answers from the fixture file and never touches the network.
+
+The agent, the critic, the retrieval logic, the loop control — none of them know
+which mode they are in. The first eval run costs real tokens; every run after it
+is free, instant, and returns byte-identical results. A regression in the critic
+prompt shows up as a different verdict on the same recorded evidence, not as
+noise.
+
+ATLAS ships its recorded fixtures under `tests/fixtures/llm_responses`, and the
+benchmark baselines under `eval/baselines/` with timestamps, so every eval
+result is a checked-in artefact rather than a claim in a README.
+
+## The same idea, stricter, in OpsMesh
+
+For OpsMesh I went further: the eval suite uses mock specialists and mock
+providers from the start — no recording step at all. Thirty-two scenarios drive
+the real `Supervisor.run()` against a fresh in-memory state store, auto-approve
+Gate 2 where needed, and assert on the final state. It runs in about two
+seconds, needs no API keys, and gates merges in CI together with the unit tests.
+
+The scenarios are deliberately the ugly ones: token budgets exceeded, a critic
+that returns an unknown verdict (fail closed), malformed JSON from the model, a
+provider timeout at the send step that leaves the run in `SEND_UNKNOWN`, a
+payload edited after approval. None of these are things you can reproduce on
+demand against a real provider. With fixtures they are one line of config each.
+
+And UAT Prep Pro took the same approach for its AI features: tested against a
+fake model server and a fake database API, so the guardrails — key withheld,
+history signed, numbers validated — are asserted deterministically, with the
+provider left for a separate live check.
+
+## What fixtures cannot tell you
+
+Replay is a regression net, not a quality measurement. It cannot tell you
+whether the model's behaviour has drifted since the recording, and it says
+nothing about prompts you have changed the inputs to. So the real-provider runs
+are kept — OpsMesh marks them as integration tests that only activate when API
+keys are present — and ATLAS's record mode is one command away when I want a
+fresh baseline.
+
+## Rate limits are structured errors, not sleeps
+
+One more lesson from the same week: retries. The provider's 429 responses came
+in two different formats — `"4m18s"` and `"58 seconds"` — and a blind five-second
+sleep handled neither the daily quota case nor the wait time correctly. The
+fix was a `RateLimitError` carrying a parsed `wait_seconds` that the runner
+reads; daily quota errors need minutes, not seconds.
+
+Fixture-based evals removed most of those 429s from my life. But the parsing had
+to be right anyway, because real users hit real limits.
+
+## What I take from it
+
+An eval you cannot afford to run is not an eval. Recording the model once turns
+"we tested it once, manually" into a suite that runs on every push, and the
+discipline of building mocks to make the suite deterministic is the same
+discipline that makes the agent's edge cases testable at all.

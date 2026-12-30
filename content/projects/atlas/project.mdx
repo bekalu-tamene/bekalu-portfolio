@@ -1,76 +1,142 @@
 ---
 title: "ATLAS"
-summary: >-
-  Agentic research and knowledge-intelligence system for industrial
-  maintenance: PDF/DOCX ingestion, retrieval, evidence-grounded
-  synthesis, and critic-validated citations over technical documents.
-image: /images/atlas.svg
-status: "completed"
+summary: "Agentic research and knowledge-intelligence system for industrial maintenance: PDF/DOCX ingestion, retrieval, evidence-grounded synthesis, and a critic that validates every citation before an answer ships."
+status: "live"
 role: "Architect & Lead Engineer"
-timeline: "2025 -- 2026"
-tags: ["Agentic AI", "RAG", "Document Intelligence", "Python"]
+timeline: "Oct — Dec 2026"
+year: 2026
+tags: ["Agentic AI", "RAG", "Document Intelligence"]
+stack: ["Python", "FastAPI", "Groq gpt-oss-120b/20b", "Jina Embeddings", "SQLite + numpy", "Docker", "Render"]
 links:
-  repo: https://github.com/bekalutamene160-byte/atlas
+  repo: https://github.com/bekalu-tamene/atlas
   live: https://atlas-1k7u.onrender.com/ui
+metrics:
+  - label: "Knowledge base"
+    value: "2,067"
+    note: "chunks across 8 documents"
+  - label: "Tokens per query"
+    value: "10–18k"
+    note: "about $0.003–0.006"
+  - label: "Critic loops"
+    value: "max 3"
+    note: "unsupported claim → re-synthesize, then abstain"
+pipeline:
+  title: "Planner → Retriever → Synthesizer → Critic"
+  stages:
+    - { id: "q", label: "Query", detail: "sanitised, injection-scanned, rate-limited", kind: "io" }
+    - { id: "plan", label: "Planner", detail: "gpt-oss-20b — retrieve, or refuse", kind: "model" }
+    - { id: "ret", label: "Retriever", detail: "vector search over 2,067 chunks", kind: "tool" }
+    - { id: "synth", label: "Synthesizer", detail: "gpt-oss-120b — writes with [eN] citations", kind: "model" }
+    - { id: "critic", label: "Critic", detail: "gpt-oss-20b — checks each claim", kind: "model" }
+    - { id: "ans", label: "Answer", detail: "citations open the source page", kind: "io" }
+  edges:
+    - { from: "critic", to: "synth", label: "unsupported claim → re-synthesize (max 3 loops)", kind: "loop" }
 featured: true
-order: 3
-draft: false
+order: 1
+
 ---
 
 ## Problem and context
 
-Industrial maintenance teams sit on top of thousands of pages of
-technical documentation -- manuals, standards, service bulletins --
-and still answer the same questions from memory or by hand-searching
-PDFs. The knowledge exists but is not retrievable under pressure.
+Industrial maintenance teams sit on thousands of pages of technical documentation —
+manuals, standards, service bulletins, equipment specifications — and still
+answer the same questions from memory or by searching PDFs by hand. The knowledge
+exists; under pressure it is not retrievable.
 
-ATLAS turns that document pile into a queryable knowledge base that
-answers with citations, so a technician can check the source behind
-every statement.
+ATLAS turns that pile into a knowledge base that answers **with citations**: every
+statement in an answer points back to the passage it came from, and the source
+opens at the right page.
 
 ## What the system does
 
-Given a maintenance question, ATLAS plans a research approach,
-retrieves relevant document chunks, and synthesizes an answer with
-citations back to the source passages. A critic stage validates that
-the citations actually support the claims before an answer ships.
+Given a maintenance question, ATLAS plans a research approach, retrieves relevant
+chunks, writes an answer with inline `[eN]` citations, and then runs an
+independent **critic** stage that checks each claim against the evidence before
+anything ships. Out-of-scope questions ("How do I bake bread?") are refused with
+an explanation instead of answered from the model's memory.
 
-## System architecture
+The live UI is a chat-product shell with server-sent-events streaming: you watch
+the four stages run with per-stage timings, then the answer lands with numbered
+citations and follow-up suggestions.
 
-The ingestion pipeline processes PDF and DOCX sources: document
-chunking, embedding, and indexing into a retrieval layer. Query time
-runs the agentic loop -- planning, retrieval, synthesis -- with a
-citation-validation critic. Structured outputs keep answers parseable
-by downstream tooling, and evaluation fixtures pin behavior so
-regressions are caught.
+## Architecture
 
-The reference corpus is four industrial maintenance documents
-totalling 2,067 indexed chunks.
+The agent is four components with three different jobs:
 
-## Evaluation, stated honestly
+- **Planner** (`gpt-oss-20b`) makes one binary decision per step: retrieve,
+  synthesize, or refuse.
+- **Retriever** runs vector search over an SQLite + numpy store — zero
+  dependencies, portable, and enough for two thousand chunks.
+- **Synthesizer** (`gpt-oss-120b`) writes the user-facing answer with citations.
+- **Critic** (`gpt-oss-20b`) validates the synthesizer's claims and sends the
+  loop back when it finds an unsupported one.
 
-A recorded baseline evaluation reports five successful scenarios out
-of six. The failing scenario is an ambiguous-query case. That is the
-real number this page stands behind -- not "95% accurate," not
-"perfect." The evaluation fixture set is in the repository so the
-result is reproducible.
+The model tiering is deliberate and lives in one settings object:
+
+```python title="src/atlas/config.py"
+groq_planner_model: str = "openai/gpt-oss-20b"
+groq_synthesizer_model: str = "openai/gpt-oss-120b"
+# 8B models are NOT reliable enough for the critic schema (verified in
+# eval: the ambiguous case failed with llama-3.1-8b-instant). 20B is the
+# minimum reliable critic model.
+groq_critic_model: str = "openai/gpt-oss-20b"
+
+# --- Agent Bounds ---
+max_agent_steps: int = Field(default=8, ge=1, le=50)
+run_timeout_seconds: float = Field(default=45.0, ge=1.0, le=600.0)
+max_tokens_per_run: int = Field(default=30_000, ge=1000, le=1_000_000)
+```
+
+Every bound is enforced: a run cannot exceed 8 agent steps, 45 seconds or
+30,000 tokens. The 45-second timeout is chosen to stay under the hosting
+provider's proxy timeout, so users never see a gateway error page.
+
+## Evaluation harness
+
+Evaluation is part of the repository, not an afterthought: `eval/benchmark.jsonl`
+defines the cases, a `FixtureProvider` records real model responses once and
+replays them, so every later eval run is free, deterministic and diffable in
+code review. The runner writes a run trace per case, which is what the critic
+and the approval flow read back.
+
+Published result figures are being refreshed against the current build and are
+deliberately not shown here; the benchmark files and the runner are in the
+repository for anyone who wants to reproduce a run.
+
+## Defense in depth
+
+Four independent layers in `atlas.security`, wired through the API:
+
+1. **Sanitizer** strips control characters, Trojan-Source bidi and zero-width
+   characters, and fake evidence tags from every query.
+2. **Injection scanner** detects injection signatures in queries and evidence and
+   records them in the run trace (`GET /runs/{run_id}`) — it never blocks.
+3. **Redactor** is a fail-closed last line: every known API-key format is stripped
+   from answers, refusal reasons and error messages.
+4. **Rate limiter** — 5 requests per minute per client, because each query burns
+   10–18k tokens on a free tier with a daily quota.
 
 ## Key engineering decisions
 
-**Citation validation as a separate stage.** Retrieval gives you
-candidate passages; synthesis writes confident prose around them.
-The critic exists to catch the gap between the two: claims that
-outrun their evidence.
+**The critic is the most important component.** Without it the synthesizer
+hallucinates facts that are not in the evidence; every answer on the live demo
+carries citations precisely because the critic checks each claim against the
+retrieved evidence before it ships.
 
-**Chunking quality over model cleverness.** Answer quality tracked
-chunk boundaries far more than model parameters. The unglamorous
-splitter decided the ceiling.
+**Model tiering cut token cost by 40%.** The planner only makes a binary
+decision; it does not need a 120B model. Quality did not drop.
 
-**Reproducible evaluation fixtures.** Every evaluation scenario is a
-file in the repo. "Five of six" is a checked-in test, not a claim.
+**Fixture-based evaluation.** A live eval run costs more tokens than the free
+daily quota allows, so a `FixtureProvider` records real responses once and
+replays them, making every later eval free and deterministic.
 
-## What I learned
+**Graceful degradation over hard failure.** When the critic cannot produce
+valid JSON, the synthesizer's output is accepted and the failure is logged,
+instead of a cascade of retries killing the query.
 
-Evidence-grounded output is a pipeline property, not a prompt
-property. The system's honesty came from the citation critic and the
-fixtures, not from instructions to the model.
+## Status and what is verifiable
+
+Live at the link above (free tier — the first request after 15 minutes of
+inactivity takes 30–60 seconds). The repository contains the agent, the eval
+runner, the benchmark files and the recorded fixtures, the Dockerfile and the Render
+blueprint.

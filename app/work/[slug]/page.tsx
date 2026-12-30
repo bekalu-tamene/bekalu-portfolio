@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import Link from "next/link";
 import Image from "next/image";
-import { getAllProjects, getProject } from "@/lib/content/registry";
-import { BackToTop } from "@/components/ui/back-to-top";
-import { PageShell } from "@/components/ui/page-shell";
-import { TitleBlock } from "@/components/projects/title-block";
+import { ViewTransition } from "react";
+import { notFound } from "next/navigation";
+import { getAllProjects, getProject, getRawBody, headingsOf } from "@/lib/content/registry";
+import { ogImage } from "@/lib/og";
+import { STATUS_LABEL } from "@/components/projects/project-card";
+import { PipelineDiagram } from "@/components/projects/pipeline";
+import { TableOfContents } from "@/components/ui/toc";
+import { AppLink } from "@/components/ui/app-link";
+import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
+import { site } from "@/lib/site";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -21,8 +25,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const project = await getProject(slug);
   if (!project) return {};
   return {
-    title: project.title,
+    title: `${project.title} · ${project.summary.split(".")[0]}`,
     description: project.summary,
+    alternates: { canonical: `/work/${project.slug}` },
+    openGraph: {
+      title: `${project.title} · case study`,
+      description: project.summary,
+      images: [{ url: ogImage(project.slug), width: 1200, height: 630, alt: `${project.title} case study` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} · case study`,
+      images: [ogImage(project.slug)],
+    },
   };
 }
 
@@ -31,119 +46,215 @@ export default async function ProjectPage({ params }: PageProps) {
   const project = await getProject(slug);
   if (!project) notFound();
 
-  // Prev/next navigation across the full (sorted) project index --
-  // the registry's sort order defines the sequence, so this stays
-  // correct automatically as projects are added (spec s12.20).
   const all = await getAllProjects();
   const i = all.findIndex((p) => p.slug === slug);
   const prev = i > 0 ? all[i - 1] : null;
   const next = i < all.length - 1 ? all[i + 1] : null;
 
+  const body = getRawBody("projects", slug);
+  const headings = body ? headingsOf(body) : [];
+
+  const softwareLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: project.title,
+    description: project.summary,
+    applicationCategory: "AI system",
+    operatingSystem: "Web",
+    author: { "@type": "Person", name: site.name, url: "https://github.com/bekalu-tamene" },
+    ...(project.links?.repo ? { codeRepository: project.links.repo } : {}),
+    ...(project.links?.live ? { url: project.links.live } : {}),
+  };
+
   return (
-    <>
-      <PageShell eyebrow="Case Study" title={project.title} lede={project.summary}>
-      {/* Engineering-drawing title block: the reusable case-study
-          header rendered from frontmatter (spec s12). */}
-      <TitleBlock
-        cells={[
-          { label: "Role", value: project.role },
-          { label: "Timeline", value: project.timeline },
-          { label: "Status", value: project.status },
-          { label: "Stack", value: project.tags.join(", ") },
-        ]}
-      />
+    <main id="main" tabIndex={-1} className="page-pad relative">
+      <div className="mx-auto w-full max-w-[80rem] px-5 sm:px-8">
+        <nav aria-label="Breadcrumb" className="kicker flex items-center gap-2 pt-2">
+          <AppLink href="/" className="u-link">
+            Home
+          </AppLink>
+          <span aria-hidden="true" className="text-ink-faint">
+            /
+          </span>
+          <AppLink href="/work" className="u-link">
+            Work
+          </AppLink>
+          <span aria-hidden="true" className="text-ink-faint">
+            /
+          </span>
+          <span className="text-ink">{project.title}</span>
+        </nav>
 
-      {/* v1.0.4: the case-study cover figure -- a full-width
-          blueprint placeholder (public/images/<slug>.svg) until a
-          real screenshot replaces the file. The frame matches the
-          engineering-drawing language: hairline border, mono
-          caption. */}
-      <figure className="case-cover mt-8">
-        <Image
-          src={project.image ?? `/images/${project.slug}.svg`}
-          alt={`Cover artwork for ${project.title}`}
-          width={800}
-          height={500}
-          priority
-          className="case-cover__img"
-        />
-        <figcaption className="font-mono text-xs uppercase tracking-wider text-muted">
-          fig. 00 <span className="text-gold">/</span> {project.title} <span className="text-gold">/</span> placeholder cover -- replace in public/images
-        </figcaption>
-      </figure>
+        <section className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div className="lg:col-span-6">
+            <p className="flex flex-wrap items-center gap-3">
+              <span
+                className={`chip ${project.status === "live" ? "chip-live" : "chip-accent"}`}
+              >
+                <span className={`size-1.5 rounded-full ${project.status === "live" ? "bg-mint" : "bg-accent"}`} />
+                {STATUS_LABEL[project.status]}
+              </span>
+              <span className="kicker text-ink-faint">Case study</span>
+            </p>
+            <h1 className="display mt-5 text-[2.9rem] text-ink sm:text-6xl lg:text-[4.75rem]">{project.title}</h1>
+            <p className="mt-6 text-lg leading-relaxed text-ink-soft md:text-xl">{project.summary}</p>
 
-      {project.links && (project.links.repo || project.links.live) ? (
-        <div className="mt-6 flex flex-wrap gap-4">
-          {project.links.repo ? (
-            <a
-              href={project.links.repo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-card border border-line-strong px-5 py-2.5 font-mono text-sm uppercase tracking-wider text-ice transition-colors duration-fast hover:border-blue"
-            >
-              Repository ↗
-            </a>
-          ) : null}
-          {project.links.live ? (
-            <a
-              href={project.links.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-card bg-gold px-5 py-2.5 font-mono text-sm font-semibold uppercase tracking-wider text-navy transition-colors duration-fast hover:bg-gold-strong"
-            >
-              Live ↗
-            </a>
-          ) : null}
-        </div>
-      ) : null}
+            <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6">
+              <Fact label="Role" value={project.role} />
+              <Fact label="Timeline" value={project.timeline} />
+              <Fact label="Status" value={STATUS_LABEL[project.status]} />
+              <div>
+                <dt className="kicker text-ink-faint">Stack</dt>
+                <dd className="mt-1 flex flex-wrap gap-1.5">
+                  {project.stack.map((s) => (
+                    <span key={s} className="chip">
+                      {s}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            </dl>
 
-      <div className="mdx-body mt-12 max-w-(--container-prose)">{project.body}</div>
+            {project.links?.repo || project.links?.live || project.links?.docs ? (
+              <div className="mt-8 flex flex-wrap gap-3">
+                {project.links?.live ? (
+                  <a href={project.links.live} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                    Live demo
+                    <ArrowUpRight className="text-[1.05em]" />
+                  </a>
+                ) : null}
+                {project.links?.repo ? (
+                  <a href={project.links.repo} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                    Repository
+                    <ArrowUpRight className="text-[1.05em]" />
+                  </a>
+                ) : null}
+                {project.links?.docs ? (
+                  <a href={project.links.docs} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                    Docs
+                    <ArrowUpRight className="text-[1.05em]" />
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
 
-      {/* Prev / next project navigation (spec s12.20). */}
-      <nav
-        aria-label="Project navigation"
-        className="mt-16 grid border-t border-line pt-8 sm:grid-cols-2"
-      >
-        {prev ? (
-          <Link
-            href={`/work/${prev.slug}`}
-            className="group me-4 border border-line p-4 transition-colors duration-fast hover:border-blue sm:col-start-1"
-          >
-            <p className="font-mono text-xs uppercase tracking-wider text-muted">
-              ← Previous
+          <div className="lg:col-span-6">
+            <ViewTransition name={`cover-${project.slug}`} share="cover" default="none">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--r-xl)] border border-line bg-surface shadow-float">
+                {project.cover ? (
+                  <Image
+                    src={project.cover}
+                    alt={`${project.title} · interface preview`}
+                    fill
+                    loading="eager"
+                    fetchPriority="high"
+                    sizes="(min-width: 1024px) 48vw, 100vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="grid-paper absolute inset-0 grid place-items-center">
+                    <span className="kicker">Add a cover.png to this project folder</span>
+                  </div>
+                )}
+              </div>
+            </ViewTransition>
+            <p className="kicker mt-3 text-ink-faint">
+              {project.cover
+                ? "Cover: interface preview from the deployed build or the repository."
+                : "No cover yet."}
             </p>
-            <p className="mt-2 font-display text-lg font-bold text-ice group-hover:text-blue">
-              {prev.title}
-            </p>
-          </Link>
-        ) : (
-          <p className="hidden sm:col-start-1 sm:block" aria-hidden="true" />
-        )}
-        {next ? (
-          <Link
-            href={`/work/${next.slug}`}
-            className="group mt-4 border border-line p-4 text-end transition-colors duration-fast hover:border-blue sm:col-start-2 sm:mt-0"
-          >
-            <p className="font-mono text-xs uppercase tracking-wider text-muted">
-              Next →
-            </p>
-            <p className="mt-2 font-display text-lg font-bold text-ice group-hover:text-blue">
-              {next.title}
-            </p>
-          </Link>
+          </div>
+        </section>
+
+        {project.metrics.length > 0 ? (
+          <section aria-label="Key numbers" className="mt-16">
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--r-xl)] border border-line bg-line lg:grid-cols-4">
+              {project.metrics.map((m) => (
+                <div key={m.label} className="flex flex-col bg-surface p-5 sm:p-6">
+                  {/* dt first in the DOM (valid definition list); visually the value leads */}
+                  <dt className="kicker order-2 mt-1.5 text-ink-soft">{m.label}</dt>
+                  <dd className="order-1">
+                    <span className="display block text-[2rem] text-ink sm:text-[2.6rem]">{m.value}</span>
+                    {m.note ? <span className="mt-1 block text-xs leading-snug text-ink-faint">{m.note}</span> : null}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         ) : null}
-      </nav>
 
-      <div className="mt-12">
-        <Link
-          href="/work"
-          className="font-mono text-sm uppercase tracking-wider text-muted transition-colors duration-fast hover:text-blue"
-        >
-          ← All work
-        </Link>
+        <div className="mt-16 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,50rem)_13rem]">
+          <aside className="order-2 no-print lg:order-1">
+            <div className="sticky top-24">
+              <TableOfContents headings={headings} />
+            </div>
+          </aside>
+          <article className="order-1 min-w-0 lg:order-2">
+            {project.pipeline ? <PipelineDiagram pipeline={project.pipeline} /> : null}
+            <div className="prose">{project.body}</div>
+            {project.gallery.length > 0 ? (
+              <section aria-label="More from the build" className="mt-16">
+                <p className="kicker text-ink-faint">More from the build</p>
+                <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                  {project.gallery.map((g) => (
+                    <figure key={g.src}>
+                      <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--r-lg)] border border-line bg-surface">
+                        <Image src={g.src} alt={g.alt} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover object-top" />
+                      </div>
+                      <figcaption className="mt-2 text-xs text-ink-faint">{g.alt}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+          </article>
+          <div className="no-print hidden xl:block lg:order-3" />
+        </div>
+
+        <nav aria-label="Project navigation" className="mt-20 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
+          {prev ? (
+            <NavCard href={`/work/${prev.slug}`} label="Previous" title={prev.title} />
+          ) : (
+            <span aria-hidden="true" />
+          )}
+          {next ? (
+            <NavCard href={`/work/${next.slug}`} label="Next" title={next.title} align="end" />
+          ) : null}
+        </nav>
+        <p className="mt-10">
+          <AppLink href="/work" className="u-link text-ink-soft hover:text-ink">
+            ← All work
+          </AppLink>
+        </p>
       </div>
-      </PageShell>
-      <BackToTop />
-    </>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareLd) }} />
+    </main>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="kicker text-ink-faint">{label}</dt>
+      <dd className="mt-1 text-[0.98rem] font-medium text-ink">{value}</dd>
+    </div>
+  );
+}
+
+function NavCard({ href, label, title, align }: { href: string; label: string; title: string; align?: "end" }) {
+  return (
+    <AppLink
+      href={href}
+      className={`group rounded-[var(--r-lg)] border border-line bg-surface p-5 transition-colors hover:border-line-strong ${
+        align === "end" ? "sm:text-end" : ""
+      }`}
+    >
+      <span className="kicker flex items-center gap-2 text-ink-faint">
+        {label}
+        <ArrowRight className={`text-[0.9em] ${align === "end" ? "rotate-180" : ""}`} />
+      </span>
+      <span className="display mt-2 block text-2xl text-ink transition-colors group-hover:text-accent-text">{title}</span>
+    </AppLink>
   );
 }

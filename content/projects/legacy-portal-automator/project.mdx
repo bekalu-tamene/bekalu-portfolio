@@ -1,0 +1,86 @@
+---
+title: "Legacy Portal Automator"
+summary: "A browser agent that logs into old, server-rendered intranet portals, navigates to the right tab, downloads matching documents, verifies the downloads and reports the result."
+status: "completed"
+role: "Sole engineer"
+timeline: "Aug 2026"
+year: 2026
+tags: ["Browser Agents", "Automation"]
+stack: ["Python 3.11", "browser-use", "Groq LLaMA 3.3 70B", "Playwright", "FastAPI", "Pydantic v2", "ReportLab"]
+links:
+  repo: https://github.com/bekalu-tamene/legacy-portal-automator
+metrics:
+  - label: "Tests"
+    value: "238"
+    note: "unit, integration and end-to-end, across four packages"
+  - label: "Agent loop"
+    value: "5 stages"
+    note: "Plan → Execute → Verify → Recover → Report"
+  - label: "Build time"
+    value: "10 phases / 5 days"
+    note: "one commit per phase; the git log tells the story"
+tier: "experiment"
+draft: true                       # hidden from the public site until the project is portfolio-ready
+pipeline:
+  title: "Plan → Execute → Verify → Recover → Report"
+  stages:
+    - { id: "task", label: "Portal task", detail: "URL, credentials, tab, file pattern", kind: "io" }
+    - { id: "plan", label: "Plan", detail: "browser-use + Groq LLaMA 3.3 70B", kind: "model" }
+    - { id: "exec", label: "Execute", detail: "headless Chromium with stealth profile", kind: "tool" }
+    - { id: "verify", label: "Verify", detail: "are the expected files on disk?", kind: "tool" }
+    - { id: "rec", label: "Recover", detail: "bounded retry — max 2 by default", kind: "model" }
+    - { id: "rep", label: "Report", detail: "structured result + PDF", kind: "io" }
+  edges:
+    - { from: "verify", to: "plan", label: "files missing → re-plan and retry", kind: "loop" }
+---
+
+## What it is
+
+Banks, hospitals and government offices still run server-rendered, form-based
+intranets. Getting a document out of one means a person clicking through it.
+Legacy Portal Automator gives that job to an agent: you hand it a portal URL,
+credentials, the tab to reach and the files to fetch; it opens a headless
+browser, logs in, finds the tab, downloads the matching files, **verifies the
+downloads on disk**, and returns a structured result — or an honest failure.
+
+## Architecture
+
+Four independent packages, each with its own test suite:
+
+| Package | Purpose | Tests |
+| --- | --- | --- |
+| `demo-portal/` | The target website — a FastAPI + Jinja2 app that mimics a 2010 intranet | 29 |
+| `portal-agent/` | The agent: a 5-stage loop around `browser-use` | 120 |
+| `server/` | The HTTP API layer (`POST /api/runs`) | 48 |
+| `reports/` | PDF run reports with ReportLab | 26 |
+
+Plus an end-to-end suite that drives portal → server → report in one go.
+
+Building the demo portal first was the decision that made the rest testable:
+a fully reproducible target that anyone can clone and run means the agent can be
+exercised without a real client's intranet.
+
+## Design decisions
+
+**A loop with bounded recovery.** The agent never raises: it returns a
+`PortalRunResult` with success, the files, the step count, token use and an
+agent trace. Recovery retries are capped (`max_retries` default 2) so a confused
+page cannot turn into an infinite loop that burns tokens.
+
+**Frozen, typed contracts.** Inputs and outputs are frozen Pydantic models;
+credentials use `SecretStr` so they never print into logs.
+
+**Verification is a stage, not an assumption.** The agent's claim of success is
+checked against the download directory before the result says so.
+
+## What it taught me
+
+Browser agents are probabilistic. The durable parts of this project were the
+parts around the model — the typed contracts, the verification stage, the
+reproducible target and the tests — which is the same lesson every later system
+in this portfolio repeats at a larger scale.
+
+## Status
+
+Complete as an experiment; not deployed. The README documents local setup,
+cost (free tiers throughout) and the roadmap the build followed.

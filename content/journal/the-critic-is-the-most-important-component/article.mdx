@@ -1,0 +1,74 @@
+---
+title: "The critic is the most important component"
+summary: "What building ATLAS taught me about grounding: the synthesizer will always write confident prose, so a separate stage has to check every claim against the evidence — and the model that does the checking matters."
+date: "2026-12-23"
+tags: ["Agentic AI", "RAG", "ATLAS"]
+draft: false
+---
+
+I built ATLAS with four stages — planner, retriever, synthesizer, critic — and
+started out thinking the synthesizer was the star. It writes the answer the user
+sees. Everything else felt like plumbing.
+
+The evaluation disagreed with me. In a recorded six-case run the critic rejected
+25% of initial syntheses, and every one of those rejections was a real
+unsupported claim. The synthesizer did what language models do: it wrote fluent,
+confident prose that outran its evidence.
+
+## Why "be accurate" in the prompt is not enough
+
+Retrieval gives you candidate passages. Synthesis writes confident text around
+them. The gap between the two is where hallucination lives, and no amount of
+"only use the provided evidence" in the system prompt closes it reliably. What
+closed it was a stage whose only job is to disagree.
+
+The critic receives the answer and the evidence and returns a verdict per claim:
+
+```json
+{
+  "verdicts": [
+    { "claim_text": "the exact claim sentence", "supported": true,  "supporting_evidence_id": "e1",   "issue": null },
+    { "claim_text": "another claim",           "supported": false, "supporting_evidence_id": null, "issue": "number_mismatch: claim says 200, evidence says 150" }
+  ]
+}
+```
+
+Any unsupported verdict sends the loop back to the synthesizer with the issues
+attached, up to three times. If the critic approves, the answer ships with its
+citations. The honesty of the system came from that loop, not from instructions.
+
+## The model doing the checking matters
+
+The first version of the critic ran on an 8B model and failed on the case I
+most wanted to pass — the ambiguous one. The agent produced a correct
+1,525-character answer, and the critic could not validate it: the JSON did not
+match the schema. Smaller models struggle with structured output for a
+verification schema, and a critic that cannot produce valid JSON is worse than
+no critic at all, because it kills good answers.
+
+Two changes fixed it. The critic moved to a 20B model with JSON mode, and the
+loop learned to degrade gracefully: when the critic still cannot produce valid
+JSON, the synthesizer's output is accepted and the failure is logged, instead of
+a cascade of retries killing the query.
+
+That was uncomfortable to write. The point of the critic is to be strict, and
+here I was adding a path around it. The justification is that the synthesizer's
+own grounding instructions are strong, so its output is likely fine without
+validation — and a 500 is never better than an answer with a logged caveat.
+
+## What the benchmark checks, including the part that fails
+
+The cases are checked into the repository and replayed from recorded responses:
+factual lookups, a multi-hop comparison, off-topic questions that must be
+refused instead of answered, and one deliberately ambiguous case. I keep the
+ambiguous case in the benchmark on purpose. A benchmark that only shows passes
+tells you nothing about the system's edges, and the edge here is real: ask
+"tell me about the pump" when there are two pumps, and the system still
+struggles to ask a sharper question instead of guessing.
+
+## What I take from it
+
+Evidence-grounded output is a pipeline property, not a prompt property. If I
+want an agent to be trustworthy, I budget for a second model whose job is to
+disagree with the first one, I give it a schema it can actually produce, and I
+let the loop run long enough for it to win an argument.

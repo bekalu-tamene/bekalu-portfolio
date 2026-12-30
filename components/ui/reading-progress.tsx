@@ -2,33 +2,34 @@
 
 import { useEffect, useState } from "react";
 
-/**
- * ReadingProgress -- v1.0.4. A gold hairline at the top edge of the
- * viewport that fills as you read an article (joshwcomeau.com's
- * signature reading-progress bar, rebuilt with one passive scroll
- * listener and no library). Rendered only on journal article pages;
- * reduced-motion users still get it (it is progress information,
- * not decoration) but it updates without animation.
- */
+/** ReadingProgress — a thin accent bar at the top showing how far the page has been read. */
 export function ReadingProgress() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    function onScroll() {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
       const doc = document.documentElement;
-      const max = doc.scrollHeight - doc.clientHeight;
-      setProgress(max > 0 ? Math.min(window.scrollY / max, 1) : 0);
-    }
-    onScroll();
+      const max = doc.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
-    <div
-      className="reading-progress"
-      style={{ transform: `scaleX(${progress})` }}
-      aria-hidden="true"
-    />
+    <div aria-hidden="true" className="no-print fixed inset-x-0 top-0 z-[55] h-0.5 bg-transparent">
+      <div className="h-full origin-left bg-accent" style={{ transform: `scaleX(${progress})` }} />
+    </div>
   );
 }

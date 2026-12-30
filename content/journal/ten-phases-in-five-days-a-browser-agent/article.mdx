@@ -1,0 +1,71 @@
+---
+title: "Ten phases in five days: a browser agent for legacy portals"
+summary: "Building Legacy Portal Automator the way a careful engineer would: a reproducible target portal first, frozen typed contracts, bounded recovery, and a commit per phase so the git log tells the story."
+date: "2026-08-08"
+tags: ["Browser Agents", "Automation"]
+draft: true                       # hidden while Legacy Portal Automator is being finished
+---
+
+Banks, hospitals and government offices still run server-rendered, form-based
+intranets. Getting a document out of one is a person clicking through tabs. In
+August 2026 I built an agent that does the clicking — and the most useful
+decision was the one I made before writing any agent code.
+
+## Build the target before the agent
+
+The first package in the repository is not the agent. It is `demo-portal/`: a
+FastAPI + Jinja2 application that behaves like a 2010 intranet — login, tabs, a
+handful of generated PDFs behind each tab. It is deliberately unglamorous, and
+it is why everything else is testable. Anyone can clone the repository and run
+the target; the agent can be exercised a hundred times without a real client's
+intranet, and the end-to-end suite drives portal → server → report in one go.
+
+The alternative — testing against a real portal — would have made every test
+non-reproducible and every failure ambiguous. Was it the agent or the website?
+
+## A loop with bounded recovery
+
+The agent is a five-stage loop around `browser-use`:
+
+```text
+Plan (model reads the page and decides) → Execute (headless Chromium)
+  → Verify (are the expected files on disk?) → Recover (bounded retry) → Report
+```
+
+`PortalAgent.run()` never raises. It returns a `PortalRunResult` with success,
+the files, the step count, token use and an agent trace. Recovery is capped —
+`max_retries` defaults to 2 — so a confused page cannot turn into an infinite
+loop that quietly burns tokens. Verification is a stage, not an assumption: the
+model's claim of success is checked against the download directory before the
+result says so.
+
+## Frozen, typed contracts
+
+Inputs and outputs are frozen Pydantic models. Credentials are `SecretStr`, so
+they do not print into logs. Four small models — `PortalCredentials`,
+`PortalTask`, `DownloadedFile`, `PortalRunResult` — turned out to be enough to
+make the HTTP layer, the agent and the report generator agree with each other
+without a shared mock.
+
+## One commit per phase
+
+I split the build into ten phases with written exit criteria and committed each
+one, in order: pre-flight, scaffolding, dependencies, config, models, browser
+layer, agent, demo portal, server, tests and README. The git log is the build
+diary — Phase 6 added the loop with 27 tests, Phase 8 the server with a
+mocked suite, Phase 10 the end-to-end tests — and the suite grew to 238 tests
+by the last commit.
+
+Doing it this way kept a probabilistic component honest. The tests that matter
+run with mocks; the agent's own logic — the retry count, the verification step,
+the result shapes — is deterministic and asserted.
+
+## What it taught me
+
+Browser agents are probabilistic, and that is fine as long as the parts around
+them are not. Every later system in this portfolio repeats the pattern at a
+larger scale: typed contracts, an explicit verification stage, a reproducible
+target, and a retry that knows when to stop.
+
+It is an experiment, complete and not deployed — and I would build it the same
+way again.

@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -21,7 +25,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ]
     }
   },
   "include": [
@@ -33,6 +39,13 @@
   ],
   "exclude": [
     "node_modules",
-    "backups"
+    ".next",
+    "out",
+    "build",
+    "backups",
+    "cache",
+    "coverage",
+    ".vercel",
+    "public"
   ]
 }

@@ -1,68 +1,68 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 /**
- * CountUp -- v1.0.4. A number that counts from 0 to its target when
- * it scrolls into view once (the stats strip on the home page).
- * Reference pattern: joshwcomeau.com and every serious product site
- * animates its credentials line. Implementation notes:
- *   - requestAnimationFrame, 900ms, ease-out: no library.
- *   - prefers-reduced-motion: skip straight to the final number
- *     (respecting the site-wide stillness rule, not just removing
- *     the transition).
- *   - IntersectionObserver, once: no scroll listeners.
+ * CountUp — counts from 0 to `to` when scrolled into view.
+ *
+ * The final number is what the server renders (good for no-JS, slow
+ * connections and search engines); the animation only writes to the text
+ * node, so React never re-renders per frame. Reduced-motion visitors see the
+ * final number immediately.
  */
 export function CountUp({
   to,
   suffix = "",
-  duration = 900,
+  prefix = "",
+  duration = 1600,
+  className = "",
 }: {
   to: number;
   suffix?: string;
+  prefix?: string;
   duration?: number;
+  className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [value, setValue] = useState(0);
-  const started = useRef(false);
+  const text = `${prefix}${to.toLocaleString("en-US")}${suffix}`;
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      // Final value without animation; queued off the effect body.
-      const skip = window.setTimeout(() => setValue(to), 0);
-      return () => window.clearTimeout(skip);
-    }
-
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const paint = (value: number) => {
+      el.textContent = `${prefix}${value.toLocaleString("en-US")}${suffix}`;
+    };
+    const run = () => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        paint(Math.round(to * (1 - Math.pow(1 - t, 4))));
+        if (t < 1) raf = window.requestAnimationFrame(tick);
+      };
+      paint(0);
+      raf = window.requestAnimationFrame(tick);
+    };
     const io = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
-        if (entry && entry.isIntersecting && !started.current) {
-          started.current = true;
-          const t0 = performance.now();
-          const tick = (t: number) => {
-            const p = Math.min((t - t0) / duration, 1);
-            const eased = 1 - Math.pow(1 - p, 3);
-            setValue(Math.round(eased * to));
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
+        if (entries.some((e) => e.isIntersecting)) {
+          run();
           io.disconnect();
         }
       },
-      { threshold: 0.4 }
+      { threshold: 0.4 },
     );
     io.observe(el);
-    return () => io.disconnect();
-  }, [to, duration]);
+    return () => {
+      io.disconnect();
+      window.cancelAnimationFrame(raf);
+    };
+  }, [to, duration, prefix, suffix]);
 
   return (
-    <span ref={ref} className="tabular-nums">
-      {value}
-      {suffix}
+    <span ref={ref} className={className}>
+      {text}
     </span>
   );
 }

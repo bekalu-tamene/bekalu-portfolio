@@ -1,186 +1,167 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { navItems } from "@/lib/site";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-/**
- * CommandPalette -- v1.0.4. The one piece of JavaScript this site
- * ships for navigation: Ctrl+K (or Cmd+K on Apple) opens a
- * keyboard-first jump menu over the whole site. Pattern borrowed
- * from the sites this design studies (brittanychiang.com's ⌘K
- * palette; rauno.me's keyboard-first craft) -- implemented with
- * zero dependencies: a <dialog>-free inline overlay, focus trapped
- * in the input, Escape closes, Enter navigates.
- *
- * Accessibility: role="dialog" + aria-modal, focus moves into the
- * input on open and returns to the toggle button on close, and the
- * overlay is keyboard-reachable without a pointer. Reduced motion:
- * no animation at all (it is a utility, not decoration).
- */
-type Command = {
+type Item = {
   id: string;
   label: string;
-  hint: string;
-  href: string;
+  hint?: string;
+  group: "Pages" | "Projects" | "Writing" | "Actions";
+  href?: string;
+  action?: () => void;
 };
 
-const HINTS: Record<string, string> = {
-  Home: "the front page",
-  Work: "selected case studies",
-  Capabilities: "what I build, in detail",
-  Journal: "engineering notes",
-  About: "the engineer behind it",
-  "Résumé": "printable record",
-  Contact: "direct channels",
-};
-
-export function CommandPalette() {
+/**
+ * CommandPalette — Ctrl/⌘ + K anywhere. Jumps to any page, project or article,
+ * or flips the theme. Keyboard-first: arrows to move, Enter to choose, Esc to close.
+ */
+export function CommandPalette({ items }: { items: Item[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
-  const commands: Command[] = useMemo(
-    () =>
-      navItems.map((item) => ({
-        id: item.href,
-        label: item.label,
-        hint: HINTS[item.label] ?? "page",
-        href: item.href,
-      })),
-    []
-  );
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return commands;
-    return commands.filter(
-      (c) =>
-        c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)
-    );
-  }, [commands, query]);
-
-  // Open/close plumbing. The listener is on window so the palette is
-  // openable from anywhere; Escape is handled at the overlay level.
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((v) => !v);
+        setOpen((o) => !o);
       }
-    }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   useEffect(() => {
-    // Synchronizing with the DOM (focus) is an external system -- the
-    // intended use of an effect. The query reset is queued to a
-    // microtask so no setState runs synchronously inside the effect
-    // body (cascading-render guard).
-    if (open) {
-      const id = window.setTimeout(() => {
-        setQuery("");
-        setActive(0);
-        inputRef.current?.focus();
-      }, 0);
-      return () => window.clearTimeout(id);
-    }
-    toggleRef.current?.focus();
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    const t = window.setTimeout(() => inputRef.current?.focus(), 30);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.clearTimeout(t);
+      document.body.style.overflow = "";
+      previous?.focus?.();
+    };
   }, [open]);
 
-  function go(href: string) {
-    setOpen(false);
-    router.push(href);
-  }
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const withActions: Item[] = [
+      ...items,
+      {
+        id: "theme",
+        label: "Toggle dark / light theme",
+        group: "Actions",
+        action: () => document.querySelector<HTMLButtonElement>("[data-theme-toggle]")?.click(),
+      },
+    ];
+    if (!q) return withActions;
+    return withActions
+      .map((item) => {
+        const label = item.label.toLowerCase();
+        const score = label.startsWith(q) ? 0 : label.includes(q) ? 1 : (item.hint ?? "").toLowerCase().includes(q) ? 2 : -1;
+        return { item, score };
+      })
+      .filter((r) => r.score >= 0)
+      .sort((a, b) => a.score - b.score)
+      .map((r) => r.item);
+  }, [items, query]);
 
-  function onInputKey(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Escape") {
-      setOpen(false);
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActive((i) => (filtered.length ? (i + 1) % filtered.length : 0));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActive((i) =>
-        filtered.length ? (i - 1 + filtered.length) % filtered.length : 0
-      );
-    } else if (e.key === "Enter" && filtered[active]) {
-      go(filtered[active].href);
+  function choose(item: Item) {
+    setOpen(false);
+    setQuery("");
+    if (item.action) {
+      item.action();
+      return;
+    }
+    if (item.href) {
+      document.documentElement.classList.add("vt-nav");
+      window.setTimeout(() => document.documentElement.classList.remove("vt-nav"), 1400);
+      router.push(item.href);
     }
   }
 
-  return (
-    <>
-      {/* Visible trigger: a small, quiet mono button in the corner of
-          every page. aria-expanded tells assistive tech the state. */}
-      <button
-        ref={toggleRef}
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        className="cmdk-trigger"
-        title="Command menu (Ctrl+K)"
-      >
-        <span aria-hidden="true">⌘</span> K
-      </button>
+  if (!open) return null;
 
-      {open ? (
-        <div
-          className="cmdk-overlay"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search and jump"
+      className="no-print fixed inset-0 z-[70] flex items-start justify-center bg-[var(--scrim)] px-4 pt-[12vh] backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setOpen(false);
+      }}
+    >
+      <div className="card w-full max-w-xl overflow-hidden">
+        <input
+          ref={inputRef}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
           }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Command menu"
-            className="cmdk-panel"
-          >
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setActive(0);
-              }}
-              onKeyDown={onInputKey}
-              placeholder="Go to…"
-              className="cmdk-input"
-              aria-label="Search pages"
-              autoComplete="off"
-              spellCheck={false}
-            />
-            <ul className="cmdk-list" role="listbox">
-              {filtered.map((c, i) => (
-                <li key={c.id} role="option" aria-selected={i === active}>
-                  <button
-                    type="button"
-                    className={`cmdk-item ${i === active ? "is-active" : ""}`}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => go(c.href)}
-                  >
-                    <span className="cmdk-item__label">{c.label}</span>
-                    <span className="cmdk-item__hint">{c.hint}</span>
-                  </button>
-                </li>
-              ))}
-              {filtered.length === 0 ? (
-                <li className="cmdk-empty">No matching page.</li>
-              ) : null}
-            </ul>
-            <p className="cmdk-foot">
-              ↑↓ navigate · ⏎ open · esc close
-            </p>
-          </div>
-        </div>
-      ) : null}
-    </>
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setActive((a) => (a + 1) % Math.max(1, results.length));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setActive((a) => (a - 1 + Math.max(1, results.length)) % Math.max(1, results.length));
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              const item = results[active];
+              if (item) choose(item);
+            }
+          }}
+          placeholder="Search pages, projects, writing…"
+          aria-label="Search"
+          aria-controls="palette-list"
+          aria-activedescendant={results[active] ? `palette-${results[active].id}` : undefined}
+          className="field rounded-b-none border-0 border-b text-lg shadow-none focus-visible:outline-none"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+        />
+        <ul ref={listRef} id="palette-list" role="listbox" className="max-h-[56vh] overflow-y-auto p-2">
+          {results.length === 0 ? (
+            <li className="px-3 py-6 text-center text-sm text-ink-faint">Nothing matches &ldquo;{query}&rdquo;</li>
+          ) : null}
+          {results.map((item, i) => {
+            const header = i === 0 || results[i - 1]?.group !== item.group ? item.group : null;
+            return (
+              <li key={item.id} role="option" aria-selected={i === active}>
+                {header ? <p className="kicker px-3 pb-1 pt-3 text-ink-faint">{header}</p> : null}
+                <button
+                  id={`palette-${item.id}`}
+                  type="button"
+                  onClick={() => choose(item)}
+                  onMouseEnter={() => setActive(i)}
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[0.95rem] ${
+                    i === active ? "bg-accent-soft text-ink" : "text-ink-soft"
+                  }`}
+                >
+                  <span className="truncate">{item.label}</span>
+                  {item.hint ? <span className="kicker shrink-0 pl-3 text-ink-faint">{item.hint}</span> : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="kicker flex gap-4 border-t border-line px-4 py-2 text-ink-faint">
+          <span>↑↓ move</span>
+          <span>↵ open</span>
+          <span>esc close</span>
+        </p>
+      </div>
+    </div>
   );
 }

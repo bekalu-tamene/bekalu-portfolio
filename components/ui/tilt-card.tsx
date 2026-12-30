@@ -1,27 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * TiltCard -- v1.0.5. Subtle 3D tilt for the specialization cards
- * (the "What I Build" grid). 10-14° reads premium; this caps at 8°
- * because those cards are content-dense (research: content cards want
- * 4-8°). JS only writes four CSS custom properties; the perspective
- * transform, the border-tracking glow, and the settle-back easing all
- * live in CSS (.tilt-card rules in globals.css).
- *
- * Guards, both JS and CSS side: hover-capable fine pointers only,
- * reduced-motion visitors get a flat card. While tracking, transforms
- * ease with a near-instant 80ms linear transition; on release the
- * settle-back runs the 600ms spring-ish curve from the research. The
- * pointerleave always zeroes the vars so the card can never freeze
- * tilted.
+ * TiltCard — a subtle 3D tilt that follows the pointer, with a soft glare.
+ * Touch devices and reduced-motion visitors get the flat, static card.
  */
 export function TiltCard({
   children,
+  max = 5,
+  glare = true,
   className = "",
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
+  max?: number;
+  glare?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,42 +22,54 @@ export function TiltCard({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!finePointer || reduce) return;
 
-    let raf = 0;
-    const onMove = (event: PointerEvent) => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const rect = el.getBoundingClientRect();
-        const px = (event.clientX - rect.left) / rect.width - 0.5;
-        const py = (event.clientY - rect.top) / rect.height - 0.5;
-        el.style.setProperty("--tilt-rx", `${(-py * 8).toFixed(2)}deg`);
-        el.style.setProperty("--tilt-ry", `${(px * 8).toFixed(2)}deg`);
-        el.style.setProperty("--tilt-mx", `${(px + 0.5) * 100}%`);
-        el.style.setProperty("--tilt-my", `${(py + 0.5) * 100}%`);
+    const glareEl = glare ? el.querySelector<HTMLElement>("[data-glare]") : null;
+    let frame = 0;
+
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        el.style.transform = `perspective(1400px) rotateX(${((0.5 - py) * max * 2).toFixed(2)}deg) rotateY(${((px - 0.5) * max * 2).toFixed(2)}deg)`;
+        if (glareEl) {
+          glareEl.style.opacity = "1";
+          glareEl.style.background = `radial-gradient(420px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgb(255 255 255 / 0.16), transparent 55%)`;
+        }
       });
     };
     const onLeave = () => {
-      el.style.removeProperty("--tilt-rx");
-      el.style.removeProperty("--tilt-ry");
-      el.style.removeProperty("--tilt-mx");
-      el.style.removeProperty("--tilt-my");
+      window.cancelAnimationFrame(frame);
+      el.style.transform = "";
+      if (glareEl) glareEl.style.opacity = "0";
     };
 
-    el.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
     return () => {
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
-      if (raf) cancelAnimationFrame(raf);
+      window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [max, glare]);
 
   return (
-    <div ref={ref} className={`tilt-card ${className}`.trim()}>
+    <div
+      ref={ref}
+      className={`relative transition-transform duration-500 [transform-style:preserve-3d] ${className}`}
+    >
       {children}
+      {glare ? (
+        <div
+          data-glare
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-300"
+        />
+      ) : null}
     </div>
   );
 }

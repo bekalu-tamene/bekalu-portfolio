@@ -1,68 +1,89 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * Magnetic -- v1.0.5. The primary CTA pulls gently toward the pointer
- * inside a threshold (max ~7px translate; research: "one magnetic
- * button per page"). rAF-throttled custom-property writes, zero React
- * state; on pointerleave the same write snaps the offsets back to 0
- * and the CSS transition (300ms, ease-out-soft) settles it home.
- * Hover-capable fine pointers only; reduced-motion gets a normal
- * button. The child element must wear .magnetic-target.
+ * Magnetic — the wrapper is gently pulled toward the pointer while it is
+ * nearby, and springs back when it leaves. Decorative only: it is disabled for
+ * touch devices and for visitors who prefer reduced motion.
  */
 export function Magnetic({
   children,
+  strength = 0.28,
+  radius = 120,
   className = "",
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
+  strength?: number;
+  radius?: number;
   className?: string;
 }) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const targetRef = useRef<HTMLSpanElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const wrap = wrapRef.current;
-    const target = targetRef.current;
-    if (!wrap || !target) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = ref.current;
+    if (!el) return;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!finePointer || reduce) return;
 
-    let raf = 0;
-    const onMove = (event: PointerEvent) => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const rect = wrap.getBoundingClientRect();
-        const dx = event.clientX - (rect.left + rect.width / 2);
-        const dy = event.clientY - (rect.top + rect.height / 2);
-        // Stay inside the threshold: no pull before entering the
-        // wrapper's actual box; magnitude capped so it reads as a
-        // nudge, not a chase.
-        const range = 7;
-        target.style.setProperty("--mag-x", `${Math.max(-range, Math.min(range, dx * 0.25)).toFixed(2)}px`);
-        target.style.setProperty("--mag-y", `${Math.max(-range, Math.min(range, dy * 0.25)).toFixed(2)}px`);
-      });
+    let frame = 0;
+    let tx = 0;
+    let ty = 0;
+    let cx = 0;
+    let cy = 0;
+    let active = false;
+
+    const step = () => {
+      // critically-damped-ish spring toward the target
+      cx += (tx - cx) * 0.18;
+      cy += (ty - cy) * 0.18;
+      el.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`;
+      if (active || Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05) {
+        frame = window.requestAnimationFrame(step);
+      } else {
+        el.style.transform = "";
+      }
     };
-    const onLeave = () => {
-      target.style.setProperty("--mag-x", "0px");
-      target.style.setProperty("--mag-y", "0px");
+    const start = () => {
+      window.cancelAnimationFrame(frame);
+      active = true;
+      frame = window.requestAnimationFrame(step);
+    };
+    const stop = () => {
+      active = false;
+      tx = 0;
+      ty = 0;
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(step);
     };
 
-    wrap.addEventListener("pointermove", onMove, { passive: true });
-    wrap.addEventListener("pointerleave", onLeave);
+    const area = el.parentElement ?? el;
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy);
+      if (dist > radius) {
+        if (tx !== 0 || ty !== 0) stop();
+        return;
+      }
+      tx = dx * strength;
+      ty = dy * strength;
+      start();
+    };
+    area.addEventListener("pointermove", onMove);
+    area.addEventListener("pointerleave", stop);
     return () => {
-      wrap.removeEventListener("pointermove", onMove);
-      wrap.removeEventListener("pointerleave", onLeave);
-      if (raf) cancelAnimationFrame(raf);
+      area.removeEventListener("pointermove", onMove);
+      area.removeEventListener("pointerleave", stop);
+      window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [strength, radius]);
 
   return (
-    <div ref={wrapRef} className={`magnetic-wrap inline-block ${className}`.trim()}>
-      <span ref={targetRef} className="magnetic-target inline-flex">
-        {children}
-      </span>
+    <div ref={ref} className={`inline-block will-change-transform ${className}`}>
+      {children}
     </div>
   );
 }

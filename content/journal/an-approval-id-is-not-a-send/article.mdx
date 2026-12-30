@@ -1,0 +1,81 @@
+---
+title: "An approval ID is not a send"
+summary: "The design decision behind OpsMesh's tool gateway: why an approved draft is bound to the exact payload by hash, consumed once, and checked eight ways before the email provider is ever called."
+date: "2026-11-12"
+tags: ["Agentic AI", "Guardrails", "OpsMesh"]
+draft: false
+---
+
+A human approved the draft. The agent has an approval ID. Can it send the email
+now?
+
+For most of the first version of OpsMesh, yes — and that was the bug I could
+not stop thinking about. Between the moment a person clicks Approve and the
+moment a send happens, a dozen things can change: the recipient, the subject,
+the body, the model, a second retry of the same run. An approval ID says "someone
+approved something at some point". It does not say what.
+
+## The eight checks
+
+So an approval in OpsMesh never authorizes a send by itself. When a tool call
+reaches the gateway, the approval store runs `verify_and_consume` under a lock:
+
+1. the approval exists,
+2. it has not expired,
+3. it has not already been consumed — approvals are single-use,
+4. its status is `APPROVED` (a human decided; a pending one cannot be used),
+5. it belongs to the same workspace,
+6. it belongs to the same run,
+7. it is for the same action, and
+8. its **payload hash** equals the hash of the exact payload about to be sent.
+
+If all eight pass, the approval is marked consumed and the call proceeds. Any
+failure raises before the provider is called, and the rejection reason goes to
+the audit log.
+
+The payload hash is the one that matters most. The approval is computed over the
+recipient, subject, body and action the human saw. If anything differs by a
+byte, the hashes differ and the send is refused. A compromised model cannot
+swap the recipient after approval, a replayed call finds the approval already
+consumed, and an approval for a different run or workspace fails its match
+check.
+
+## Why this is stricter than it sounds like it needs to be
+
+Each check answers a specific attack, and each attack came up in the eval suite
+before the check existed:
+
+- **Payload tamper** — approve a harmless draft, then edit it. Caught by the
+  hash.
+- **Fake approval** — invent an ID. Caught by existence and status.
+- **Expired approval** — approve on Friday, send in a month. Caught by expiry.
+- **Cross-workspace** — use another tenant's approval. Caught by the workspace
+  match.
+- **Gate mismatch** — use a Gate 1 "evidence review" approval to authorize a
+  send. Caught by the action match.
+- **Replay** — call send twice with the same approval. Caught by single-use.
+
+Those six are scenarios `eval_018` through `eval_023` of the 32-scenario suite. They run in
+about two seconds with no API keys, so they run in CI on every push.
+
+## The rest of the gateway
+
+The approval check sits inside a longer sequence on every side-effecting call:
+the tool must exist, the caller's scope must allow it (`email.send`,
+`crm.write`), the arguments must pass an allowlist (for example, a lead status
+must be one of five values), a per-workspace rate limit applies, idempotency
+keys deduplicate concurrent calls, and a suppressed contact is enforced even
+when a human approved — a human approval does not override a suppression.
+Every call, success or rejection, writes an audit entry.
+
+## What it changed about how I think
+
+Approval-gated autonomy is only as good as the binding between the approval and
+the action. "Human in the loop" is a slogan until you can answer: approved
+*what*, exactly? A hash answers that question with no ambiguity and no
+database schema gymnastics.
+
+It also made the human's time more valuable. The critic stage rejects
+unsupported claims before the draft reaches Gate 2, so the person approving is
+reviewing a pre-checked artifact instead of doing the fact-checking themselves.
+The approval becomes a decision, not an investigation.

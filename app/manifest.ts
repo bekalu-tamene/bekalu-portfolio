@@ -1,28 +1,17 @@
 import type { MetadataRoute } from "next";
+import { site } from "@/lib/site";
 
-/**
- * Web app manifest (Phase 6). Minimal, honest entry: name, theme
- * color from the design tokens, and the icon set. Makes the site
- * installable / bookmark-friendly on mobile without pretending to
- * be an offline app.
- */
+export const dynamic = "force-static";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Bekalu Tamene — AI Engineer",
-    short_name: "BT",
-    description:
-      "Personal AI engineering portfolio: intelligent systems, agentic AI, automation.",
+    name: `${site.name} · ${site.role}`,
+    short_name: site.name,
+    description: site.statement,
     start_url: "/",
-    display: "browser",
-    background_color: "#0a0f1a",
-    theme_color: "#0a0f1a",
-    icons: [
-      {
-        src: "/icons/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-        purpose: "any",
-      },
-    ],
+    display: "standalone",
+    background_color: "#0b0c0e",
+    theme_color: "#0b0c0e",
+    icons: [{ src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
   };
 }

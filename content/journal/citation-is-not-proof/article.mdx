@@ -1,0 +1,88 @@
+---
+title: "A citation is not proof"
+summary: "That little [1] under an AI answer can mean four very different things. How to tell them apart, and how to build answers people can really check."
+date: "2026-12-29"
+tags: ["RAG", "Trustworthy AI", "Evaluation", "LLM engineering"]
+draft: false
+---
+
+<Figure src="/images/journal/citation-is-not-proof/cover.webp" alt="From question to retrieval to cited answer to verification" />
+
+Imagine a technician standing beside a machine, phone in one hand. The assistant says the rated pressure is 50 MPa and shows a neat little **[1]**. The manual behind that [1] says 5.
+
+This example is invented. The habit it exploits is real: we see a reference and relax. The footnote used to mean a person had gone to the source. In a generated answer, the sentence and its marker can be produced in the same breath.
+
+**The short version**
+
+- "It cites sources" is not one feature. It is at least four.
+- Code can prove a source exists. It cannot, by itself, prove the source agrees.
+- Numbers deserve their own pipeline.
+- The best safeguard is a reader who can open the exact passage in one click.
+
+## How often do the sources let us down?
+
+Often enough to design for. Researchers writing in *Nature Communications* found that [50% to 90% of model answers to medical questions](https://pmc.ncbi.nlm.nih.gov/articles/PMC12003634/) were not fully supported by what they cited.
+
+Legal research tools built on retrieval, the technique often sold as the cure, still [hallucinated 17% to 33% of the time](https://arxiv.org/abs/2405.20362) in a Stanford-led evaluation.
+
+And when Columbia's Tow Center asked [eight AI search tools](https://www.cjr.org/tow_center/we-compared-eight-ai-search-engines-theyre-all-bad-at-citing-news.php) to identify where a quoted passage came from, this happened:
+
+<Figure src="/images/journal/citation-is-not-proof/gallery/search-errors.webp" alt="Incorrect answers: Perplexity 37%, Grok 3 94%, more than 60% across all eight" />
+
+Three different tasks, so do not average them. The shared lesson is simpler: a confident reference tells you very little about whether anyone checked it.
+
+## Four questions, not one
+
+<Figure src="/images/journal/citation-is-not-proof/gallery/ladder.webp" alt="Four levels of citation checking" />
+
+Most teams build the first rung, demo it, and describe it as the whole ladder. Climb it properly instead.
+
+## Rungs one and two: never let the model write the link
+
+The cheapest win in grounded AI is also the most neglected. Do not ask the model to type a URL, a title or a page number. Give each retrieved item an ID, let the model point at IDs, and have your server turn them into links.
+
+I use this in MarketPulse AI, a market analyst for retailers. The model refers to records that its tools returned, and the server fills in the label and address from the database.
+
+<Figure src="/images/journal/citation-is-not-proof/gallery/marketpulse-analyst.webp" alt="The analyst workspace in MarketPulse AI, shown with demo data" />
+
+An invented reference now has nowhere to go. That settles existence. It says nothing yet about meaning.
+
+## Numbers need a stricter rule
+
+Language models are fluent writers and unreliable bookkeepers. So do not hand them the books.
+
+<Figure src="/images/journal/citation-is-not-proof/gallery/code-owns-numbers.webp" alt="Database to code to model to validator" />
+
+UAT Prep Pro, my exam-practice platform for Ethiopian university applicants, follows this shape. Code works out a student's accuracy and plan. The model turns those facts into encouraging sentences. A validator rejects wording that quotes a number absent from the facts, and if the model keeps failing, plain rule-written text is shown instead.
+
+One thing to keep in mind if you build this: checking that a number *exists* is easier than checking it sits beside the right label. When the label matters, insert the value with code, using a placeholder such as `{maths_accuracy}`.
+
+## Rung three: hire a second reader
+
+To ask whether a passage supports a sentence, something has to read both. In ATLAS, a maintenance assistant I built, a second model plays critic. It compares the draft's claims with the retrieved passages, and a rejected draft sends the system back to search.
+
+A critic is a colleague, not an oracle. Give it a narrow job. Show it only the claim and the evidence. Test it with answers that are wrong on purpose, especially ones where the figure is off by a factor of ten and the reference is genuine. And decide in advance what your interface says when no check could be run. "Not verified" is a perfectly respectable label.
+
+## Rung four belongs to people
+
+A perfectly quoted manual can be last year's manual. Someone has to own the documents: which version is current, who retires the old one, and what the assistant does when two sources disagree. No model upgrade fixes a stale shelf.
+
+## Design the last click
+
+If I could keep one feature, it would be this: press the citation and land on the highlighted sentence, not the front page of a 300-page PDF. Verification that takes three seconds happens. Verification that takes five minutes does not.
+
+## Before you write "grounded" on the label
+
+1. Which of the four questions does your system answer?
+2. Can the model type any reference or figure that reaches the user unchanged?
+3. Do you have test cases where the source is real and the claim is false?
+4. Can the system say "I don't know" without being punished for it?
+5. Can a tired user check the answer in one click?
+
+A citation is an invitation to verify. Build the product so that people can accept it.
+
+## Sources
+
+- Wu and others, [Assessing how well LLMs cite relevant medical references](https://pmc.ncbi.nlm.nih.gov/articles/PMC12003634/), Nature Communications, 2025
+- Magesh and others, [Hallucination-Free?](https://arxiv.org/abs/2405.20362)
+- Jaźwińska and Chandrasekar, [AI Search Has a Citation Problem](https://www.cjr.org/tow_center/we-compared-eight-ai-search-engines-theyre-all-bad-at-citing-news.php), 2025

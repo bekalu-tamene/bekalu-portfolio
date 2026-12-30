@@ -1,102 +1,106 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import "./globals.css";
-import "./fonts/fonts.css";
+import { site, siteUrl, contactChannels, email, navItems } from "@/lib/site";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { CommandPalette } from "@/components/layout/command-palette";
+import { RevealObserver } from "@/components/ui/reveal-observer";
+import { getArticleIndex, getProjectIndex } from "@/lib/content/registry";
 
 /**
- * v1.0.4: fonts are SELF-HOSTED (app/fonts/*.woff2 + fonts.css).
- * The previous next/font/google setup silently fell back to system
- * fonts whenever the build machine could not reach
- * fonts.googleapis.com -- which is exactly what the production log
- * showed (41 "Failed to download" warnings): every font on the site
- * was a fallback, so the whole design read as generic. Local
- * variable fonts load from the repo at build time, need no network,
- * and render identically on every machine.
- *
- * The CSS variables (--font-space-grotesk / --font-inter /
- * --font-jetbrains-mono) keep the same names the @theme tokens in
- * globals.css already bind to, so no token or utility changes.
+ * Runs before first paint: applies the saved theme (or the system
+ * preference), flags JS availability, reduced-motion and View
+ * Transition support on <html>. Nothing here ever throws.
  */
+const BOOT_SCRIPT = `(function(){var d=document.documentElement;d.className+=" js";try{var m=window.matchMedia;var s=localStorage.getItem("theme");var t=s==="light"||s==="dark"?s:(m&&m("(prefers-color-scheme: light)").matches?"light":"dark");d.setAttribute("data-theme",t);if(m&&m("(prefers-reduced-motion: reduce)").matches)d.className+=" no-motion";if(document.startViewTransition)d.className+=" vt";}catch(e){d.setAttribute("data-theme","dark")}})();`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com"
-  ),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Bekalu Tamene — AI Engineer",
-    template: "%s — Bekalu Tamene",
+    default: `${site.name} · ${site.role} | ${site.specialization}`,
+    template: `%s · ${site.name}`,
   },
-  description:
-    "Bekalu Tamene is an AI Engineer specializing in intelligent systems, agentic AI, and automation. Engineering Intelligence. Building What Matters.",
+  description: site.statement + " " + site.intro,
   keywords: [
-    "Bekalu Tamene",
+    site.name,
     "AI Engineer",
     "Intelligent Systems",
+    "Automation",
     "Agentic AI",
-    "AI Automation",
+    "RAG",
+    "Ethiopia",
+    "Addis Ababa",
   ],
-  authors: [{ name: "Bekalu Tamene" }],
-  alternates: {
-    types: {
-      "application/rss+xml": "/feed.xml",
-    },
-  },
-  icons: {
-    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
-  },
+  authors: [{ name: site.name, url: siteUrl }],
+  creator: site.name,
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
+  icons: { icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }] },
   openGraph: {
     type: "website",
-    siteName: "Bekalu Tamene — AI Engineer",
-    title: "Bekalu Tamene — AI Engineer",
-    description:
-      "Intelligent systems, agentic AI, and automation -- engineered end to end, with the reasoning visible.",
+    siteName: `${site.name} · ${site.role}`,
+    title: `${site.name} · ${site.role}`,
+    description: site.statement,
     url: "/",
-    images: [
-      {
-        url: "/icons/og.svg",
-        width: 1200,
-        height: 630,
-        alt: "Bekalu Tamene — AI Engineer portfolio",
-        type: "image/svg+xml",
-      },
-    ],
+    images: [{ url: "/icons/og/home.png", width: 1200, height: 630, alt: `${site.name} · ${site.role}` }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bekalu Tamene — AI Engineer",
-    description:
-      "Intelligent systems, agentic AI, and automation -- engineered end to end, with the reasoning visible.",
-    images: ["/icons/og.svg"],
+    title: `${site.name} · ${site.role}`,
+    description: site.statement,
+    images: ["/icons/og/home.png"],
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0b0c0e" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  jobTitle: site.role,
+  description: site.statement,
+  url: siteUrl,
+  email: `mailto:${email}`,
+  image: `${siteUrl}/images/portrait.jpg`,
+  address: { "@type": "PostalAddress", addressLocality: site.location.city, addressCountry: site.location.country },
+  sameAs: contactChannels.map((c) => c.href),
+  knowsAbout: ["Intelligent Systems", "Automation", "Agentic AI", "Retrieval-Augmented Generation"],
+};
+
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const [projects, articles] = await Promise.all([getProjectIndex(), getArticleIndex()]);
+  const paletteItems = [
+    ...[
+      { href: "/", label: "Home" },
+      ...navItems.map((n) => ({ href: n.href, label: n.label })),
+    ].map((p) => ({ id: `page-${p.href}`, group: "Pages" as const, label: p.label, hint: p.href, href: p.href })),
+    ...projects.map((p) => ({ id: `project-${p.slug}`, group: "Projects" as const, label: p.title, hint: p.timeline, href: `/work/${p.slug}` })),
+    ...articles.map((a) => ({ id: `article-${a.slug}`, group: "Writing" as const, label: a.title, hint: a.date, href: `/journal/${a.slug}` })),
+  ];
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
-        {/* v1.0.5: film-grain overlay -- one fixed, pointer-transparent
-            layer that gives the flat navy surfaces a physical texture.
-            Decorative only; aria-hidden, no reduced-motion concerns. */}
-        <div className="grain-overlay" aria-hidden="true" />
-        {/* Skip link: the first focusable element on every page, for
-            keyboard users (spec s43 -- the site must be usable
-            without a mouse). */}
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-(--z-overlay) focus:rounded-card focus:bg-surface focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-ice"
-        >
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+        <a href="#main" className="skip-link">
           Skip to content
         </a>
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
-        {/* v1.0.4: K / Ctrl-K command palette (site-wide), rendered
-            once here so every page gets keyboard navigation. */}
-        <CommandPalette />
+        <CommandPalette items={paletteItems} />
+        <RevealObserver />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        />
       </body>
     </html>
   );
