@@ -34,3 +34,6 @@ Thumbs.db
 # Local backups made by APPLY-UPDATE.ps1 before an update (safe to delete later)
 /backups/
 /cache/
+
+# Update archives you receive (extract them here, but do not commit them)
+/*.zip

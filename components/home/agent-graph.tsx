@@ -3,12 +3,15 @@
 import { useEffect, useRef } from "react";
 
 /**
- * AgentGraph — the signature interaction of the hero.
+ * AgentGraph — an interactive ILLUSTRATION of ATLAS's architecture.
  *
  * A plan → retrieve → synthesize → critic → answer loop drawn as a graph:
- *  - pulses of "work" travel along the edges;
- *  - at the critic, some pulses are sent back to the synthesizer (the critic
- *    loop) and the rest are approved and go on to the answer;
+ *  - animated pulses travel along the edges to show how a query moves through
+ *    the pipeline. The pulses are animation only: this component never issues
+ *    a request, and the path a pulse takes is not the outcome of any real run;
+ *  - at the critic, some pulses are shown taking the critic loop back to the
+ *    synthesizer and the rest continue to the answer — the two routes the
+ *    architecture defines;
  *  - every stage is a physical object: it drifts, leans away from the pointer,
  *    and can be DRAGGED anywhere (it springs back home when released).
  *
@@ -205,14 +208,14 @@ export function AgentGraph({ className = "" }: { className?: string }) {
             if (to === "critic") {
               if (p.loops > 0) {
                 p.loops -= 1;
-                badge("unsupported → retry", "var(--accent-text)");
+                badge("an unsupported claim → re-synthesize", "var(--accent-text)");
                 const loopIdx = EDGES.findIndex((e) => e.id === "c-s");
                 p.edge = loopIdx;
                 p.edgeKind = "loop";
                 p.t = 0;
                 continue;
               }
-              badge("verified", "var(--mint-text)");
+              badge("claims supported → answer with citations", "var(--mint-text)");
               const approveIdx = EDGES.findIndex((e) => e.id === "c-a");
               p.edge = approveIdx;
               p.edgeKind = "approve";
@@ -227,7 +230,7 @@ export function AgentGraph({ className = "" }: { className?: string }) {
               continue;
             }
             if (to === "answer") {
-              badge("cited", "var(--mint-text)", 1200);
+              badge("an answer with source links", "var(--mint-text)", 1200);
               p.el.remove();
               p.t = -1; // mark for removal
             }

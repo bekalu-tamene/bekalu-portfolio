@@ -16,7 +16,6 @@ export const metadata: Metadata = {
 
 export default function JournalIndexPage() {
   const articles = getArticleIndex();
-  const [featured, second] = articles;
 
   return (
     <PageShell
@@ -30,9 +29,7 @@ export default function JournalIndexPage() {
     >
       {articles.length > 0 ? (
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          {[featured, second].map(
-            (a, i) =>
-              a ? (
+          {articles.map((a, i) => (
                 <Reveal key={a.slug} delay={i}>
                   <AppLink
                     href={`/journal/${a.slug}`}
@@ -75,8 +72,7 @@ export default function JournalIndexPage() {
                     </div>
                   </AppLink>
                 </Reveal>
-              ) : null,
-          )}
+              ))}
         </div>
       ) : null}
 

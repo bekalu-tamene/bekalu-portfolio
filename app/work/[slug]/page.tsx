@@ -24,8 +24,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const project = await getProject(slug);
   if (!project) return {};
+  // Search titles stay short: the project name and the first clause of its summary.
+  const clause = project.summary.split(/[:—]|\.\s/)[0]?.trim() ?? "";
+  const short = clause.length <= 80 ? clause : "case study";
   return {
-    title: `${project.title} · ${project.summary.split(".")[0]}`,
+    title: `${project.title} — ${short}`,
     description: project.summary,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: {

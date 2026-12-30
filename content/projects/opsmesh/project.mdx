@@ -1,7 +1,7 @@
 ---
 title: "OpsMesh"
 summary: "Human-supervised B2B lead-operations agent: research, qualification, drafting and a critic stage inside a 16-state workflow, with a policy-enforcing tool gateway and two human gates before any email is sent."
-status: "active"
+status: "live"
 role: "Architect & Lead Engineer"
 timeline: "Nov — Dec 2026"
 year: 2026
@@ -9,6 +9,7 @@ tags: ["Agentic AI", "Workflow Automation", "Guardrails"]
 stack: ["Python", "FastAPI", "Groq gpt-oss-120b", "Exa", "Resend / SMTP", "HubSpot", "SQLite / PostgreSQL", "MCP"]
 links:
   repo: https://github.com/bekalu-tamene/opsmesh
+  live: https://opsmesh.onrender.com/ui/dashboard.html
 metrics:
   - label: "Workflow states"
     value: "16"
@@ -20,25 +21,33 @@ metrics:
     value: "32"
     note: "deterministic, no API keys, ~2 seconds"
   - label: "Test suite"
-    value: "970+"
+    value: "970"
     note: "passing in CI across two dependency generations"
 gallery:
-  - { src: "/images/projects/opsmesh/gallery/leads.webp", alt: "Leads — scored, attributed, with the honest email-outcome column" }
-  - { src: "/images/projects/opsmesh/gallery/integrations.webp", alt: "Integrations — provider health and the connect-your-website snippets" }
-  - { src: "/images/projects/opsmesh/gallery/activity.webp", alt: "Activity — email and lead history timeline" }
+  - { src: "/images/projects/opsmesh/gallery/gate.webp", alt: "Approvals — a drafted email waiting at Gate 2 for a human decision" }
+  - { src: "/images/projects/opsmesh/gallery/run.webp", alt: "Run detail — paused at Gate 2 with its token, cost and tool-call ledger" }
+  - { src: "/images/projects/opsmesh/gallery/draft.webp", alt: "The drafted email, research evidence and qualification score of the paused run" }
+  - { src: "/images/projects/opsmesh/gallery/leads.webp", alt: "Leads — the demo lead with its qualification score and run state" }
+  - { src: "/images/projects/opsmesh/gallery/integrations.webp", alt: "Integrations — provider health and the connect-your-website setup" }
 pipeline:
   title: "Lead → approval-gated send"
   stages:
-    - { id: "in", label: "Lead intake", detail: "manual, webhook, lead source, chat", kind: "io" }
-    - { id: "res", label: "Research", detail: "Exa search → evidence · Gate 1 if insufficient", kind: "tool" }
+    - { id: "in", label: "Lead intake", detail: "manual, webhook, source, chat", kind: "io" }
+    - { id: "res", label: "Research", detail: "Exa evidence · Gate 1", kind: "tool" }
     - { id: "qual", label: "Qualify", detail: "Groq — fit against criteria", kind: "model" }
     - { id: "draft", label: "Draft", detail: "Groq — grounded outreach", kind: "model" }
     - { id: "critic", label: "Critic", detail: "checks claims against evidence", kind: "model" }
-    - { id: "g2", label: "Gate 2", detail: "human approves, rejects or requests changes", kind: "human" }
+    - { id: "g2", label: "Gate 2", detail: "approve, reject or request changes", kind: "human" }
     - { id: "send", label: "Send", detail: "Resend or SMTP, kill-switch aware", kind: "tool" }
     - { id: "crm", label: "CRM", detail: "HubSpot status update", kind: "tool" }
   edges:
     - { from: "critic", to: "draft", label: "rejected → retry with feedback (max 2)", kind: "loop" }
+category: "Agentic Workflow Automation"
+statusNote: "Live demo"
+highlights:
+  - "16-state workflow with two human approval gates"
+  - "Policy-enforcing tool gateway"
+  - "32 evaluation scenarios · 970 passing tests"
 featured: true
 order: 2
 
@@ -72,9 +81,9 @@ token-gated website chatbot that hands off to the pipeline); and lead-level
 **relationship memory** plus an explainable, rule-based opportunity forecast.
 
 <Figure
-  src="/images/projects/opsmesh/gallery/approvals.webp"
-  alt="OpsMesh Approvals screen: two drafted emails waiting at Gate 2 with Review buttons"
-  caption="Gate 2 — every drafted email waits for a human decision before anything sends."
+  src="/images/projects/opsmesh/gallery/gate.webp"
+  alt="OpsMesh Approvals screen on the live deployment: one drafted email waiting at Gate 2 with a Review button"
+  caption="Gate 2 on the live deployment — every drafted email waits for a human decision before anything sends."
 />
 
 ## Architecture
@@ -138,9 +147,9 @@ rejected **before** the provider is ever called.
   left the process".
 
 <Figure
-  src="/images/projects/opsmesh/gallery/runs.webp"
-  alt="OpsMesh Runs screen listing runs with their current state, cost and approval reference"
-  caption="Runs — the pipeline's state is a query, never a mystery."
+  src="/images/projects/opsmesh/gallery/run.webp"
+  alt="OpsMesh run detail on the live deployment: state awaiting_approval, paused, with the token, cost and tool-call budget"
+  caption="A real run on the live deployment: researched, qualified, drafted, and paused at Gate 2 with its budget ledger."
 />
 
 ## Evaluation
@@ -180,8 +189,19 @@ guessed.
 
 ## Status and what is verifiable
 
-No public deployment is linked: the product handles lead PII and email sending,
-so it ships as self-hostable software (MIT) with a Render blueprint, Dockerfile
-and mock providers that let you explore the UI without keys. The repository
-contains the full source, the 32-scenario eval, the screenshots above, and six
-upgrade reports describing each version's changes.
+OpsMesh is deployed as a **public live demo** on Render. It runs in the
+product's single-user demo mode with real providers configured (Groq for
+reasoning, Exa for research, Resend for email, HubSpot for CRM), so a visitor
+can create a lead and watch the real pipeline: web research, qualification,
+drafting, the critic, and then the pause at Gate 2 for a human decision. In
+demo mode the built-in demo guard keeps a public installation from becoming an
+open relay: a real send is only attempted to the configured test recipient, and
+every other outcome is shown honestly as skipped.
+
+The free-tier instance sleeps between visits and takes a minute to wake; its
+demo store is ephemeral, so leads and runs reset when the service restarts.
+
+The repository contains the full source, the 32-scenario eval, the screenshots,
+and six upgrade reports describing each version's changes, and ships with a
+Render blueprint, Dockerfile and mock providers so it can be self-hosted (MIT)
+in multi-user mode with Google OAuth.

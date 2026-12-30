@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import fs from "node:fs";
+import path from "node:path";
 import { notFound } from "next/navigation";
 import { getAllArticles, getArticle, getRawBody, headingsOf } from "@/lib/content/registry";
 import { TableOfContents } from "@/components/ui/toc";
@@ -15,6 +17,16 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+/** A journal article's own share card when one was drawn (see scripts/journal_art.py), else the journal card. */
+function articleShareCard(slug: string) {
+  try {
+    if (fs.existsSync(path.join(process.cwd(), "public", "icons", "og", `${slug}.png`))) return `/icons/og/${slug}.png`;
+  } catch {
+    // unreadable filesystem — fall through to the journal card
+  }
+  return "/icons/og/journal.png";
+}
+
 export async function generateStaticParams() {
   const articles = await getAllArticles();
   return articles.map((article) => ({ slug: article.slug }));
@@ -24,8 +36,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) return {};
+  const image = articleShareCard(article.slug);
   return {
-    title: article.title,
+    title: article.seoTitle ?? article.title,
     description: article.summary,
     alternates: { canonical: `/journal/${article.slug}` },
     openGraph: {
@@ -35,9 +48,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       publishedTime: article.date,
       authors: [site.name],
       tags: article.tags,
-      images: [{ url: "/icons/og/journal.png", width: 1200, height: 630, alt: `${article.title} · journal` }],
+      images: [{ url: image, width: 1200, height: 630, alt: `${article.title} · ${site.name}` }],
     },
-    twitter: { card: "summary_large_image", title: article.title, images: ["/icons/og/journal.png"] },
+    twitter: { card: "summary_large_image", title: article.title, description: article.summary, images: [image] },
   };
 }
 
@@ -55,6 +68,8 @@ export default async function ArticlePage({ params }: PageProps) {
   const headings = body ? headingsOf(body) : [];
   const github = contactChannels.find((c) => c.key === "github");
   const linkedin = contactChannels.find((c) => c.key === "linkedin");
+  const pageUrl = `${siteUrl}/journal/${article.slug}`;
+  const shareImage = articleShareCard(article.slug);
 
   const articleLd = {
     "@context": "https://schema.org",
@@ -65,14 +80,16 @@ export default async function ArticlePage({ params }: PageProps) {
     dateModified: article.date,
     keywords: article.tags.join(", "),
     author: { "@type": "Person", name: site.name, url: siteUrl },
-    mainEntityOfPage: `${siteUrl}/journal/${article.slug}`,
+    publisher: { "@type": "Person", name: site.name, url: siteUrl, logo: { "@type": "ImageObject", url: `${siteUrl}/icons/icon.svg` } },
+    image: [`${siteUrl}${shareImage}`],
+    mainEntityOfPage: pageUrl,
   };
 
   return (
     <main id="main" tabIndex={-1} className="page-pad relative">
       <ReadingProgress />
       <div className="mx-auto w-full max-w-[80rem] px-5 sm:px-8">
-        <nav aria-label="Breadcrumb" className="kicker flex items-center gap-2 pt-2">
+        <nav aria-label="Breadcrumb" className="kicker flex flex-wrap items-center gap-2 pt-2">
           <AppLink href="/" className="u-link">
             Home
           </AppLink>
@@ -82,30 +99,56 @@ export default async function ArticlePage({ params }: PageProps) {
           <AppLink href="/journal" className="u-link">
             Journal
           </AppLink>
+          <span aria-hidden="true" className="text-ink-faint">
+            /
+          </span>
+          <span className="text-ink">{article.tags[0]}</span>
         </nav>
 
-
-        <div className="mt-12 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,50rem)_13rem]">
+        <div className="mt-10 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,50rem)_13rem]">
           <aside className="order-2 no-print lg:order-1">
             <div className="sticky top-24">
-              <TableOfContents headings={headings} />
+              <TableOfContents headings={headings} title="On this page" />
             </div>
           </aside>
 
           <article className="order-1 min-w-0 lg:order-2">
-            <header className="pt-10 sm:pt-14">
-          <p className="kicker flex flex-wrap items-center gap-x-3 gap-y-1">
-            <time dateTime={article.date}>{shortDate(article.date)}</time>
-            <span className="text-ink-faint">·</span>
-            <span>{article.readingTime} min read</span>
-            <span className="text-ink-faint">·</span>
-            <span className="text-ink-soft">{article.tags.join(", ")}</span>
-          </p>
-          <h1 className="display mt-5 text-[2.4rem] text-ink sm:text-5xl lg:text-[3.6rem]">{article.title}</h1>
-          <p className="mt-6 text-lg leading-relaxed text-ink-soft md:text-xl">{article.summary}</p>
-        </header>
-            {article.cover ? <Figure src={article.cover} alt="" className="mt-8" /> : null}
-            <div className="prose">{article.body}</div>
+            <header className="pt-8 sm:pt-12">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Image
+                  src="/images/portrait.jpg"
+                  alt=""
+                  width={44}
+                  height={44}
+                  className="size-11 rounded-full object-cover object-top grayscale"
+                />
+                <p className="text-[0.95rem] font-medium text-ink">
+                  {site.name}
+                  <span className="font-normal text-ink-soft"> · </span>
+                  <time dateTime={article.date} className="font-normal text-ink-soft">
+                    {shortDate(article.date)}
+                  </time>
+                  <span className="font-normal text-ink-soft"> · {article.readingTime} min read</span>
+                </p>
+              </div>
+              <h1 className="display mt-5 text-[2.4rem] text-ink sm:text-5xl lg:text-[3.4rem]">{article.title}</h1>
+              <p className="mt-5 text-lg leading-relaxed text-ink-soft md:text-xl">{article.summary}</p>
+              <ul className="kicker mt-5 flex flex-wrap gap-x-4 gap-y-1 text-ink-faint">
+                {article.tags.map((t) => (
+                  <li key={t} className="chip">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              {article.cover ? (
+                <Figure
+                  src={article.cover}
+                  alt={`${article.title} — cover illustration`}
+                  className="mt-8 [&_img]:rounded-[var(--r-xl)] [&_img]:border [&_img]:border-line [&_img]:shadow-float"
+                />
+              ) : null}
+            </header>
+            <div className="prose prose-article">{article.body}</div>
 
             <footer className="mt-14 border-t border-line pt-8">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -114,12 +157,17 @@ export default async function ArticlePage({ params }: PageProps) {
                   alt={`Portrait of ${site.name}`}
                   width={56}
                   height={56}
-                  className="rounded-2xl object-cover"
+                  className="size-14 rounded-2xl object-cover object-top"
                 />
                 <div className="flex-1">
                   <p className="font-semibold text-ink">Written by {site.name}</p>
                   <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                    {site.role} · {site.specialization}. {site.availability}.
+                    {site.role} building agentic workflows, knowledge-grounded LLM applications, and full-stack AI
+                    products. The systems these notes come from are open:{" "}
+                    <AppLink href="/work" className="u-link text-ink">
+                      explore the work
+                    </AppLink>
+                    .
                   </p>
                 </div>
               </div>
@@ -134,7 +182,15 @@ export default async function ArticlePage({ params }: PageProps) {
                     <LinkedIn style={{ fontSize: "0.95rem" }} /> LinkedIn
                   </a>
                 ) : null}
-                <CopyButton text={`${siteUrl}/journal/${article.slug}`} label="Copy link" />
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="chip chip-accent transition-colors hover:border-accent"
+                >
+                  <LinkedIn style={{ fontSize: "0.95rem" }} /> Share on LinkedIn
+                </a>
+                <CopyButton text={pageUrl} label="Copy link" />
               </div>
             </footer>
 

@@ -38,7 +38,7 @@ export function PipelineDiagram({ pipeline }: { pipeline: Pipeline }) {
             {pipeline.stages.map((stage, i) => (
               <li
                 key={stage.id}
-                className="pipeline-stage relative flex min-w-0 flex-1 flex-col items-center px-0.5 text-center"
+                className="pipeline-stage relative flex min-w-[5.6rem] flex-1 flex-col items-center px-0.5 text-center"
                 style={{ "--i": i } as React.CSSProperties}
               >
                 <span

@@ -31,6 +31,12 @@ pipeline:
     - { id: "ans", label: "Answer", detail: "citations open the source page", kind: "io" }
   edges:
     - { from: "critic", to: "synth", label: "unsupported claim → re-synthesize (max 3 loops)", kind: "loop" }
+category: "Industrial Knowledge Intelligence"
+statusNote: "Live demo"
+highlights:
+  - "2,067 indexed chunks across 8 documents"
+  - "Planner → Retriever → Synthesizer → Critic"
+  - "Source-linked answers"
 featured: true
 order: 1
 

@@ -24,20 +24,29 @@ export const site = {
     "I build intelligent systems that turn complex workflows, information, and real-world problems into practical AI-powered solutions.",
   /** Homepage supporting introduction. */
   intro:
-    "I'm Bekalu Tamene, an AI Engineer focused on intelligent systems and automation. I build practical AI-powered systems spanning research intelligence, agentic workflows, business automation, and market intelligence.",
+    "I'm Bekalu Tamene, an AI Engineer building agentic workflows, knowledge-grounded LLM applications, and full-stack AI products. I work across the system — from model integration and data retrieval to APIs, evaluation, security, and deployment — turning technical ideas into software people can actually use.",
+  /** The line above the headline: role · focus · place (joined with "·" by the hero). */
+  eyebrow: ["AI Engineer", "Applied AI & Agentic Systems", "Addis Ababa, Ethiopia"],
+  /** What the work centres on; shown under the hero calls to action. */
+  specializations: [
+    "Agentic AI & Workflows",
+    "RAG & Knowledge Systems",
+    "AI Product Engineering",
+    "Business Process Automation",
+  ],
   location: {
     city: "Addis Ababa",
     country: "Ethiopia",
     timeZone: "Africa/Addis_Ababa",
   },
   /** Shown as a status line in the hero, résumé and contact pages. */
-  availability: "Open to AI engineering roles and automation projects",
+  availability: "Open to AI engineering roles, internships, and selected automation projects.",
 } as const;
 
 /** Primary and secondary calls to action on the homepage. */
 export const homeCtas = {
-  primary: { label: "Explore My Work", href: "/work" },
-  secondary: { label: "Contact Me", href: "/contact" },
+  primary: { label: "Explore Selected Work", href: "/work" },
+  secondary: { label: "View Résumé", href: "/resume" },
 } as const;
 
 export const navItems = [
@@ -79,21 +88,27 @@ export const contactChannels = [
 export const email = "bekalutamene160@gmail.com";
 
 /**
- * Headline numbers ("proof strip"). Each is a verifiable fact from the
- * public repositories (as of December 2026). Update them when things grow.
+ * Headline numbers ("proof strip"). Each is a fact from the public
+ * repositories or the live deployments, with a short note saying exactly
+ * what is counted. `note` is optional. `href` links the number to the page
+ * where it can be checked. Update them when things grow.
  */
 export const heroStats = [
-  { value: 4, suffix: "", label: "flagship systems built end to end" },
-  { value: 3, suffix: "", label: "live deployments in production" },
-  { value: 2500, suffix: "+", label: "automated tests across my repos" },
-  { value: 29, suffix: "", label: "architecture decision records" },
+  { value: 4, label: "Selected engineering systems", note: "ATLAS, OpsMesh, MarketPulse AI and UAT Prep Pro", href: "/work" },
+  { value: 4, label: "Live project deployments", note: "public demos you can open today", href: "/work" },
+  { value: 2282, suffix: "", label: "Passing automated tests", note: "across OpsMesh (970) and MarketPulse AI (1,203 + 109)", href: "/work/opsmesh" },
+  { value: 29, label: "Architecture decision records", note: "written down in MarketPulse AI", href: "/work/marketpulse-ai" },
 ] as const;
 
-/** Tool/stack marquee for the homepage. */
-export const stackTicker = [
-  "Python", "FastAPI", "Pydantic", "PostgreSQL", "SQLite", "React 19",
-  "Next.js 16", "TypeScript", "Tailwind v4", "Docker", "Groq gpt-oss",
-  "Jina Embeddings", "Redis", "Supabase", "GitHub Actions", "OpenTelemetry",
-] as const;
-
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
+/**
+ * The public address of the site, in this order:
+ *   1. NEXT_PUBLIC_SITE_URL — your setting (set it on Vercel; see .env.example)
+ *   2. Vercel's own address for the deployment (found automatically on Vercel)
+ *   3. a placeholder (local work only)
+ * It drives the sitemap, RSS, canonical links and structured data, so it must
+ * be the real address in production. A trailing slash is tolerated.
+ */
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? (vercelHost ? `https://${vercelHost}` : "https://example.com")
+).replace(/\/+$/, "");

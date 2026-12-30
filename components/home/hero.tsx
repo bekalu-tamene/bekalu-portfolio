@@ -5,9 +5,10 @@ import { SystemOrbit } from "@/components/home/system-orbit";
 import { ArrowRight } from "@/components/ui/icons";
 
 /**
- * Hero — establishes the identity in one screen: AI Engineer, Intelligent
- * Systems & Automation, the brand headline, the two calls to action, and
- * the interactive agent graph (with the portrait card) beside it.
+ * Hero — answers "who, what, why worth exploring, where next" in one screen:
+ * the eyebrow (role · focus · place), the brand headline, the introduction,
+ * the two calls to action, the availability line, the specializations — and
+ * the interactive orbit around the portrait.
  */
 export function Hero() {
   return (
@@ -25,20 +26,16 @@ export function Hero() {
         className="pointer-events-none absolute -bottom-32 left-[-10%] h-[26rem] w-[26rem] rounded-full bg-violet/10 blur-[120px]"
       />
 
-      <div className="relative mx-auto grid w-full max-w-[80rem] gap-10 px-5 pb-14 pt-[calc(var(--header-h)+2rem)] sm:px-8 lg:min-h-[100svh] lg:grid-cols-12 lg:items-center lg:[align-items:safe_center] lg:gap-8 lg:pb-14">
+      <div className="relative mx-auto grid w-full max-w-[80rem] gap-10 px-5 pb-14 pt-[calc(var(--header-h)+2rem)] sm:px-8 lg:min-h-[100svh] lg:grid-cols-12 lg:items-center lg:[align-items:safe_center] lg:gap-6 lg:pb-14">
         <div className="lg:col-span-7">
-          <p className="flex items-center gap-3">
-            <span className="kicker flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="dot-live" />
-              {site.role} · {site.specialization}
-              <span className="text-ink-faint">·</span>
-              {site.location.city}, {site.location.country}
-            </span>
+          <p className="kicker flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="dot-live" />
+            {site.eyebrow.join(" · ")}
           </p>
 
           <h1
             id="hero-title"
-            className="display mt-6 text-[clamp(2.15rem,9.2vw,3.6rem)] text-ink lg:text-[4.2rem] xl:text-[4.6rem]"
+            className="display mt-6 text-[clamp(2.15rem,9.2vw,3.6rem)] text-ink lg:text-[3.9rem] xl:text-[4.4rem]"
           >
             <span className="mask-line">
               <span style={{ "--i": 0 } as React.CSSProperties}>Engineering</span>
@@ -58,9 +55,7 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-ink-soft md:text-lg">
-            {site.intro}
-          </p>
+          <p className="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-ink-soft md:text-lg">{site.intro}</p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Magnetic>
@@ -74,25 +69,28 @@ export function Hero() {
             </AppLink>
           </div>
 
-          <ul className="mt-10 flex flex-wrap gap-x-5 gap-y-2 text-[0.78rem] font-medium uppercase tracking-[0.13em] text-ink-faint">
-            {["Research intelligence", "Agentic workflows", "Business automation", "Market intelligence"].map(
-              (item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <span className="text-accent-text">/</span>
-                  {item}
-                </li>
-              ),
-            )}
+          <p className="kicker mt-6 flex items-center gap-2 text-ink-faint">
+            <span aria-hidden="true" className="hidden h-px w-6 bg-line-strong sm:block" />
+            {site.availability}
+          </p>
+
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[0.78rem] font-medium uppercase tracking-[0.13em] text-ink-faint">
+            {site.specializations.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span className="text-accent-text" aria-hidden="true">
+                  /
+                </span>
+                {item}
+              </li>
+            ))}
           </ul>
         </div>
 
-        {/* The orbit: four draggable systems around one engineer. */}
+        {/* The orbit: four draggable systems around the portrait. */}
         <div className="relative lg:col-span-5">
-          <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-none">
+          <div className="relative mx-auto w-full max-w-[22rem] sm:max-w-[26rem] lg:ml-auto lg:max-w-[29rem]">
             <SystemOrbit />
-            <p className="kicker mt-1 text-center text-ink-faint lg:absolute lg:inset-x-0 lg:-bottom-2 lg:text-right">
-              Drag a system · click it to open
-            </p>
+            <p className="kicker mt-1 text-center text-ink-faint">Drag a system · click it to open the case study</p>
           </div>
         </div>
       </div>

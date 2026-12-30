@@ -60,9 +60,8 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto flex w-full max-w-[80rem] flex-col gap-2 border-t border-line px-5 py-6 text-[0.75rem] text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="text-[0.85rem] text-ink-soft">
-          © {year} {site.name}.
+          © {year} {site.name}
         </p>
-        <p className="text-[0.85rem] text-ink-soft">Every number on this site is checked against a public repository.</p>
       </div>
     </footer>
   );

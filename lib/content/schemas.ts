@@ -91,6 +91,12 @@ export const projectSchema = z.strictObject({
   metrics: optional(z.array(metricSchema).default([])),
   pipeline: optional(pipelineSchema.optional()),
   gallery: optional(z.array(gallerySchema).default([])),
+  /** Short category line on the home-page card, e.g. "Agentic Workflow Automation". */
+  category: optional(z.string().min(1).optional()),
+  /** Exact status shown on the cards, e.g. "Live demo" or "Live demo · account required". */
+  statusNote: optional(z.string().min(1).optional()),
+  /** Up to four short highlights listed on the home-page card. */
+  highlights: optional(z.array(z.string().min(1)).max(4).default([])),
   /** "flagship" = one of the main case studies; "experiment" = a smaller build. */
   tier: z.enum(PROJECT_TIERS).default("flagship"),
   featured: z.boolean().default(false),
@@ -153,6 +159,8 @@ export const articleSchema = z.strictObject({
   date: dateString,
   tags: z.array(z.string().min(1)).min(1),
   readingTime: optional(z.number().int().min(1).max(120).optional()),
+  /** Optional search-result title (max 95 characters). Without it the title is used. */
+  seoTitle: optional(z.string().min(1).max(95).optional()),
   draft: z.boolean().default(false),
 });
 

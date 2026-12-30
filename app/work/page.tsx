@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: `Selected intelligent systems, agentic AI and automation projects by ${site.name}, each with architecture, decisions and evaluation.`,
+  description: `AI-powered systems and software products designed, built and deployed by ${site.name}: agentic AI, LLM applications, knowledge retrieval and intelligent automation, each with architecture, tests and engineering decisions.`,
   alternates: { canonical: "/work" },
 };
 
@@ -24,10 +24,23 @@ export default function WorkIndexPage() {
       eyebrow="Work"
       title={
         <>
-          Systems designed <span className="accent-word">and</span> shipped.
+          Intelligent systems, <span className="accent-word">engineered</span> and deployed.
         </>
       }
-      lede="Each case study covers the problem, the architecture, the evaluation and the engineering decisions, written from the build. Every number traces to a public repository."
+      lede={
+        <span className="block">
+          <span className="mb-4 block">
+            A selection of AI-powered systems and software products I&apos;ve designed, built, and deployed. My work
+            spans agentic AI, LLM applications, knowledge retrieval, intelligent automation, and full-stack
+            engineering.
+          </span>
+          <span className="block">
+            Each case study explores the problem, system architecture, implementation, testing, and key engineering
+            decisions behind the product. Source code and supporting technical details are available so you can
+            examine the engineering beyond the demonstrations.
+          </span>
+        </span>
+      }
     >
       <TagFilter tags={tags} counts={counts} label="Filter projects by topic">
         <div data-filter-root className="mt-10 grid gap-6 md:grid-cols-2">

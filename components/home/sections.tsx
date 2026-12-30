@@ -1,6 +1,7 @@
 import Image from "next/image";
+import { ViewTransition } from "react";
 import { site, email, contactChannels, heroStats } from "@/lib/site";
-import { about, principles } from "@/lib/profile";
+import { about, principles, contribute } from "@/lib/profile";
 import { Reveal } from "@/components/ui/reveal";
 import { AppLink } from "@/components/ui/app-link";
 import { Magnetic } from "@/components/ui/magnetic";
@@ -9,65 +10,154 @@ import { AgentGraph } from "@/components/home/agent-graph";
 import { CountUp } from "@/components/ui/count-up";
 import { CopyButton } from "@/components/ui/copy-button";
 import { LocalTime } from "@/components/ui/local-time";
-import { ArrowRight, ChannelIcon } from "@/components/ui/icons";
+import { StatusChip, ProjectLinks, type CardProject } from "@/components/projects/project-card";
+import { ArrowRight, ChannelIcon, ArrowUpRight } from "@/components/ui/icons";
 import { shortDate } from "@/lib/format";
 
 /* ------------------------------------------------------------ */
-/*  Graph exhibit — the interactive agent loop, framed properly   */
+/*  Selected work — the four systems, right after the hero      */
 /* ------------------------------------------------------------ */
 
-export function GraphExhibit() {
+/** Card spans: a staggered 7/5 · 5/7 rhythm on desktop instead of a flat grid. */
+export const WORK_SPANS = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"];
+
+export function WorkHeader() {
   return (
-    <section aria-labelledby="loop-title" className="relative mx-auto mt-6 w-full max-w-[80rem] px-5 sm:mt-10 sm:px-8">
-      <Reveal>
-        <div className="overflow-hidden rounded-[var(--r-xl)] border border-line bg-surface/60">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-line px-6 py-5 sm:px-8">
-            <div>
-              <p className="kicker">
-                <span className="text-accent-text">Interactive</span>
-                <span className="mx-2 text-ink-faint">·</span>
-                The loop behind the work
-              </p>
-              <h2 id="loop-title" className="display mt-2 text-[1.6rem] text-ink sm:text-[2rem]">
-                An agent loop you can <span className="accent-word">grab</span>.
-              </h2>
+    <header className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="max-w-3xl">
+        <p className="kicker">
+          <span className="text-accent-text">01</span>
+          <span className="mx-2 text-ink-faint">·</span>
+          Selected work
+        </p>
+        <h2 id="work-title" className="display mt-3 text-[2.25rem] text-ink sm:text-5xl">
+          Four systems. Different problems. <span className="accent-word">One</span> engineering standard.
+        </h2>
+        <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-soft">
+          Explore four projects I&apos;ve designed and built, from an industrial knowledge assistant to business
+          workflow automation, retail intelligence, and exam preparation. Each case study explains my role,
+          architecture, key engineering decisions, tests, limitations, and current status.
+        </p>
+      </div>
+      <AppLink href="/work" className="group inline-flex shrink-0 items-center gap-2 text-[0.95rem] font-medium text-ink-soft hover:text-ink">
+        All projects
+        <ArrowRight className="arrow text-[1.1em]" />
+      </AppLink>
+    </header>
+  );
+}
+
+export function SelectedWorkCard({ project, span, i }: { project: CardProject & { highlights: string[] }; span?: string; i: number }) {
+  const wide = i % 2 === 0;
+  return (
+    <Reveal delay={i % 2} className={`h-full ${span ?? ""}`} as="article">
+      <div className="group flex h-full flex-col">
+        <AppLink href={`/work/${project.slug}`} className="flex flex-1 flex-col">
+          <div className="relative overflow-hidden rounded-[var(--r-xl)] border border-line bg-surface shadow-card">
+            <ViewTransition name={`cover-${project.slug}`} share="cover" default="none">
+              <div className="relative aspect-[16/10] overflow-hidden">
+                {project.cover ? (
+                  <Image
+                    src={project.cover}
+                    alt={`${project.title} · interface preview`}
+                    fill
+                    sizes={wide ? "(min-width: 1024px) 56vw, (min-width: 768px) 46vw, 100vw" : "(min-width: 1024px) 40vw, (min-width: 768px) 46vw, 100vw"}
+                    loading={i < 2 ? "eager" : "lazy"}
+                    fetchPriority={i < 2 ? "high" : undefined}
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                ) : null}
+              </div>
+            </ViewTransition>
+            <StatusChip project={project} className="absolute left-4 top-4 shadow-float" />
+          </div>
+
+          <div className="flex flex-1 flex-col px-1 pt-5">
+            <p className="kicker text-ink-faint">{project.category ?? project.tags[0]}</p>
+            <div className="mt-1 flex items-start justify-between gap-4">
+              <h3 className="display text-[1.9rem] text-ink sm:text-[2.4rem]">{project.title}</h3>
+              <span className="arrow-btn mt-1 shrink-0 text-[1.1rem]">
+                <ArrowUpRight />
+              </span>
             </div>
-            <p className="kicker max-w-[17rem] text-right text-ink-faint">
-              Drag any stage: it springs home. The pulses are real requests.
-            </p>
+            <p className="mt-3 max-w-[46rem] text-[1rem] leading-relaxed text-ink-soft">{project.summary}</p>
+            {project.highlights.length > 0 ? (
+              <ul className={`mt-4 grid gap-x-6 gap-y-1.5 ${wide ? "sm:grid-cols-2" : ""}`}>
+                {project.highlights.map((h) => (
+                  <li key={h} className="flex gap-2.5 text-[0.93rem] leading-snug text-ink-soft">
+                    <span className="mt-[0.5em] size-1.5 shrink-0 rounded-full bg-mint" aria-hidden="true" />
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
-          <div className="px-3 pb-1 pt-2 sm:px-7">
-            <AgentGraph />
-          </div>
-        </div>
-      </Reveal>
-    </section>
+        </AppLink>
+        <ProjectLinks project={project} className="mt-5" />
+      </div>
+    </Reveal>
   );
 }
 
 /* ------------------------------------------------------------ */
-/*  Practice areas — what I build, each pointing at the evidence  */
+/*  Proof strip — numbers with their exact meaning, linked       */
+/* ------------------------------------------------------------ */
+
+export function ProofStrip() {
+  return (
+    <Reveal className="mt-24 sm:mt-28" as="section">
+      <section aria-label="Numbers from the repositories" className="scroll-mt-28">
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--r-xl)] border border-line bg-line md:grid-cols-4">
+          {heroStats.map((stat) => (
+            <li key={stat.label} className="group flex flex-col bg-surface p-6 transition-colors hover:bg-raised sm:p-7">
+              <span className="display text-[2.6rem] text-ink sm:text-[3.25rem]">
+                <CountUp to={stat.value} suffix={"suffix" in stat ? stat.suffix : ""} />
+              </span>
+              <span className="kicker mt-2 leading-snug text-ink-soft">{stat.label}</span>
+              {stat.note ? <span className="mt-1.5 text-xs leading-snug text-ink-faint">{stat.note}</span> : null}
+              <span className="mt-auto pt-3">
+                <AppLink href={stat.href} className="kicker u-link text-ink-soft transition-colors group-hover:text-accent-text">
+                  See the evidence
+                  <ArrowRight className="ml-1 inline text-[0.95em]" />
+                </AppLink>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Reveal>
+  );
+}
+
+/* ------------------------------------------------------------ */
+/*  Practice areas — what I build, each pointing at the evidence */
 /* ------------------------------------------------------------ */
 
 const PRACTICE = [
   {
     index: "01",
-    title: "Research intelligence",
-    body: "Evidence-grounded answers over document corpora, with citations a human can open — and a critic that checks every claim before it ships.",
-    evidence: [{ label: "ATLAS", href: "/work/atlas" }],
+    title: "Knowledge & Research Systems",
+    body: "Document ingestion, semantic retrieval, and source-grounded answers that make technical and business information easier to access and verify.",
+    evidence: [
+      { label: "ATLAS", href: "/work/atlas" },
+      { label: "MarketPulse AI", href: "/work/marketpulse-ai" },
+    ],
     accent: "var(--accent)" as string,
   },
   {
     index: "02",
-    title: "Agentic workflows",
-    body: "Human-supervised agents with budgets, approval gates and audit trails: autonomy that stops at every boundary a person should own.",
-    evidence: [{ label: "OpsMesh", href: "/work/opsmesh" }],
+    title: "Agentic Workflows",
+    body: "Tool-using AI systems with explicit state, defined permissions, execution budgets, human approval, and recoverable workflows.",
+    evidence: [
+      { label: "OpsMesh", href: "/work/opsmesh" },
+      { label: "ATLAS", href: "/work/atlas" },
+    ],
     accent: "var(--mint)" as string,
   },
   {
     index: "03",
-    title: "Automation & market intelligence",
-    body: "Market-evidence pipelines and AI products built for local realities: payments, bandwidth and languages included.",
+    title: "Applied AI Products",
+    body: "Full-stack applications that connect models, data, and software workflows to solve practical problems in business intelligence and education.",
     evidence: [
       { label: "MarketPulse AI", href: "/work/marketpulse-ai" },
       { label: "UAT Prep Pro", href: "/work/uat-prep-pro" },
@@ -78,14 +168,15 @@ const PRACTICE = [
 
 export function PracticeAreas() {
   return (
-    <section aria-labelledby="practice-title" className="mt-24 sm:mt-32">
+    <section aria-labelledby="practice-title" className="mt-24 sm:mt-28">
       <Reveal>
         <header className="border-t border-line pt-6">
           <p className="kicker">
-            <span className="text-accent-text">02</span>
-            <span className="mx-2 text-ink-faint">·</span>
-            What I build
+            <span className="text-accent-text">What I build</span>
           </p>
+          <h2 id="practice-title" className="display mt-3 max-w-3xl text-[2.25rem] text-ink sm:text-5xl">
+            Three kinds of systems, <span className="accent-word">built</span> the same way.
+          </h2>
         </header>
       </Reveal>
       <div className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
@@ -122,9 +213,7 @@ export function PracticeAreas() {
                 </g>
               </svg>
               <p className="kicker text-accent-text">{area.index}</p>
-              <h3 id={i === 0 ? "practice-title" : undefined} className="display mt-2 text-[1.75rem] text-ink">
-                {area.title}
-              </h3>
+              <h3 className="display mt-2 text-[1.75rem] text-ink">{area.title}</h3>
               <p className="mt-3 text-[0.98rem] leading-relaxed text-ink-soft">{area.body}</p>
               <ul className="mt-auto flex flex-wrap gap-2 pt-6">
                 {area.evidence.map((e) => (
@@ -145,45 +234,67 @@ export function PracticeAreas() {
 }
 
 /* ------------------------------------------------------------ */
-/*  Proof strip — headline numbers, counted up on arrival        */
+/*  Graph exhibit — the interactive ATLAS architecture           */
 /* ------------------------------------------------------------ */
 
-export function ProofStrip() {
+const ATLAS_LIVE = "https://atlas-1k7u.onrender.com/ui";
+
+export function GraphExhibit() {
   return (
-    <Reveal className="mt-24 sm:mt-32">
-      <section aria-label="Numbers from the repositories">
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--r-xl)] border border-line bg-line md:grid-cols-4">
-          {heroStats.map((stat) => (
-            <div key={stat.label} className="flex flex-col bg-surface p-6 sm:p-7">
-              {/* dt first in the DOM (valid definition list); visually the number leads */}
-              <dt className="kicker order-2 mt-2 leading-snug text-ink-soft">{stat.label}</dt>
-              <dd className="display order-1 text-[2.6rem] text-ink sm:text-[3.25rem]">
-                <CountUp to={stat.value} suffix={stat.suffix} />
-              </dd>
+    <section aria-labelledby="loop-title" className="relative mx-auto mt-24 w-full max-w-[80rem] px-5 sm:mt-28 sm:px-8">
+      <Reveal>
+        <div className="overflow-hidden rounded-[var(--r-xl)] border border-line bg-surface/60">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line px-6 py-5 sm:px-8">
+            <div className="max-w-2xl">
+              <p className="kicker">
+                <span className="text-accent-text">Interactive architecture</span>
+                <span className="mx-2 text-ink-faint">·</span>
+                ATLAS
+              </p>
+              <h2 id="loop-title" className="display mt-2 text-[1.6rem] text-ink sm:text-[2rem]">
+                Inside ATLAS&apos;s <span className="accent-word">research</span> pipeline.
+              </h2>
+              <p className="mt-2 max-w-xl text-[0.98rem] leading-relaxed text-ink-soft">
+                Explore how ATLAS plans a query, retrieves relevant passages, synthesizes an evidence-linked
+                response, and checks its claims before returning an answer.
+              </p>
             </div>
-          ))}
-        </dl>
-      </section>
-    </Reveal>
+            <a href={ATLAS_LIVE} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm no-print">
+              Live ATLAS demo
+              <ArrowUpRight className="text-[1.05em]" />
+            </a>
+          </div>
+          <div className="px-3 pb-1 pt-2 sm:px-7">
+            <AgentGraph />
+          </div>
+          <p className="border-t border-line px-6 py-3 text-[0.8rem] leading-relaxed text-ink-faint sm:px-8">
+            Drag the stages to explore the architecture. This is an illustration, not a live execution: for a real
+            execution trace, open the{" "}
+            <a href={ATLAS_LIVE} target="_blank" rel="noopener noreferrer" className="u-link text-ink-soft hover:text-ink">
+              live ATLAS demonstration
+            </a>
+            .
+          </p>
+        </div>
+      </Reveal>
+    </section>
   );
 }
 
 /* ------------------------------------------------------------ */
-/*  Approach — the principles behind the work                    */
+/*  Approach — the engineering decisions behind the work        */
 /* ------------------------------------------------------------ */
 
 export function Approach() {
   return (
-    <section aria-labelledby="approach-title" className="mt-24 sm:mt-32">
+    <section aria-labelledby="approach-title" className="mt-24 sm:mt-28">
       <Reveal>
         <header className="border-t border-line pt-6">
           <p className="kicker">
-            <span className="text-accent-text">03</span>
-            <span className="mx-2 text-ink-faint">·</span>
-            How the work gets done
+            <span className="text-accent-text">Engineering approach</span>
           </p>
           <h2 id="approach-title" className="display mt-3 max-w-3xl text-[2.25rem] text-ink sm:text-5xl">
-            Constraints are what make an agent <span className="accent-word">deployable</span>.
+            Engineering decisions that make AI <span className="accent-word">dependable</span>.
           </h2>
         </header>
       </Reveal>
@@ -203,28 +314,25 @@ export function Approach() {
 }
 
 /* ------------------------------------------------------------ */
-/*  Journal preview                                              */
+/*  Journal preview — the two notes                              */
 /* ------------------------------------------------------------ */
 
-type ArticlePreview = { slug: string; title: string; summary: string; date: string; readingTime: number; tags: string[] };
-
+export type ArticlePreview = { slug: string; title: string; summary: string; date: string; readingTime: number; tags: string[] };
 
 export function JournalPreview({ articles }: { articles: ArticlePreview[] }) {
   return (
-    <section aria-labelledby="journal-title" className="mt-24 sm:mt-32">
+    <section aria-labelledby="journal-title" className="mt-24 sm:mt-28">
       <Reveal>
         <header className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="kicker">
-              <span className="text-accent-text">04</span>
-              <span className="mx-2 text-ink-faint">·</span>
-              Engineering journal
+              <span className="text-accent-text">Engineering journal</span>
             </p>
             <h2 id="journal-title" className="display mt-3 text-[2.25rem] text-ink sm:text-5xl">
               Notes from the <span className="accent-word">build</span>
             </h2>
           </div>
-          <AppLink href="/journal" className="group inline-flex items-center gap-2 text-[0.95rem] font-medium text-ink-soft hover:text-ink">
+          <AppLink href="/journal" className="group inline-flex shrink-0 items-center gap-2 text-[0.95rem] font-medium text-ink-soft hover:text-ink">
             All writing
             <ArrowRight className="arrow text-[1.1em]" />
           </AppLink>
@@ -264,11 +372,11 @@ export function JournalPreview({ articles }: { articles: ArticlePreview[] }) {
 
 export function AboutTeaser() {
   return (
-    <section aria-labelledby="about-title" className="mt-24 sm:mt-32">
+    <section aria-labelledby="about-title" className="mt-24 sm:mt-28">
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <Reveal className="lg:col-span-5">
           <TiltCard className="mx-auto max-w-sm lg:mx-0">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--r-xl)] border border-line bg-surface">
+            <div className="portrait-frame">
               <Image
                 src="/images/portrait.jpg"
                 alt={`Portrait of ${site.name}`}
@@ -276,9 +384,10 @@ export function AboutTeaser() {
                 sizes="(min-width: 1024px) 360px, 100vw"
                 className="object-cover"
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas/90 to-transparent p-5 pt-16">
-                <p className="display text-2xl text-ink">{site.name}</p>
-                <p className="kicker mt-1 text-ink-soft">
+              <div className="portrait-shade" aria-hidden="true" />
+              <div className="portrait-caption">
+                <p className="display text-2xl">{site.name}</p>
+                <p className="kicker mt-1">
                   {site.role} · {site.location.city}
                 </p>
               </div>
@@ -288,33 +397,23 @@ export function AboutTeaser() {
         <div className="lg:col-span-7">
           <Reveal>
             <p className="kicker">
-              <span className="text-accent-text">05</span>
-              <span className="mx-2 text-ink-faint">·</span>
-              About
+              <span className="text-accent-text">About</span>
             </p>
             <h2 id="about-title" className="display mt-3 text-[2.25rem] text-ink sm:text-5xl">
-              An engineer who wants to <span className="accent-word">see</span> the reasoning.
+              {about.teaser.heading}
             </h2>
           </Reveal>
-          {about.paragraphs.slice(0, 2).map((p, i) => (
-            <Reveal key={p} delay={i + 1}>
-              <p className="mt-5 text-[1.0625rem] leading-relaxed text-ink-soft">{p}</p>
-            </Reveal>
-          ))}
-          <Reveal delay={3}>
-            <p className="kicker mt-8">How I work</p>
-            <p className="mt-2 text-[1.0625rem] leading-relaxed text-ink-soft">
-              Evidence before claims · ground first, generate second · guardrails are the product · build for inspection.
-            </p>
+          <Reveal delay={1}>
+            <p className="mt-5 text-[1.0625rem] leading-relaxed text-ink-soft">{about.teaser.body}</p>
           </Reveal>
-          <Reveal delay={4}>
+          <Reveal delay={2}>
             <div className="mt-8 flex flex-wrap gap-3">
-              <AppLink href="/about" className="btn btn-ghost">
-                More about me
+              <AppLink href="/about" className="btn btn-primary">
+                More About Me
                 <ArrowRight className="arrow text-[1.05em]" />
               </AppLink>
               <AppLink href="/resume" className="btn btn-ghost">
-                Résumé
+                View Résumé
               </AppLink>
             </div>
           </Reveal>
@@ -325,12 +424,44 @@ export function AboutTeaser() {
 }
 
 /* ------------------------------------------------------------ */
+/*  Where I can contribute — practical problems visitors bring  */
+/* ------------------------------------------------------------ */
+
+export function Contribute() {
+  return (
+    <section aria-labelledby="contribute-title" className="mt-24 sm:mt-28">
+      <Reveal>
+        <header className="border-t border-line pt-6">
+          <p className="kicker">
+            <span className="text-accent-text">Where I can contribute</span>
+          </p>
+          <h2 id="contribute-title" className="display mt-3 max-w-3xl text-[2.25rem] text-ink sm:text-5xl">
+            What I can help you <span className="accent-word">build</span>.
+          </h2>
+        </header>
+      </Reveal>
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {contribute.map((c, i) => (
+          <Reveal key={c.title} delay={i} as="li" className="h-full">
+            <div className="flex h-full flex-col rounded-[var(--r-lg)] border border-line bg-surface p-5 transition-colors hover:border-line-strong sm:p-6">
+              <span className="num kicker text-accent-text">0{i + 1}</span>
+              <h3 className="mt-3 text-[1.1rem] font-semibold tracking-tight text-ink">{c.title}</h3>
+              <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-soft">{c.body}</p>
+            </div>
+          </Reveal>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------ */
 /*  Contact finale                                               */
 /* ------------------------------------------------------------ */
 
 export function ContactCta() {
   return (
-    <section aria-labelledby="contact-title" className="relative mt-24 overflow-hidden border-t border-line sm:mt-32">
+    <section aria-labelledby="contact-title" className="relative mt-24 overflow-hidden border-t border-line sm:mt-28">
       <div aria-hidden="true" className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_80%_100%,black,transparent_65%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 right-[-5%] h-[30rem] w-[30rem] rounded-full bg-accent/15 blur-[120px]" />
       <div className="relative mx-auto w-full max-w-[80rem] px-5 py-16 sm:px-8 sm:py-24">
@@ -340,18 +471,25 @@ export function ContactCta() {
             {site.availability}
           </p>
           <h2 id="contact-title" className="display mt-5 max-w-5xl text-[2.75rem] text-ink sm:text-6xl lg:text-[6.25rem]">
-            Let&apos;s build something <span className="accent-word text-accent-text">intelligent</span>.
+            Have a workflow <span className="accent-word text-accent-text">worth</span> improving?
           </h2>
+          <p className="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-soft md:text-lg">
+            I&apos;m open to AI engineering opportunities, technical collaborations, and selected automation
+            projects. If you&apos;re building an AI product or improving a real business process, let&apos;s talk
+            about the problem.
+          </p>
         </Reveal>
         <Reveal delay={1}>
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Magnetic>
               <AppLink href="/contact" className="btn btn-primary btn-lg">
-                Start a conversation
+                Start a Conversation
                 <ArrowRight className="arrow text-[1.05em]" />
               </AppLink>
             </Magnetic>
-            <CopyButton text={email} label={email} buttonStyle />
+            <a href={`mailto:${email}`} className="btn btn-ghost btn-lg">
+              Email Bekalu
+            </a>
           </div>
           <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
             {contactChannels.map((c) => (
@@ -367,6 +505,9 @@ export function ContactCta() {
                 </a>
               </li>
             ))}
+            <li className="flex items-center gap-2">
+              <CopyButton text={email} label={email} withIcon={false} />
+            </li>
           </ul>
           <p className="kicker mt-10 text-ink-faint">
             {site.location.city}, {site.location.country} · <LocalTime timeZone={site.location.timeZone} />

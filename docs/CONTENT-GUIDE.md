@@ -104,10 +104,15 @@ role: "Architect & Lead Engineer"      # REQUIRED — your role on the project
 timeline: "Oct — Dec 2026"            # REQUIRED — any text; shown in the page header
 year: 2026                            # REQUIRED — a 4-digit year, used for sorting
 tags: ["Agentic AI", "RAG"]           # REQUIRED — at least one topic (filter chips)
+category: "Industrial Knowledge Intelligence"     # optional — the category line on the home-page card
+statusNote: "Live demo"                           # optional — the exact status shown on cards (see Notes)
+highlights:                            # optional — up to four short lines listed on the home-page card
+  - "2,067 indexed chunks across 8 documents"
+  - "Source-linked answers"
 stack: ["Python", "FastAPI", "React 19"]   # optional — shown as chips on the page
 links:
   repo: https://github.com/bekalu-tamene/atlas   # optional — full https:// URLs only
-  live: https://your-demo.example                # optional — makes a "Visit" button
+  live: https://your-demo.example                # optional — a "Live demo" link on the cards and a "Live demo" button on the page
   docs: https://docs.example                      # optional — a "Docs" button
 metrics:                              # optional — the numbers strip under the header
   - { label: "Eval pass rate", value: "5 / 6" }
@@ -131,10 +136,12 @@ draft: false                           # true = only you see it in `npm run dev`
 Notes:
 
 * **Quotation marks**: wrap text values in double quotes. Text inside `>-` (as in `summary`) continues on the next line without quotes.
-* **Status** controls the label shown on the page: `live` → "Live", `active` → "In development", `completed` → "Shipped", `archived` → "Archived".
+* **Status** controls the label shown on the cards and the page: `live` → "Live", `active` → "In development", `completed` → "Shipped", `archived` → "Archived". Use `live` **only** for a deployment that really is public, and put its address in `links.live`.
+* **`statusNote`** replaces that label on the cards with your exact wording, e.g. `"Live demo"`, `"Live demo · account required"` or `"In development"`. It keeps the status honest: it distinguishes a live demo from active development.
+* **`category` and `highlights`** only appear on the home-page cards. Keep highlights to facts you can show in the repository (numbers, mechanisms), never to outcomes you cannot prove.
 * **`metrics`** are *proof numbers*. Only include numbers you can defend in an interview. A metric may carry an extra `note` — `{ label: "Eval pass rate", value: "5 / 6", note: "5 scenarios of 6 on the recorded benchmark" }` — shown as a small line under the value.
 * **`tier: "experiment"`** is for smaller builds worth recording but not worth a full case study. They appear in a compact list on `/work` and get their own page.
-* **`draft: true`** is also the right choice for a project that is not ready to be shown yet (this is how Legacy Portal Automator is kept at the moment: `content/projects/legacy-portal-automator/`). Set it back to `false` when it is — and add its evidence links back in `app/capabilities/page.tsx`, `components/home/sections.tsx` and `lib/profile.ts` if you want them.
+* **`draft: true`** is also the right choice for a project that is not ready to be shown yet (this is how Legacy Portal Automator is kept at the moment: `content/projects/legacy-portal-automator/`). Set it back to `false` when it is — and add its name to the `appliedIn` lists in `lib/capabilities.ts` and to the `PRACTICE` evidence in `components/home/sections.tsx` if you want it there.
 * **`featured` / `order`** only matter for the home page. The home page shows the projects with `featured: true`, ordered by `order` then by `year`. Keep it to the three or four strongest.
 * **`draft: true`** hides the file from every list (home, /work, /journal, sitemap, RSS) in every mode. To preview it locally, open its direct address in the dev preview (`/work/<slug>`); in production a draft page shows 404.
 
@@ -158,7 +165,9 @@ Notes:
 
 ### Journal covers
 
-Articles do not need a picture. If you add `cover.*` to an article folder it is copied like project covers and available at `/images/journal/<slug>/cover.<ext>` for use with `<Figure>`.
+Articles do not need a picture, but the two existing notes have one. If you add `cover.*` to an article folder it is copied like project covers and shown **automatically**: as the card picture on the Journal page and as the hero picture at the top of the article. Do **not** add it again inside the article with `<Figure>` or it will appear twice. Recommended shape: wide, about 16:9 (the two existing covers are 1600 × 900).
+
+If you also want a dedicated share card for a note (the picture shown when the link is posted on LinkedIn or X), place a 1200 × 630 PNG at `public/icons/og/<slug>.png`. Without one, the Journal share card is used.
 
 ### How pictures reach the site
 
@@ -229,7 +238,7 @@ def critic(claim, evidence):
 
 Code blocks: put the language after the three backticks. Highlighted languages: `python`, `tsx`/`ts`/`jsx`, `javascript`/`js`, `bash`/`sh`, `json`, `yaml`/`yml`, `sql`, `powershell`/`ps1`. Any other word leaves the code plain (still readable). Adding `title="path/to/file.py"` prints the path as a label above the block — readers love knowing where the code lives.
 
-**Two components you can use anywhere:**
+**Components you can use anywhere:**
 
 ```markdown
 <Callout type="note" title="Optional title">A highlighted note.</Callout>
@@ -237,7 +246,20 @@ Code blocks: put the language after the three backticks. Highlighted languages: 
 <Callout type="tip">Something useful.</Callout>
 
 <Figure src="/images/projects/my-new-system/gallery/overview.webp" alt="Architecture overview" caption="Optional caption" />
+
+<KeyPoints title="The short version">
+
+<ul>
+<li>First thing a reader should know.</li>
+<li>Second thing.</li>
+</ul>
+
+</KeyPoints>
 ```
+
+* `<Figure>` pictures can be **enlarged by the reader** (click the picture).
+* `<KeyPoints>` is the "read this first" box used at the top of the journal notes. Keep the blank lines around the list exactly as shown.
+* Two ready-made **interactive figures** exist for journal notes about grounding and agent security: `<CitationLadder />` (the four questions behind a citation) and `<RuleOfTwo />` (the Agents Rule of Two checker). They need no settings.
 
 **Four rules that prevent 95 % of mistakes:**
 
@@ -267,13 +289,14 @@ summary: >-
 date: "2026-12-23"                                     # REQUIRED — YYYY-MM-DD, shown as "Dec 23, 2026"
 tags: ["LLM Systems"]                                  # REQUIRED — at least one
 # readingTime: 5                                       # optional — minutes; leave out and it is computed
+# seoTitle: "A citation is not proof: what grounded AI really checks"   # optional — the title Google shows (max 95 characters); leave out and the title is used
 draft: true                                           # true = only you see it in `npm run dev`
 ```
 
 * Articles are listed newest-first by `date`. A future date is flagged by `npm run check` (unless it is a draft). Draft articles never appear in any list; preview them at their direct address (`/journal/<slug>`) in the dev preview.
 * `readingTime` overrides the automatic estimate (225 words per minute).
 
-**Step 3 — write it.** Section 7 rules apply. Every article gets a table of contents (from `##` and `###`), a reading-progress bar, a copy-link button for the address and previous/next links. Articles also appear in the RSS feed (`/feed.xml`) and the home page's journal preview shows the three newest.
+**Step 3 — write it.** Section 7 rules apply. Every article gets a table of contents (from `##` and `###`), a reading-progress bar, a copy-link button and a share button, and previous/next links. Pictures inside the article can be enlarged by the reader. Articles also appear in the RSS feed (`/feed.xml`) and the home page's journal preview shows the two newest.
 
 **Step 4 — publish.** `draft: false` → `npm run check` → `npm run build`.
 
@@ -293,8 +316,9 @@ draft: true                                           # true = only you see it i
 ## 10. Editing your personal information and résumé
 
 * **`content/resume.mdx`** — the **whole résumé** in one text file: name, headline, summary, location, email, phone, links, skills groups, the four projects with their bullets, and education. Edit it exactly like an article: open it, change the text, save. `npm run check` validates it and explains any problem in plain English. The résumé page and the "Download PDF" button both render from this file.
-* **`lib/profile.ts`** — About paragraphs, "How I work" principles, and the "A year in builds" timeline.
-* **`lib/site.ts`** — name, role, specialization, the home-page headline and intro paragraph, the availability line, the four headline numbers (`heroStats`), the social links and the email.
+* **`lib/profile.ts`** — the whole About page text (background, the four projects as shown there, the approach, what you are working toward), the home-page teaser paragraph, the four engineering principles (`principles`, also used on the résumé page) and the "Where I can contribute" cards (`contribute`).
+* **`lib/capabilities.ts`** — the Capabilities page: the eight capability areas with their bullets and `appliedIn` project names (linked automatically), the toolkit groups, the five principles and the "Where I apply them" list.
+* **`lib/site.ts`** — name, role, specialization, the home-page headline, intro paragraph, eyebrow line, specialization labels, the availability line, the four headline numbers (`heroStats`, each with a short `note` and a `href`), the social links and the email.
 
 Rules of thumb: keep quotes balanced, keep commas between list items, and do not delete a line — replace its text.
 

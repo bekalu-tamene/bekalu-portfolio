@@ -8,9 +8,10 @@ Built as a fast, static, content-driven site: **Next.js 16 (App Router)**, **Rea
 
 ## Highlights
 
-- **Interactive hero** — the four flagship systems orbit the portrait as draggable satellites with spring physics; click one to open its case study. A second interactive exhibit ("the agent loop") lets you drag the stages of a real agent architecture.
+- **Interactive hero** — the portrait sits in an editorial arch at the centre of the orbit; the four flagship systems are draggable satellites with spring physics, and a click opens the case study. A second interactive exhibit lets you drag the stages of ATLAS's real research pipeline (clearly an illustration, with a link to the live demo for real traces).
+- **Case studies with evidence** — architecture diagrams, verified metrics, screenshots from the live deployments (OpsMesh's gallery is captured from its public demo), and three destinations on every card: case study, source code and live demo where one exists. Every status is exact ("Live demo", "Live demo · account required") and every number on the site is counted from a repository.
 - **Case studies with evidence** — architecture diagrams, verified metrics, product screenshots from the live deployments, and links to code. Every number on the site traces to a public repository.
-- **Engineering journal** — long-form notes on agent security and citation honesty, with sources, syntax-highlighted code, figures and a table of contents.
+- **Engineering journal** — long-form notes on agent security and citation honesty, designed like a professional publication: a "read this first" box, a drop cap, a scroll-spy table of contents, sourced chart figures, enlargeable exhibits and interactive figures (a four-rung citation ladder and a Rule-of-Two checker), each with its own share card.
 - **One-file résumé** — the whole résumé lives in `content/resume.mdx`; the page and the downloadable PDF render from it.
 - **Beginner-safe content tools** — guided wizards for adding projects and articles, and a validator that explains every problem in plain English before anything can go public.
 - **Craft details** — dark/light themes with a circular reveal, keyboard command palette (`Ctrl/⌘ + K`), scroll-reveal choreography, view-transition page morphs, RSS, sitemap, robots and Open Graph share cards, WCAG 2.1 AA verified with zero axe violations in both themes.
@@ -56,9 +57,11 @@ Everything you would ever need to change is a text file. The long-form guide is 
 | A project (case study) | `content/projects/<slug>/project.mdx` (+ `cover.*`, `gallery/`) |
 | A journal note | `content/journal/<slug>/article.mdx` |
 | **The résumé** (one file — page and PDF) | `content/resume.mdx` |
-| About text, principles | `lib/profile.ts` |
-| Name, role, headline, availability, stats, social links, email | `lib/site.ts` |
-| Capabilities page | `app/capabilities/page.tsx` |
+| About text, approach, home teaser, principles, "where I can contribute" | `lib/profile.ts` |
+| Capabilities page (eight areas, toolkit, principles) | `lib/capabilities.ts` |
+| Name, role, headline, intro, eyebrow, availability, proof numbers, CTAs, social links, email | `lib/site.ts` |
+| A project card's category, exact status and highlights | `category`, `statusNote`, `highlights` in that project's `project.mdx` |
+| Home-page order and sections | `app/page.tsx`, `components/home/sections.tsx` |
 | Add a picture | Drop `cover.png` / `gallery/*.jpg` into the project or article folder; the sync step copies them into `public/images/` automatically |
 
 The workflow is always the same: **edit → `npm run dev` to look → `npm run check` → `npm run build`**. A broken content file stops the build with the file name and the fix; nothing half-written can reach the public site.
@@ -75,8 +78,10 @@ Every new file starts with `draft: true`. Drafts never appear in any list, feed 
 app/                        pages (App Router): one folder per route
 components/                 UI: layout, home, projects, journal, ui primitives
 lib/
-  site.ts                   identity: name, role, headline, stats, links, email
-  profile.ts                About text, working principles
+  site.ts                   identity: name, role, headline, intro, proof numbers, links, email
+  profile.ts                About text, approach, principles, "where I can contribute"
+  capabilities.ts           the Capabilities page content
+  content/
   og.ts                     share-card lookup with a safe fallback
   content/
     schemas.ts              Zod schemas — the rules every content file must pass
@@ -105,10 +110,10 @@ docs/CONTENT-GUIDE.md       the beginner guide to all content editing
 
 Two hand-built pieces, both zero-library:
 
-- **SystemOrbit** — the four flagship systems are draggable satellites on a dashed ring around the portrait. Spring physics bring each one home, the cursor repels them, and a short click navigates to the case study. Reduced-motion users get a static layout plus a plain link list.
+- **SystemOrbit** — the portrait (desaturated, framed as an editorial arch with the name in a shaded caption) is the centre; the four flagship systems are draggable satellites around it. Spring physics bring each one home, the cursor repels them, and a short click navigates to the case study. Reduced-motion users get a static layout plus a plain link list.
 - **AgentGraph** — a draggable diagram of a real agent loop (query → planner → retriever → synthesizer → critic → answer) with pulses travelling the edges. Stages spring back when released.
 
-Both live in `components/home/` and are self-contained if you want to study or adapt them.
+Both live in `components/home/` and are self-contained if you want to study or adapt them. The journal's interactive figures (`CitationLadder`, `RuleOfTwo`) and the figure lightbox live in `components/content/` and are available to every article (see `docs/CONTENT-GUIDE.md`, section 7).
 
 ---
 
@@ -118,9 +123,10 @@ The site is fully static. On **Vercel**: push the repository (see below), import
 
 Before deploying:
 
-1. Set **`NEXT_PUBLIC_SITE_URL`** to the final address (Vercel → Settings → Environment Variables, or `.env.local` locally — see `.env.example`). It drives the sitemap, RSS, canonical URLs and structured data.
+1. Set **`NEXT_PUBLIC_SITE_URL`** to the final address (Vercel → Settings → Environment Variables, or `.env.local` locally — see `.env.example`). It drives the sitemap, RSS, canonical URLs and structured data. For Google Search Console, put the verification token in **`NEXT_PUBLIC_GOOGLE_VERIFICATION`**; the site then renders the verification meta tag.
 2. `npm run check && npm run build` must pass locally.
 3. The résumé PDF (`public/resume/bekalu-tamene-resume.pdf`) is rendered from the `/resume` page: open it, `Ctrl+P` → Save as PDF (A4, background graphics on) and replace the file after résumé changes.
+4. Share cards live in `public/icons/og/` (one per project and per journal note). `npm run og` redraws the project cards; the journal cards and figures are drawn by `scripts/journal_art.py` (optional, needs Playwright and Python with Pillow).
 
 ---
 
@@ -129,7 +135,7 @@ Before deploying:
 When you receive a new version as a zip, put it in the project folder (the one containing `package.json`) and run:
 
 ```powershell
-Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.6.zip" -DestinationPath "." -Force
+Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.8.zip" -DestinationPath "." -Force
 powershell -NoProfile -ExecutionPolicy Bypass -File .\APPLY-UPDATE.ps1
 ```
 

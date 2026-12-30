@@ -51,7 +51,7 @@ if ($pkg.version -notmatch "^2\.") {
     Write-Host ("  X This folder still has the previous site (package version " + $pkg.version + ").") -ForegroundColor Red
     Write-Host "    The new files were not extracted here yet. Run this first:"
     Write-Host ""
-    Write-Host ('      Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.6.zip" -DestinationPath "." -Force') -ForegroundColor White
+    Write-Host ('      Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.8.zip" -DestinationPath "." -Force') -ForegroundColor White
     Write-Host ""
     Write-Host "    (use the name of the zip you downloaded), then run this script again."
     Write-Host "    Nothing was changed."
@@ -83,6 +83,12 @@ $stale = @(
     "docs\PHASE-03-LEARNING.md",
     "docs\PHASE-05-06-LEARNING.md",
     "docs\PLACEHOLDERS.md",
+    "APPLY_PHASE.ps1",
+    "ROLLBACK_PHASE.ps1",
+    "README_PHASE.md",
+    "CHANGELOG.md",
+    "VERIFICATION_REPORT.md",
+    "manifest.json",
     "lib\tokens.css.md",
     "public\fonts\Inter-100-900-latin.woff2",
     "public\fonts\SpaceGrotesk-300-700-latin.woff2",
