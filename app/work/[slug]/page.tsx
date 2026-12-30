@@ -24,14 +24,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const project = await getProject(slug);
   if (!project) return {};
-  // Search titles stay short: the project name and the first clause of its summary.
-  const clause = project.summary.split(/[:—]|\.\s/)[0]?.trim() ?? "";
-  const short = clause.length <= 80 ? clause : "case study";
+  // Search results: a short title and description from the content file when set,
+  // otherwise the project's own title and summary.
   return {
-    title: `${project.title} — ${short}`,
-    description: project.summary,
+    title: project.seoTitle ?? project.title,
+    description: project.seoDescription ?? project.summary,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: {
+      type: "website",
+      url: `/work/${project.slug}`,
       title: `${project.title} · case study`,
       description: project.summary,
       images: [{ url: ogImage(project.slug), width: 1200, height: 630, alt: `${project.title} case study` }],
@@ -106,7 +107,7 @@ export default async function ProjectPage({ params }: PageProps) {
               <Fact label="Role" value={project.role} />
               <Fact label="Timeline" value={project.timeline} />
               <Fact label="Status" value={STATUS_LABEL[project.status]} />
-              <div>
+              <div className="min-w-0">
                 <dt className="kicker text-ink-faint">Stack</dt>
                 <dd className="mt-1 flex flex-wrap gap-1.5">
                   {project.stack.map((s) => (
@@ -238,7 +239,7 @@ export default async function ProjectPage({ params }: PageProps) {
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className="kicker text-ink-faint">{label}</dt>
       <dd className="mt-1 text-[0.98rem] font-medium text-ink">{value}</dd>
     </div>

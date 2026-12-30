@@ -25,6 +25,9 @@ export const site = {
   /** Homepage supporting introduction. */
   intro:
     "I'm Bekalu Tamene, an AI Engineer building agentic workflows, knowledge-grounded LLM applications, and full-stack AI products. I work across the system — from model integration and data retrieval to APIs, evaluation, security, and deployment — turning technical ideas into software people can actually use.",
+  /** The meta description of the home page (search results show about 155 characters). */
+  searchDescription:
+    "Bekalu Tamene is an AI Engineer building agentic workflows, knowledge-grounded LLM applications and full-stack AI products for real-world problems.",
   /** The line above the headline: role · focus · place (joined with "·" by the hero). */
   eyebrow: ["AI Engineer", "Applied AI & Agentic Systems", "Addis Ababa, Ethiopia"],
   /** What the work centres on; shown under the hero calls to action. */
@@ -41,6 +44,8 @@ export const site = {
   },
   /** Shown as a status line in the hero, résumé and contact pages. */
   availability: "Open to AI engineering roles, internships, and selected automation projects.",
+  /** Short version for badges, e.g. on the home-page portrait. */
+  availabilityShort: "Open to work",
 } as const;
 
 /** Primary and secondary calls to action on the homepage. */
@@ -112,3 +117,22 @@ const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERC
 export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ?? (vercelHost ? `https://${vercelHost}` : "https://example.com")
 ).replace(/\/+$/, "");
+
+/**
+ * The token for the google-site-verification meta tag, read from
+ * NEXT_PUBLIC_GOOGLE_VERIFICATION.
+ *
+ * Search Console shows a complete tag
+ * (`<meta name="google-site-verification" content="TOKEN" />`) and it is easy
+ * to paste that whole line into a variable. Emitted as-is, the page would carry
+ * an escaped tag inside its content attribute and verification would fail
+ * without saying why. So both forms are accepted: the bare token, or the whole
+ * tag (only its content is used). Anything else yields no tag at all.
+ */
+export function verificationToken(raw: string | undefined): string | undefined {
+  const value = raw?.trim();
+  if (!value) return undefined;
+  const quoted = value.includes("<") ? value.match(/content\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i) : null;
+  const candidate = (quoted ? quoted[1] ?? quoted[2] ?? quoted[3] : value)?.trim() ?? "";
+  return /^[A-Za-z0-9_-]{16,}$/.test(candidate) ? candidate : undefined;
+}

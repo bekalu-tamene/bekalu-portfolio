@@ -1,9 +1,11 @@
 ---
 title: "MarketPulse AI"
 summary: "Evidence-first retail market-intelligence platform: competitor prices, customer voice and global trends under one audited tool gateway, with an AI analyst that must cite its evidence — or say honestly why it can't."
+seoTitle: "MarketPulse AI: retail market intelligence"
+seoDescription: "Evidence-first retail market intelligence: competitor prices, customer voice and global trends, with an AI analyst that must cite its evidence."
 status: "live"
 role: "Architect & Lead Engineer"
-timeline: "Nov — Dec 2026"
+timeline: "Nov – Dec 2026"
 year: 2026
 tags: ["Market Intelligence", "LLM Systems", "Full-stack"]
 stack: ["Python 3.12", "FastAPI", "PostgreSQL (RLS)", "SQLAlchemy async", "Redis / Dramatiq", "React 19", "TypeScript", "TanStack Query", "Alembic", "OpenTelemetry"]
@@ -33,7 +35,7 @@ pipeline:
     - { id: "val", label: "Validator", detail: "citations must resolve to this turn's results", kind: "gate" }
     - { id: "out", label: "Answer / abstain", detail: "a factual answer cites; an abstention says why", kind: "io" }
   edges:
-    - { from: "val", to: "llm", label: "one corrective retry, then an honest failure — never a 500", kind: "loop" }
+    - { from: "val", to: "llm", label: "one corrective retry, then an honest failure, never a 500", kind: "loop" }
 gallery:
   - { src: "/images/projects/marketpulse-ai/gallery/dashboard.webp", alt: "MarketPulse AI command center: workspace KPIs, source health and alerts" }
   - { src: "/images/projects/marketpulse-ai/gallery/catalogue.webp", alt: "Catalogue page with demo products, category schema and attribute rules" }
@@ -92,7 +94,7 @@ defences — an application filter on every repository call **and** PostgreSQL
 row-level security — and the setting is transaction-local so it cannot leak
 across pooled connections:
 
-```sql title="docs/adr/0022 — tenant context via set_local and RLS"
+```sql title="docs/adr/0022: tenant context via set_local and RLS"
 -- first statement in every request's transaction; reset at COMMIT/ROLLBACK
 SELECT set_config('app.tenant_id', :tenant_id, true);
 

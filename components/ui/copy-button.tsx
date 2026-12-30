@@ -39,7 +39,7 @@ export function CopyButton({
 
   if (buttonStyle) {
     return (
-      <span className={`inline-flex items-center gap-3 ${className}`}>
+      <span className={`inline-flex min-w-0 items-center gap-3 ${className}`}>
         <button
           type="button"
           onClick={copy}
@@ -49,7 +49,7 @@ export function CopyButton({
           <span className={`grid size-6 place-items-center rounded-full border ${state === "copied" ? "border-mint text-mint-text" : "border-line-strong"}`}>
             {state === "copied" ? <Check style={{ fontSize: "0.85rem" }} /> : <Copy style={{ fontSize: "0.85rem" }} />}
           </span>
-          <span className="font-mono text-[0.9rem]">{label}</span>
+          <span className="font-mono text-[0.9rem] [overflow-wrap:anywhere]">{label}</span>
         </button>
         <span role="status" aria-live="polite" className="text-sm text-mint-text">
           {state === "copied" ? "Copied" : state === "failed" ? "Press Ctrl+C" : ""}
@@ -59,13 +59,13 @@ export function CopyButton({
   }
 
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
+    <span className={`inline-flex min-w-0 items-center gap-2 ${className}`}>
       <button
         type="button"
         onClick={copy}
         aria-label={`Copy ${label} to clipboard`}
         title="Copy to clipboard"
-        className="u-link font-sans text-left text-ink-soft hover:text-ink"
+        className="u-link min-w-0 font-sans text-left text-ink-soft [overflow-wrap:anywhere] hover:text-ink"
       >
         {label}
       </button>

@@ -86,11 +86,10 @@ export function Hero() {
           </ul>
         </div>
 
-        {/* The orbit: four draggable systems around the portrait. */}
+        {/* The portrait, with the four systems as floating links around it. */}
         <div className="relative lg:col-span-5">
-          <div className="relative mx-auto w-full max-w-[22rem] sm:max-w-[26rem] lg:ml-auto lg:max-w-[29rem]">
+          <div className="relative mx-auto w-full max-w-[21rem] sm:max-w-[25rem] lg:ml-auto lg:max-w-[27rem]">
             <SystemOrbit />
-            <p className="kicker mt-1 text-center text-ink-faint">Drag a system · click it to open the case study</p>
           </div>
         </div>
       </div>

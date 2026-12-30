@@ -37,3 +37,7 @@ Thumbs.db
 
 # Update archives you receive (extract them here, but do not commit them)
 /*.zip
+
+# Picture copies generated from content/ by scripts/sync-images.mjs (run before every dev, build and check)
+/public/images/projects/
+/public/images/journal/

@@ -43,6 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: { canonical: `/journal/${article.slug}` },
     openGraph: {
       type: "article",
+      url: `/journal/${article.slug}`,
       title: article.title,
       description: article.summary,
       publishedTime: article.date,
@@ -143,7 +144,7 @@ export default async function ArticlePage({ params }: PageProps) {
               {article.cover ? (
                 <Figure
                   src={article.cover}
-                  alt={`${article.title} — cover illustration`}
+                  alt={`${article.title}: cover illustration`}
                   className="mt-8 [&_img]:rounded-[var(--r-xl)] [&_img]:border [&_img]:border-line [&_img]:shadow-float"
                 />
               ) : null}

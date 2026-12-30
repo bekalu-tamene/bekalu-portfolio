@@ -73,6 +73,10 @@ export const pipelineSchema = z.strictObject({
 export const projectSchema = z.strictObject({
   title: z.string().min(1),
   summary: z.string().min(1).max(300),
+  /** Search-result title, without the site name (keep it under 43 characters). */
+  seoTitle: optional(z.string().min(1).max(60).optional()),
+  /** Search-result description (Google shows about 155 characters). */
+  seoDescription: optional(z.string().min(1).max(160).optional()),
   status: z.enum(PROJECT_STATUSES),
   role: z.string().min(1),
   timeline: z.string().min(1),

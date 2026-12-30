@@ -28,7 +28,7 @@ pipeline:
     - { id: "plan", label: "Plan", detail: "browser-use + Groq LLaMA 3.3 70B", kind: "model" }
     - { id: "exec", label: "Execute", detail: "headless Chromium with stealth profile", kind: "tool" }
     - { id: "verify", label: "Verify", detail: "are the expected files on disk?", kind: "tool" }
-    - { id: "rec", label: "Recover", detail: "bounded retry — max 2 by default", kind: "model" }
+    - { id: "rec", label: "Recover", detail: "bounded retry · max 2 by default", kind: "model" }
     - { id: "rep", label: "Report", detail: "structured result + PDF", kind: "io" }
   edges:
     - { from: "verify", to: "plan", label: "files missing → re-plan and retry", kind: "loop" }

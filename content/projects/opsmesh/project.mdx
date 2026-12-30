@@ -1,9 +1,11 @@
 ---
 title: "OpsMesh"
 summary: "Human-supervised B2B lead-operations agent: research, qualification, drafting and a critic stage inside a 16-state workflow, with a policy-enforcing tool gateway and two human gates before any email is sent."
+seoTitle: "OpsMesh: supervised lead-operations agent"
+seoDescription: "Human-supervised lead-operations agent: research, qualification, drafting and a critic stage, with two human gates before any email is sent."
 status: "live"
 role: "Architect & Lead Engineer"
-timeline: "Nov — Dec 2026"
+timeline: "Nov – Dec 2026"
 year: 2026
 tags: ["Agentic AI", "Workflow Automation", "Guardrails"]
 stack: ["Python", "FastAPI", "Groq gpt-oss-120b", "Exa", "Resend / SMTP", "HubSpot", "SQLite / PostgreSQL", "MCP"]
@@ -24,18 +26,18 @@ metrics:
     value: "970"
     note: "passing in CI across two dependency generations"
 gallery:
-  - { src: "/images/projects/opsmesh/gallery/gate.webp", alt: "Approvals — a drafted email waiting at Gate 2 for a human decision" }
-  - { src: "/images/projects/opsmesh/gallery/run.webp", alt: "Run detail — paused at Gate 2 with its token, cost and tool-call ledger" }
+  - { src: "/images/projects/opsmesh/gallery/gate.webp", alt: "Approvals: a drafted email waiting at Gate 2 for a human decision" }
+  - { src: "/images/projects/opsmesh/gallery/run.webp", alt: "Run detail: paused at Gate 2 with its token, cost and tool-call ledger" }
   - { src: "/images/projects/opsmesh/gallery/draft.webp", alt: "The drafted email, research evidence and qualification score of the paused run" }
-  - { src: "/images/projects/opsmesh/gallery/leads.webp", alt: "Leads — the demo lead with its qualification score and run state" }
-  - { src: "/images/projects/opsmesh/gallery/integrations.webp", alt: "Integrations — provider health and the connect-your-website setup" }
+  - { src: "/images/projects/opsmesh/gallery/leads.webp", alt: "Leads: the demo lead with its qualification score and run state" }
+  - { src: "/images/projects/opsmesh/gallery/integrations.webp", alt: "Integrations: provider health and the connect-your-website setup" }
 pipeline:
   title: "Lead → approval-gated send"
   stages:
     - { id: "in", label: "Lead intake", detail: "manual, webhook, source, chat", kind: "io" }
     - { id: "res", label: "Research", detail: "Exa evidence · Gate 1", kind: "tool" }
-    - { id: "qual", label: "Qualify", detail: "Groq — fit against criteria", kind: "model" }
-    - { id: "draft", label: "Draft", detail: "Groq — grounded outreach", kind: "model" }
+    - { id: "qual", label: "Qualify", detail: "Groq · fit against criteria", kind: "model" }
+    - { id: "draft", label: "Draft", detail: "Groq · grounded outreach", kind: "model" }
     - { id: "critic", label: "Critic", detail: "checks claims against evidence", kind: "model" }
     - { id: "g2", label: "Gate 2", detail: "approve, reject or request changes", kind: "human" }
     - { id: "send", label: "Send", detail: "Resend or SMTP, kill-switch aware", kind: "tool" }
@@ -83,7 +85,7 @@ token-gated website chatbot that hands off to the pipeline); and lead-level
 <Figure
   src="/images/projects/opsmesh/gallery/gate.webp"
   alt="OpsMesh Approvals screen on the live deployment: one drafted email waiting at Gate 2 with a Review button"
-  caption="Gate 2 on the live deployment — every drafted email waits for a human decision before anything sends."
+  caption="Gate 2 on the live deployment: every drafted email waits for a human decision before anything sends."
 />
 
 ## Architecture

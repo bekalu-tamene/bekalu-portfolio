@@ -21,7 +21,7 @@ export default function ContactPage() {
           Start a <span className="accent-word">conversation</span>.
         </>
       }
-      lede="AI engineering roles, automation projects, or a collaboration on intelligent systems: tell me what you are building. Short, specific messages get the fastest answers."
+      lede="AI engineering roles, automation projects, or a collaboration on intelligent systems: tell me what you are building."
     >
       <div className="mt-10 grid gap-12 lg:grid-cols-[1.3fr_0.7fr] lg:gap-16">
         <section aria-label="Write a message">

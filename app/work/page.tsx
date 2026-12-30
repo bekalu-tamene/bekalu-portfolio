@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: `AI-powered systems and software products designed, built and deployed by ${site.name}: agentic AI, LLM applications, knowledge retrieval and intelligent automation, each with architecture, tests and engineering decisions.`,
+  description: `AI systems built and deployed by ${site.name}: agentic AI, LLM applications, knowledge retrieval and intelligent automation, each with its architecture.`,
   alternates: { canonical: "/work" },
 };
 

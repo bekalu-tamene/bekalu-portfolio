@@ -1,9 +1,11 @@
 ---
 title: "ATLAS"
 summary: "Agentic research and knowledge-intelligence system for industrial maintenance: PDF/DOCX ingestion, retrieval, evidence-grounded synthesis, and a critic that validates every citation before an answer ships."
+seoTitle: "ATLAS: agentic research system"
+seoDescription: "Agentic research system for industrial maintenance: document ingestion, retrieval, evidence-grounded synthesis and a critic that validates every citation."
 status: "live"
 role: "Architect & Lead Engineer"
-timeline: "Oct — Dec 2026"
+timeline: "Oct – Dec 2026"
 year: 2026
 tags: ["Agentic AI", "RAG", "Document Intelligence"]
 stack: ["Python", "FastAPI", "Groq gpt-oss-120b/20b", "Jina Embeddings", "SQLite + numpy", "Docker", "Render"]
@@ -24,10 +26,10 @@ pipeline:
   title: "Planner → Retriever → Synthesizer → Critic"
   stages:
     - { id: "q", label: "Query", detail: "sanitised, injection-scanned, rate-limited", kind: "io" }
-    - { id: "plan", label: "Planner", detail: "gpt-oss-20b — retrieve, or refuse", kind: "model" }
+    - { id: "plan", label: "Planner", detail: "gpt-oss-20b · retrieve, or refuse", kind: "model" }
     - { id: "ret", label: "Retriever", detail: "vector search over 2,067 chunks", kind: "tool" }
-    - { id: "synth", label: "Synthesizer", detail: "gpt-oss-120b — writes with [eN] citations", kind: "model" }
-    - { id: "critic", label: "Critic", detail: "gpt-oss-20b — checks each claim", kind: "model" }
+    - { id: "synth", label: "Synthesizer", detail: "gpt-oss-120b · writes with [eN] citations", kind: "model" }
+    - { id: "critic", label: "Critic", detail: "gpt-oss-20b · checks each claim", kind: "model" }
     - { id: "ans", label: "Answer", detail: "citations open the source page", kind: "io" }
   edges:
     - { from: "critic", to: "synth", label: "unsupported claim → re-synthesize (max 3 loops)", kind: "loop" }
@@ -119,7 +121,7 @@ Four independent layers in `atlas.security`, wired through the API:
    records them in the run trace (`GET /runs/{run_id}`) — it never blocks.
 3. **Redactor** is a fail-closed last line: every known API-key format is stripped
    from answers, refusal reasons and error messages.
-4. **Rate limiter** — 5 requests per minute per client, because each query burns
+4. **Rate limiter**: 5 requests per minute per client, because each query burns
    10–18k tokens on a free tier with a daily quota.
 
 ## Key engineering decisions

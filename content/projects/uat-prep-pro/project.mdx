@@ -1,9 +1,11 @@
 ---
 title: "UAT Prep Pro"
 summary: "AI-assisted preparation for Ethiopia's university entrance exams: 770 questions with explanations, a timed mock-exam engine, progress analytics, and an AI tutor that cannot give the answer away."
+seoTitle: "UAT Prep Pro: AI exam preparation"
+seoDescription: "AI-assisted preparation for Ethiopia's university entrance exams: 770 questions, a timed mock-exam engine, progress analytics and an AI tutor."
 status: "live"
 role: "Founder & Lead Engineer"
-timeline: "May — Dec 2026"
+timeline: "May – Dec 2026"
 year: 2026
 tags: ["EdTech", "AI Product", "Full-stack"]
 stack: ["Next.js 16", "React 19", "TypeScript", "Supabase (PostgreSQL)", "NextAuth", "Tailwind CSS v4", "Vercel", "Telegram Bot API"]
@@ -24,15 +26,15 @@ metrics:
     value: "HMAC-signed"
     note: "forged or edited history is rejected"
 gallery:
-  - { src: "/images/projects/uat-prep-pro/gallery/dashboard.webp", alt: "Dashboard — skill radar, coverage and accuracy trend built from saved answers" }
-  - { src: "/images/projects/uat-prep-pro/gallery/study-report.webp", alt: "AI study report — priorities and a seven-day plan from the student’s results" }
-  - { src: "/images/projects/uat-prep-pro/gallery/ai-chat.webp", alt: "Premium AI chat — streamed, signed-history conversation about one question" }
+  - { src: "/images/projects/uat-prep-pro/gallery/dashboard.webp", alt: "Dashboard: skill radar, coverage and accuracy trend built from saved answers" }
+  - { src: "/images/projects/uat-prep-pro/gallery/study-report.webp", alt: "AI study report: priorities and a seven-day plan from the student’s results" }
+  - { src: "/images/projects/uat-prep-pro/gallery/ai-chat.webp", alt: "Premium AI chat: streamed, signed-history conversation about one question" }
 pipeline:
   title: "A study report that cannot invent a number"
   stages:
     - { id: "ans", label: "Student answers", detail: "graded and saved on the server", kind: "io" }
     - { id: "facts", label: "Code computes facts", detail: "accuracy, strengths, priorities, 7-day plan", kind: "tool" }
-    - { id: "llm", label: "Model writes wording", detail: "summary, advice, tasks — as JSON", kind: "model" }
+    - { id: "llm", label: "Model writes wording", detail: "summary, advice, tasks, as JSON", kind: "model" }
     - { id: "check", label: "Shape & number check", detail: "any number not in the facts → rejected", kind: "gate" }
     - { id: "rep", label: "Study report", detail: "printable; rule-based wording if the model fails", kind: "io" }
   edges:
@@ -74,7 +76,7 @@ through CBE or Telebirr.
 <Figure
   src="/images/projects/uat-prep-pro/gallery/mock-exam.webp"
   alt="UAT Prep Pro mock exam in study mode with the question map and explanation panel"
-  caption="Study mode — answer, check, read the explanation, move on."
+  caption="Study mode: answer, check, read the explanation, move on."
 />
 
 ## AI engineering: the model is one component inside a system

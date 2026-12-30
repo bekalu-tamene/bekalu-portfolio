@@ -10,7 +10,7 @@ import { site, contactChannels, email } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
-  description: `${site.name} is an AI Engineer in Addis Ababa building agentic systems, retrieval-grounded applications and full-stack AI products — agentic workflows, applied LLM engineering and intelligent automation.`,
+  description: `${site.name} is an AI Engineer in Addis Ababa building agentic systems, retrieval-grounded LLM applications and full-stack AI products.`,
   alternates: { canonical: "/about" },
 };
 
@@ -85,7 +85,7 @@ export default function AboutPage() {
               <div>
                 <dt className="kicker text-ink-faint">Email</dt>
                 <dd className="mt-1">
-                  <a href={`mailto:${email}`} className="u-link text-ink">
+                  <a href={`mailto:${email}`} className="u-link text-ink [overflow-wrap:anywhere]">
                     {email}
                   </a>
                 </dd>

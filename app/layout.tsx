@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { site, siteUrl, contactChannels, email, navItems } from "@/lib/site";
+import { site, siteUrl, contactChannels, email, navItems, verificationToken } from "@/lib/site";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { CommandPalette } from "@/components/layout/command-palette";
@@ -15,19 +15,21 @@ import { getArticleIndex, getProjectIndex } from "@/lib/content/registry";
  */
 const BOOT_SCRIPT = `(function(){var d=document.documentElement;d.className+=" js";try{var m=window.matchMedia;var s=localStorage.getItem("theme");var t=s==="light"||s==="dark"?s:(m&&m("(prefers-color-scheme: light)").matches?"light":"dark");d.setAttribute("data-theme",t);if(m&&m("(prefers-reduced-motion: reduce)").matches)d.className+=" no-motion";if(document.startViewTransition)d.className+=" vt";}catch(e){d.setAttribute("data-theme","dark")}})();`;
 
+// Google Search Console ownership check. The simplest method needs no
+// variable: the HTML file Search Console gives you sits in public/ and is
+// served at the site root. The meta-tag method uses
+// NEXT_PUBLIC_GOOGLE_VERIFICATION, which may hold the bare token or the whole
+// <meta> tag (see verificationToken). When neither is set no tag is emitted.
+const googleVerification = verificationToken(process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION);
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  // Google Search Console ownership check: set NEXT_PUBLIC_GOOGLE_VERIFICATION
-  // in Vercel (or .env.local) to the code Search Console gives you. When it is
-  // unset the tag is simply omitted, so nothing breaks.
-  ...(process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION
-    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION } }
-    : {}),
+  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
   title: {
     default: `${site.name} · ${site.role} | ${site.specialization}`,
     template: `%s · ${site.name}`,
   },
-  description: site.statement + " " + site.intro,
+  description: site.searchDescription,
   keywords: [
     site.name,
     "AI Engineer",

@@ -18,7 +18,7 @@ export const about = {
     "I'm interested in the engineering behind useful AI: how systems retrieve information, make decisions, interact with tools, handle unexpected situations, and deliver results people can actually use.",
   ],
   focus: "Applied AI · Agentic Systems · Intelligent Automation",
-  education: "Mechanical Engineering — Addis Ababa University",
+  education: "Mechanical Engineering at Addis Ababa University",
 
   /** 01 — My background */
   background: [

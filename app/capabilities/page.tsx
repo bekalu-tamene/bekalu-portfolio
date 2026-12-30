@@ -10,7 +10,7 @@ import { site, contactChannels } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Capabilities",
-  description: `${site.name}'s AI engineering capabilities: LLM product engineering, agentic workflows, RAG and knowledge systems, evaluation, backend and data systems, AI security, full-stack development and production deployment.`,
+  description: `${site.name}'s AI engineering capabilities: LLM products, agentic workflows, RAG and knowledge systems, evaluation, backend and data systems.`,
   alternates: { canonical: "/capabilities" },
 };
 

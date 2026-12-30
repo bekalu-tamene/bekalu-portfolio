@@ -44,7 +44,6 @@ export default async function ResumePage() {
                 fill
                 loading="eager"
                 sizes="160px"
-                fetchPriority="high"
                 className="object-cover"
               />
             </div>
@@ -176,7 +175,7 @@ export default async function ResumePage() {
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                     <p className="text-lg font-semibold text-ink print:text-[1rem] print:text-black">
                       {e.school}
-                      <span className="font-normal text-ink-soft"> — {e.degree}</span>
+                      <span className="font-normal text-ink-soft"> · {e.degree}</span>
                     </p>
                     {e.period ? <p className="num text-xs text-ink-faint">{e.period}</p> : null}
                   </div>

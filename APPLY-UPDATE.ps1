@@ -43,19 +43,36 @@ if (-not (Test-Path -LiteralPath (Join-Path $root "package.json"))) {
     Write-Host "    Extract the zip INTO the project folder first (see the email/guide), then run this again."
     exit 1
 }
-# The new version is the one with package version 2.x; anything older means the
-# zip was not extracted into this folder yet.
+# This script ships inside the release zip. The folder must already hold THAT
+# release (its package.json comes with the zip): any other version means the zip
+# was not extracted here, or only partly.
+$release = "2.0.9"
 $pkg = Get-Content -LiteralPath (Join-Path $root "package.json") -Raw | ConvertFrom-Json
-if ($pkg.version -notmatch "^2\.") {
+if ($pkg.version -ne $release) {
     Write-Host ""
-    Write-Host ("  X This folder still has the previous site (package version " + $pkg.version + ").") -ForegroundColor Red
+    Write-Host ("  X This folder holds a different site version (package version " + $pkg.version + "); this script finishes " + $release + ".") -ForegroundColor Red
     Write-Host "    The new files were not extracted here yet. Run this first:"
     Write-Host ""
-    Write-Host ('      Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.8.zip" -DestinationPath "." -Force') -ForegroundColor White
+    Write-Host ('      Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.9.zip" -DestinationPath "." -Force') -ForegroundColor White
     Write-Host ""
     Write-Host "    (use the name of the zip you downloaded), then run this script again."
     Write-Host "    Nothing was changed."
     exit 1
+}
+# Files that only a complete extraction brings. If one is missing, the zip was
+# extracted only partly, and a build would silently publish the old site.
+$mustHave = @(
+    "public\google12bb92f320c9a711.html",
+    "public\images\portrait-cutout.png"
+)
+foreach ($rel in $mustHave) {
+    if (-not (Test-Path -LiteralPath (Join-Path $root $rel))) {
+        Write-Host ""
+        Write-Host ("  X A file of the new release is missing: " + $rel) -ForegroundColor Red
+        Write-Host "    The zip was not extracted completely into this folder. Extract it again,"
+        Write-Host "    then run this script again. Nothing was changed."
+        exit 1
+    }
 }
 
 # ---- 1. move obsolete files out of the way -----------------------------------
@@ -74,9 +91,25 @@ $stale = @(
     "components\ui\kinetic-word.tsx",
     "components\ui\spotlight.tsx",
     "components\ui\tag.tsx",
+    "components\home\name-marquee.tsx",
+    "components\ui\section-header.tsx",
     "content\journal\audit-trails-for-agents",
     "content\journal\evidence-problem-in-llm-applications",
     "content\journal\seasonal-baselines",
+    # journal notes retired since v2.0.4 (the release ships two; these keep
+    # coming back when a zip is extracted over an older folder)
+    "content\journal\an-approval-id-is-not-a-send",
+    "content\journal\making-sent-honest",
+    "content\journal\numbers-from-code-wording-from-the-model",
+    "content\journal\record-the-model-run-evals-for-free",
+    "content\journal\ten-phases-in-five-days-a-browser-agent",
+    "content\journal\the-critic-is-the-most-important-component",
+    "content\journal\why-the-deterministic-analyst-ships-by-default",
+    "content\journal\agents-will-be-tricked\gallery\rule-of-two.webp",
+    "content\journal\citation-is-not-proof\gallery\ladder.webp",
+    "content\projects\opsmesh\gallery\activity.webp",
+    "content\projects\opsmesh\gallery\approvals.webp",
+    "content\projects\opsmesh\gallery\runs.webp",
     "docs\CONTENT.md",
     "docs\PHASE-01-LEARNING.md",
     "docs\PHASE-02-LEARNING.md",
@@ -94,11 +127,13 @@ $stale = @(
     "public\fonts\SpaceGrotesk-300-700-latin.woff2",
     "public\fonts\JetBrainsMono-100-800-latin.woff2",
     "public\icons\og.svg",
+    "public\icons\og\legacy-portal-automator.png",
     "public\images\atlas.svg",
     "public\images\marketpulse-ai.svg",
     "public\images\opsmesh.svg",
     "public\images\profile.svg",
-    "public\images\uat-prep-pro.svg"
+    "public\images\uat-prep-pro.svg",
+    "public\.gitkeep"
 )
 
 # Generated output: rebuilt automatically by the site, so simply removed.

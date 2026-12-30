@@ -8,7 +8,7 @@ Built as a fast, static, content-driven site: **Next.js 16 (App Router)**, **Rea
 
 ## Highlights
 
-- **Interactive hero** — the portrait sits in an editorial arch at the centre of the orbit; the four flagship systems are draggable satellites with spring physics, and a click opens the case study. A second interactive exhibit lets you drag the stages of ATLAS's real research pipeline (clearly an illustration, with a link to the live demo for real traces).
+- **Interactive hero** — a large portrait whose head rises out of its frame (a local cut-out, `public/images/portrait-cutout.png`), desaturated with colour on hover, and the four flagship systems as floating, draggable link chips around it; a click opens the case study. A second interactive exhibit lets you drag the stages of ATLAS's real research pipeline (clearly an illustration, with a link to the live demo for real traces).
 - **Case studies with evidence** — architecture diagrams, verified metrics, screenshots from the live deployments (OpsMesh's gallery is captured from its public demo), and three destinations on every card: case study, source code and live demo where one exists. Every status is exact ("Live demo", "Live demo · account required") and every number on the site is counted from a repository.
 - **Case studies with evidence** — architecture diagrams, verified metrics, product screenshots from the live deployments, and links to code. Every number on the site traces to a public repository.
 - **Engineering journal** — long-form notes on agent security and citation honesty, designed like a professional publication: a "read this first" box, a drop cap, a scroll-spy table of contents, sourced chart figures, enlargeable exhibits and interactive figures (a four-rung citation ladder and a Rule-of-Two checker), each with its own share card.
@@ -110,7 +110,7 @@ docs/CONTENT-GUIDE.md       the beginner guide to all content editing
 
 Two hand-built pieces, both zero-library:
 
-- **SystemOrbit** — the portrait (desaturated, framed as an editorial arch with the name in a shaded caption) is the centre; the four flagship systems are draggable satellites around it. Spring physics bring each one home, the cursor repels them, and a short click navigates to the case study. Reduced-motion users get a static layout plus a plain link list.
+- **SystemOrbit** — the portrait's head rises out of a tinted panel (the cut-out is drawn inside the panel and once more, clipped to the strip just above it). The four flagship systems are real links floating around it, draggable with spring physics; a short click navigates, a drag does not. Reduced-motion users get the still composition.
 - **AgentGraph** — a draggable diagram of a real agent loop (query → planner → retriever → synthesizer → critic → answer) with pulses travelling the edges. Stages spring back when released.
 
 Both live in `components/home/` and are self-contained if you want to study or adapt them. The journal's interactive figures (`CitationLadder`, `RuleOfTwo`) and the figure lightbox live in `components/content/` and are available to every article (see `docs/CONTENT-GUIDE.md`, section 7).
@@ -123,10 +123,22 @@ The site is fully static. On **Vercel**: push the repository (see below), import
 
 Before deploying:
 
-1. Set **`NEXT_PUBLIC_SITE_URL`** to the final address (Vercel → Settings → Environment Variables, or `.env.local` locally — see `.env.example`). It drives the sitemap, RSS, canonical URLs and structured data. For Google Search Console, put the verification token in **`NEXT_PUBLIC_GOOGLE_VERIFICATION`**; the site then renders the verification meta tag.
+1. Set **`NEXT_PUBLIC_SITE_URL`** to the final address (Vercel → Settings → Environment Variables, or `.env.local` locally — see `.env.example`). It drives the sitemap, RSS, canonical URLs and structured data. (On Vercel the address is also found automatically when the variable is unset.)
 2. `npm run check && npm run build` must pass locally.
 3. The résumé PDF (`public/resume/bekalu-tamene-resume.pdf`) is rendered from the `/resume` page: open it, `Ctrl+P` → Save as PDF (A4, background graphics on) and replace the file after résumé changes.
 4. Share cards live in `public/icons/og/` (one per project and per journal note). `npm run og` redraws the project cards; the journal cards and figures are drawn by `scripts/journal_art.py` (optional, needs Playwright and Python with Pillow).
+
+### Google Search Console
+
+The ownership file Google gave you ships with the site: `public/google12bb92f320c9a711.html`, served at `https://<your-site>/google12bb92f320c9a711.html`. Nothing has to be configured — keep the file in `public/`, and after every deploy open that address once to see `google-site-verification: google12bb92f320c9a711.html`.
+
+To add the site: Search Console → **Add property** → **URL prefix** → type the exact address the site opens with (`https://<your-site>/`) → **HTML file** → **Verify**. The prefix must match character for character what the browser shows (with or without `www`, `https`), because the file is only checked at that address.
+
+The meta-tag method also works: put the code in `NEXT_PUBLIC_GOOGLE_VERIFICATION` — the bare token or the whole `<meta …>` tag, both are understood.
+
+### Journal notes
+
+The home page shows the **two newest** journal notes; `/journal` lists every published note. To publish another one later: `npm run new:article` (or double-click `ADD-NEW-JOURNAL-ARTICLE.bat`), write it, then remove `draft: true` from its frontmatter. A note with `draft: true` stays on disk and is hidden everywhere.
 
 ---
 
@@ -135,11 +147,11 @@ Before deploying:
 When you receive a new version as a zip, put it in the project folder (the one containing `package.json`) and run:
 
 ```powershell
-Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.8.zip" -DestinationPath "." -Force
+Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.9.zip" -DestinationPath "." -Force
 powershell -NoProfile -ExecutionPolicy Bypass -File .\APPLY-UPDATE.ps1
 ```
 
-`APPLY-UPDATE.ps1` moves superseded source files into a dated `backups\` folder, removes generated output, installs, checks and builds — explaining every step. Nothing of yours is deleted: generated files rebuild themselves and old backups go to the Recycle Bin.
+`APPLY-UPDATE.ps1` first checks that the folder really holds the release it came with (package version and the files only the complete zip brings), then moves superseded source files into a dated `backups\` folder — including journal notes and project files that a previous version shipped and this one dropped — removes generated output, installs, checks and builds — explaining every step. Nothing of yours is deleted: moved files wait in `backups\`, generated files rebuild themselves and old backups go to the Recycle Bin.
 
 ---
 
@@ -157,12 +169,14 @@ git remote add origin https://github.com/bekalu-tamene/bekalu-portfolio.git
 git push -u origin main
 ```
 
-Ongoing changes: `git add .` → `git commit -m "what changed"` → `git push`.
+The picture copies under `public/images/projects/` and `public/images/journal/` are generated from `content/` (before every dev, build and check) and are ignored by git. If a repository from an earlier version still tracks them, untrack them once: `git rm -r --cached public/images/projects public/images/journal`, then commit.
+
+Ongoing changes after an update: `git add -A` (the `-A` also records the files the update retired) → `git status` (no `node_modules`, `.next` or `backups` may appear) → `git commit -m "what changed"` → `git push`.
 
 ---
 
 ## Requirements & licences
 
 - Node.js **20.9+** (22 LTS recommended), npm.
-- Fonts are self-hosted in `public/fonts/` — no CDN calls at build or run time: Instrument Sans, Instrument Serif and JetBrains Mono under the SIL Open Font License 1.1; Satoshi under the ITF Free Font License. The full licence texts sit next to each font file (`LICENSE-*.txt`).
+- Fonts are self-hosted in `public/fonts/` — no CDN calls at build or run time: Instrument Sans, Instrument Serif and JetBrains Mono under the SIL Open Font License 1.1; Satoshi under the ITF Free Font License. The full licence texts sit next to each font file (`LICENSE-*.txt`). Two consequences of the ITF licence for Satoshi: the files are used exactly as downloaded (no subsetting or other modification is allowed), and the licence permits self-hosting on your own site but restricts handing the font to others — if you want to stay strictly within it, keep the repository private (Vercel deploys private repositories) rather than publishing the font files.
 - `npm run og` (optional) needs Playwright once: `npm install --save-dev playwright && npx playwright install chromium`. The site itself does not depend on it.

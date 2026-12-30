@@ -66,6 +66,8 @@ const content = `---
 title: "${title.replace(/"/g, '\\"')}"
 summary: >-
   ${summary.replace(/\s+/g, " ")}
+# seoTitle: "Short name: what it is"          # optional — the title Google shows (max 60 characters)
+# seoDescription: "About 150 characters."      # optional — the description Google shows (max 160)
 status: "${status}"              # live | active | completed | archived
 role: "${role}"
 timeline: "${year}"              # any text, e.g. "Feb — May 2026"

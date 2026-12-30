@@ -99,6 +99,8 @@ The settings block sits between the two `---` lines at the top of `project.mdx`.
 title: "ATLAS"                         # REQUIRED — shown everywhere
 summary: >-
   One or two sentences, maximum 300 characters. Shown on cards, lists and search engines.
+seoTitle: "ATLAS: agentic research system"        # optional — the title Google shows (max 60 characters; the site name is added) 
+seoDescription: "One or two short lines, about 150 characters."   # optional — the description Google shows (max 160 characters)
 status: "live"                        # REQUIRED — live | active | completed | archived
 role: "Architect & Lead Engineer"      # REQUIRED — your role on the project
 timeline: "Oct — Dec 2026"            # REQUIRED — any text; shown in the page header
@@ -137,6 +139,7 @@ Notes:
 
 * **Quotation marks**: wrap text values in double quotes. Text inside `>-` (as in `summary`) continues on the next line without quotes.
 * **Status** controls the label shown on the cards and the page: `live` → "Live", `active` → "In development", `completed` → "Shipped", `archived` → "Archived". Use `live` **only** for a deployment that really is public, and put its address in `links.live`.
+* **`seoTitle` and `seoDescription`** are what Google shows in its results. Google cuts titles at about 60 characters (the site name is added after yours) and descriptions at about 155, so keep them short and concrete. Leave them out and the project's `title` and `summary` are used instead.
 * **`statusNote`** replaces that label on the cards with your exact wording, e.g. `"Live demo"`, `"Live demo · account required"` or `"In development"`. It keeps the status honest: it distinguishes a live demo from active development.
 * **`category` and `highlights`** only appear on the home-page cards. Keep highlights to facts you can show in the repository (numbers, mechanisms), never to outcomes you cannot prove.
 * **`metrics`** are *proof numbers*. Only include numbers you can defend in an interview. A metric may carry an extra `note` — `{ label: "Eval pass rate", value: "5 / 6", note: "5 scenarios of 6 on the recorded benchmark" }` — shown as a small line under the value.
@@ -289,7 +292,7 @@ summary: >-
 date: "2026-12-23"                                     # REQUIRED — YYYY-MM-DD, shown as "Dec 23, 2026"
 tags: ["LLM Systems"]                                  # REQUIRED — at least one
 # readingTime: 5                                       # optional — minutes; leave out and it is computed
-# seoTitle: "A citation is not proof: what grounded AI really checks"   # optional — the title Google shows (max 95 characters); leave out and the title is used
+# seoTitle: "A citation is not proof: checking AI answers"   # optional — the title Google shows (max 95 characters; the site name is added); leave out and the title is used
 draft: true                                           # true = only you see it in `npm run dev`
 ```
 
@@ -346,7 +349,7 @@ The last line is either `OK — n project(s), m article(s), no issues.` or a num
 
 **`npm run build`** (or **`BUILD-SITE.bat`**) makes the final, optimised version in `.next/`. A broken content file stops the build *before* anything is published, and the message says which file.
 
-**Publishing.** The site is static — any Node host works. On Vercel: push the project to GitHub, import the repository on Vercel, keep the defaults, deploy. Every push redeploys automatically. Set the environment variable `NEXT_PUBLIC_SITE_URL` (Vercel → Settings → Environment Variables) to your final address — it is used for the sitemap, RSS feed and structured data (see `.env.example`).
+**Publishing.** The site is static — any Node host works. On Vercel: push the project to GitHub, import the repository on Vercel, keep the defaults, deploy. Every push redeploys automatically. Set the environment variable `NEXT_PUBLIC_SITE_URL` (Vercel → Settings → Environment Variables) to your final address — it is used for the sitemap, RSS feed and structured data (see `.env.example`); on Vercel it is found automatically when you leave it out. To prove to Google you own the site, copy the verification file Search Console gives you (`google….html`) into the `public/` folder and deploy: it is served at `https://your-site/google….html`.
 
 **Before every publish:** `npm run check` prints OK, `npm run build` finishes, and you looked at the changed pages in `npm run dev`.
 

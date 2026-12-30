@@ -19,7 +19,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  description: site.intro,
+  description: site.searchDescription,
   alternates: { canonical: "/" },
 };
 
