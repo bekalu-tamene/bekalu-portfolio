@@ -3,7 +3,7 @@ import { ViewTransition } from "react";
 import type { ProjectFrontmatter } from "@/lib/content/schemas";
 import { AppLink } from "@/components/ui/app-link";
 import { TiltCard } from "@/components/ui/tilt-card";
-import { ArrowUpRight } from "@/components/ui/icons";
+import { ArrowUpRight, Play } from "@/components/ui/icons";
 
 export const STATUS_LABEL: Record<ProjectFrontmatter["status"], string> = {
   live: "Live",
@@ -44,9 +44,10 @@ export type CardProject = {
   tags: string[];
   cover: string | null;
   links?: { repo?: string; live?: string; docs?: string };
+  demo?: { seconds: number };
 };
 
-/** The three destinations under a card: the case study, the code and (only where one exists) the live demo. */
+/** The destinations under a card: the case study, the code, the recorded demo (where one exists) and the live app. */
 export function ProjectLinks({ project, className = "" }: { project: CardProject; className?: string }) {
   const live = project.links?.live;
   const repo = project.links?.repo;
@@ -57,6 +58,18 @@ export function ProjectLinks({ project, className = "" }: { project: CardProject
           View case study
         </AppLink>
       </li>
+      {project.demo ? (
+        <li>
+          <AppLink
+            href={`/work/${project.slug}#demo`}
+            className="chip chip-live transition-colors hover:border-accent"
+            aria-label={`Demo video · ${Math.floor(project.demo.seconds / 60)}:${String(project.demo.seconds % 60).padStart(2, "0")} — ${project.title}`}
+          >
+            <Play className="text-[0.9em]" />
+            Demo video · {Math.floor(project.demo.seconds / 60)}:{String(project.demo.seconds % 60).padStart(2, "0")}
+          </AppLink>
+        </li>
+      ) : null}
       {repo ? (
         <li>
           <a href={repo} target="_blank" rel="noopener noreferrer" className="chip transition-colors hover:border-accent hover:text-ink">

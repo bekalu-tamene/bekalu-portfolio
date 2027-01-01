@@ -6,10 +6,11 @@ import { getAllProjects, getProject, getRawBody, headingsOf } from "@/lib/conten
 import { ogImage } from "@/lib/og";
 import { STATUS_LABEL } from "@/components/projects/project-card";
 import { PipelineDiagram } from "@/components/projects/pipeline";
+import { DemoVideo } from "@/components/projects/demo-video";
 import { TableOfContents } from "@/components/ui/toc";
 import { AppLink } from "@/components/ui/app-link";
-import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
-import { site } from "@/lib/site";
+import { ArrowRight, ArrowUpRight, Play } from "@/components/ui/icons";
+import { site, siteUrl } from "@/lib/site";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -70,6 +71,22 @@ export default async function ProjectPage({ params }: PageProps) {
     ...(project.links?.live ? { url: project.links.live } : {}),
   };
 
+  // Search results can show the recorded demo as a video: absolute URLs, the
+  // poster, the recording date and the length (https://schema.org/VideoObject).
+  const videoLd = project.demo
+    ? {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: `${project.title} · live demo`,
+        description: project.demo.note,
+        thumbnailUrl: [`${siteUrl}${project.demo.poster}`],
+        uploadDate: project.demo.recorded,
+        duration: `PT${project.demo.seconds}S`,
+        contentUrl: `${siteUrl}${project.demo.src}`,
+        embedUrl: `${siteUrl}/work/${project.slug}`,
+      }
+    : null;
+
   return (
     <main id="main" tabIndex={-1} className="page-pad relative">
       <div className="mx-auto w-full max-w-[80rem] px-5 sm:px-8">
@@ -119,7 +136,32 @@ export default async function ProjectPage({ params }: PageProps) {
               </div>
             </dl>
 
-            {project.links?.repo || project.links?.live || project.links?.docs ? (
+            {project.demo ? (
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href="#demo" className="btn btn-primary">
+                  <Play className="text-[1.05em]" />
+                  Watch the demo
+                </a>
+                {project.links?.live ? (
+                  <a href={project.links.live} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                    Live demo
+                    <ArrowUpRight className="text-[1.05em]" />
+                  </a>
+                ) : null}
+                {project.links?.repo ? (
+                  <a href={project.links.repo} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                    Repository
+                    <ArrowUpRight className="text-[1.05em]" />
+                  </a>
+                ) : null}
+                {project.links?.docs ? (
+                  <a href={project.links.docs} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                    Docs
+                    <ArrowUpRight className="text-[1.05em]" />
+                  </a>
+                ) : null}
+              </div>
+            ) : project.links?.repo || project.links?.live || project.links?.docs ? (
               <div className="mt-8 flex flex-wrap gap-3">
                 {project.links?.live ? (
                   <a href={project.links.live} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
@@ -170,6 +212,8 @@ export default async function ProjectPage({ params }: PageProps) {
             </p>
           </div>
         </section>
+
+        <DemoVideo project={project} />
 
         {project.metrics.length > 0 ? (
           <section aria-label="Key numbers" className="mt-16">
@@ -232,7 +276,10 @@ export default async function ProjectPage({ params }: PageProps) {
           </AppLink>
         </p>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoLd ? [softwareLd, videoLd] : softwareLd) }}
+      />
     </main>
   );
 }

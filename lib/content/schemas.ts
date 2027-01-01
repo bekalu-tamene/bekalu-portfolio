@@ -41,6 +41,26 @@ const gallerySchema = z.strictObject({
 });
 
 /**
+ * A recorded live-demo video that ships with the site (public/videos/…),
+ * with its poster and a note on what a viewer should know about the recording.
+ */
+const demoSchema = z.strictObject({
+  /** Path under public/, e.g. /videos/atlas.mp4 */
+  src: z.string().min(1).regex(/^\/videos\/[a-z0-9-]+\.mp4$/, "use /videos/<name>.mp4"),
+  /** Poster frame, e.g. /videos/atlas-poster.jpg */
+  poster: z.string().min(1).regex(/^\/videos\/[a-z0-9-]+\.jpg$/, "use /videos/<name>.jpg"),
+  /** Length in whole seconds, as shown on the page and in structured data. */
+  seconds: z.number().int().min(1).max(3600),
+  /** Recording date, ISO (2026-12-31); YAML reads a bare date as a Date, which is accepted. */
+  recorded: z.preprocess(
+    (value) => (value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString().slice(0, 10) : value),
+    z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use the ISO date, e.g. 2026-12-31"),
+  ),
+  /** What a viewer should know: cuts, the deployment's mode. Shown under the player. */
+  note: z.string().min(1).max(500),
+});
+
+/**
  * Architecture diagram: a short list of stages and the arrows between them.
  * Stages display left → right; a "loop" edge is drawn as an arrow that
  * goes back to an earlier stage (e.g. the critic sending work back).
@@ -95,6 +115,7 @@ export const projectSchema = z.strictObject({
   metrics: optional(z.array(metricSchema).default([])),
   pipeline: optional(pipelineSchema.optional()),
   gallery: optional(z.array(gallerySchema).default([])),
+  demo: optional(demoSchema.optional()),
   /** Short category line on the home-page card, e.g. "Agentic Workflow Automation". */
   category: optional(z.string().min(1).optional()),
   /** Exact status shown on the cards, e.g. "Live demo" or "Live demo · account required". */

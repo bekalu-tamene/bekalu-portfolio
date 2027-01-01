@@ -10,7 +10,7 @@ Built as a fast, static, content-driven site: **Next.js 16 (App Router)**, **Rea
 
 - **Interactive hero** — a large portrait whose head rises out of its frame (a local cut-out, `public/images/portrait-cutout.png`), desaturated with colour on hover, and the four flagship systems as floating, draggable link chips around it; a click opens the case study. A second interactive exhibit lets you drag the stages of ATLAS's real research pipeline (clearly an illustration, with a link to the live demo for real traces).
 - **Case studies with evidence** — architecture diagrams, verified metrics, screenshots from the live deployments (OpsMesh's gallery is captured from its public demo), and three destinations on every card: case study, source code and live demo where one exists. Every status is exact ("Live demo", "Live demo · account required") and every number on the site is counted from a repository.
-- **Case studies with evidence** — architecture diagrams, verified metrics, product screenshots from the live deployments, and links to code. Every number on the site traces to a public repository.
+- **Live demo videos front and centre** — a recorded live-demo video of ATLAS, OpsMesh and MarketPulse AI, one continuous take from each live deployment, on each case study (`public/videos/`): near the top of the page, with a poster frame from the recording and a play affordance over it, a "Watch the demo" action in the hero, and a duration-labelled chip on every card. Nothing loads before the visitor presses play; every cut and every limitation of the deployment is written under the player.
 - **Engineering journal** — long-form notes on agent security and citation honesty, designed like a professional publication: a "read this first" box, a drop cap, a scroll-spy table of contents, sourced chart figures, enlargeable exhibits and interactive figures (a four-rung citation ladder and a Rule-of-Two checker), each with its own share card.
 - **One-file résumé** — the whole résumé lives in `content/resume.mdx`; the page and the downloadable PDF render from it.
 - **Beginner-safe content tools** — guided wizards for adding projects and articles, and a validator that explains every problem in plain English before anything can go public.
@@ -91,7 +91,7 @@ content/
   resume.mdx                the whole résumé (page + PDF render from this)
   projects/<slug>/          project.mdx + cover.* + gallery/
   journal/<slug>/           article.mdx (+ optional cover.*)
-public/                     generated images, fonts (self-hosted), icons, résumé PDF
+public/                     generated images, fonts (self-hosted), icons, résumé PDF, demo videos (videos/)
 scripts/                    wizards, validator, picture sync, share-card generator
 docs/CONTENT-GUIDE.md       the beginner guide to all content editing
 ```
@@ -147,7 +147,7 @@ The home page shows the **two newest** journal notes; `/journal` lists every pub
 When you receive a new version as a zip, put it in the project folder (the one containing `package.json`) and run:
 
 ```powershell
-Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.9.zip" -DestinationPath "." -Force
+Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.1.0.zip" -DestinationPath "." -Force
 powershell -NoProfile -ExecutionPolicy Bypass -File .\APPLY-UPDATE.ps1
 ```
 

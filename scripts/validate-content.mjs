@@ -119,6 +119,15 @@ function readKind(kind, file, schema, label) {
       }
     }
 
+    // ---- demo video: its files ship in public/videos ----
+    if (kind === "projects" && data.demo) {
+      for (const key of ["src", "poster"]) {
+        if (!existsInPublic(data.demo[key])) {
+          problem(rel, `The demo ${key} "${data.demo[key]}" was not found.`, "Put the file in public/videos/ (the folder ships with the site).");
+        }
+      }
+    }
+
     // ---- cover picture in content folder ----
     if (kind === "projects") {
       const coverInContent = IMAGES.map((ext) => path.join(dir, dirent.name, `cover${ext}`)).find((p) => fs.existsSync(p));

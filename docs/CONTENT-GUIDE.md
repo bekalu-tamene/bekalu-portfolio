@@ -129,6 +129,12 @@ pipeline:                             # optional — architecture diagram, see s
     - { from: "llm", to: "in", label: "retrieve", kind: "loop" }
 gallery:                               # optional — extra pictures, see section 5
   - { src: "/images/projects/atlas/gallery/architecture.webp", alt: "Architecture overview" }
+demo:                                  # optional — a recorded live-demo video, see section 5
+  src: "/videos/atlas.mp4"             # the video, from public/videos/
+  poster: "/videos/atlas-poster.jpg"   # the still shown before play
+  seconds: 45                          # its length in whole seconds
+  recorded: 2026-12-31                 # the recording date
+  note: "Recorded in one take on the live deployment; loading waits are cut."
 tier: "flagship"                       # flagship = full case study | experiment = smaller build (a row under "More experiments")
 featured: false                        # true = shown large on the home page
 order: 1                               # position among featured projects (lower = earlier)
@@ -143,6 +149,7 @@ Notes:
 * **`statusNote`** replaces that label on the cards with your exact wording, e.g. `"Live demo"`, `"Live demo · account required"` or `"In development"`. It keeps the status honest: it distinguishes a live demo from active development.
 * **`category` and `highlights`** only appear on the home-page cards. Keep highlights to facts you can show in the repository (numbers, mechanisms), never to outcomes you cannot prove.
 * **`metrics`** are *proof numbers*. Only include numbers you can defend in an interview. A metric may carry an extra `note` — `{ label: "Eval pass rate", value: "5 / 6", note: "5 scenarios of 6 on the recorded benchmark" }` — shown as a small line under the value.
+* **`demo`** adds a recorded video of the live product to the case study (section 5). The `note` is shown under the player and must say what the recording does not show: shortened or cut waits, a deployment running in a limited mode, anything blurred.
 * **`tier: "experiment"`** is for smaller builds worth recording but not worth a full case study. They appear in a compact list on `/work` and get their own page.
 * **`draft: true`** is also the right choice for a project that is not ready to be shown yet (this is how Legacy Portal Automator is kept at the moment: `content/projects/legacy-portal-automator/`). Set it back to `false` when it is — and add its name to the `appliedIn` lists in `lib/capabilities.ts` and to the `PRACTICE` evidence in `components/home/sections.tsx` if you want it there.
 * **`featured` / `order`** only matter for the home page. The home page shows the projects with `featured: true`, ordered by `order` then by `year`. Keep it to the three or four strongest.
@@ -165,6 +172,14 @@ Notes:
 * Make a `gallery/` folder inside the project folder: `content/projects/<slug>/gallery/`.
 * Reference each picture in the settings (as above) or directly in the text with the `<Figure>` component (section 7).
 * Any size; 1200–1600 px wide is ideal. Always write an `alt` that describes what is shown — it is used by screen readers and when the image fails to load.
+
+### Demo video (`demo`)
+
+* A short recording of the real product, **end to end, 40–60 seconds**, 1920 × 1080, MP4 (H.264). The three existing ones were recorded from the live deployments on 31 Dec 2026 and are under 7 MB each.
+* Put the video and a poster frame (JPEG, 1920 × 1080) in **`public/videos/`** — this folder is *not* generated, it ships with the site as it is. Name them after the project: `public/videos/<slug>.mp4`, `public/videos/<slug>-poster.jpg`.
+* Nothing loads until a visitor presses play: the page shows the poster only.
+* Write the `note` honestly. A demo that was cut for length, that ran against a deployment without an LLM key, or that blurred other people's data must say so — a viewer who opens the live product should not be surprised by a difference.
+* To replace a video, overwrite the file under the same name and update `seconds` if the length changed.
 
 ### Journal covers
 
@@ -381,6 +396,7 @@ The last line is either `OK — n project(s), m article(s), no issues.` or a num
 | `A setting still contains [placeholder] text` | Same, in the settings | Replace it |
 | `The live link is also used by content/projects/…` | Two projects link to the same repo or demo | Keep one, or correct the link |
 | `The picture "…" was not found` | A `<Figure>` or gallery path has no file in `content/` | Put the file in the folder (or `gallery/`) or fix the path |
+| `The demo src "…" was not found` | The `demo.src` or `demo.poster` path has no file | Put the file in `public/videos/` or fix the path |
 | `The picture "…" does not exist in public/images` | The file is elsewhere | Move it into the project's folder |
 | `HTML comments (<!-- … -->) are not allowed in .mdx files — the build fails with a parser error.` | HTML comment used | Replace with `{/* … */}` on its own line |
 | `Could not render content/… .mdx` (in the dev server or terminal) | The Markdown could not be parsed | The message names the position: usually an HTML comment, an unclosed tag, or a bare `<`/`{` (section 7) |

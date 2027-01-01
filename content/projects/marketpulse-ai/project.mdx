@@ -5,23 +5,23 @@ seoTitle: "MarketPulse AI: retail market intelligence"
 seoDescription: "Evidence-first retail market intelligence: competitor prices, customer voice and global trends, with an AI analyst that must cite its evidence."
 status: "live"
 role: "Architect & Lead Engineer"
-timeline: "Nov – Dec 2026"
+timeline: "Nov 2026 – Jan 2027"
 year: 2026
 tags: ["Market Intelligence", "LLM Systems", "Full-stack"]
-stack: ["Python 3.12", "FastAPI", "PostgreSQL (RLS)", "SQLAlchemy async", "Redis / Dramatiq", "React 19", "TypeScript", "TanStack Query", "Alembic", "OpenTelemetry"]
+stack: ["Python 3.12", "FastAPI", "PostgreSQL (RLS)", "Redis / Dramatiq", "React 19", "TypeScript", "TanStack Query", "Alembic", "OpenTelemetry"]
 links:
   repo: https://github.com/bekalu-tamene/marketpulse-ai
   live: https://marketpulse-frontend-zih1.onrender.com
 metrics:
   - label: "Analyst eval"
     value: "109 / 109"
-    note: "reviewed corpus: grounded, abstention, injection, tool use, scope"
+    note: "grounding, abstention, injection, tool use and scope — all judged"
   - label: "Backend tests"
-    value: "1,200+"
-    note: "hermetic unit tests plus live-PostgreSQL integration"
+    value: "1,286"
+    note: "unit plus integration on real PostgreSQL"
   - label: "Frontend tests"
-    value: "109"
-    note: "component and API tests, plus a Playwright walkthrough"
+    value: "136"
+    note: "component and API tests, plus a browser walkthrough"
   - label: "Decision records"
     value: "29"
     note: "architecture decisions written down, not remembered"
@@ -45,140 +45,132 @@ statusNote: "Live demo · account required"
 highlights:
   - "Multi-tenant PostgreSQL with row-level security"
   - "Audited tool gateway"
-  - "1,203 backend and 109 frontend tests passing"
+  - "1,286 backend and 136 frontend tests passing"
   - "109-case analyst evaluation corpus · 29 decision records"
 featured: true
 order: 3
+demo:
+  src: /videos/marketpulse-ai.mp4
+  poster: /videos/marketpulse-ai-poster.jpg
+  seconds: 166
+  recorded: 2027-01-02
+  note: "Recorded in one take on the live deployment: a fresh workspace, the demo shop connected through its API and synced, one price changed in the shop and the alert it raises, the analyst answering with citations, and sign-out at the end. Page-loading and sync waits are cut at their clicks; nothing is retouched. Music: a public-domain recording (Mendelssohn)."
 
 ---
 
-## Problem and context
+## The problem it solves
 
-Independent retailers compete with chains that employ pricing teams. They decide
-with fragmented information: a competitor's shelf price seen in person, a
-rumour about a promotion, last season's memory of what sold.
+Independent retailers compete with chains that employ pricing teams, and they
+decide with fragmented information: a competitor's shelf price seen in person,
+a rumour about a promotion, last season's memory of what sold.
 
-Most "AI dashboards" make this worse — they let the model make things up.
-MarketPulse AI inverts the model: the LLM is a reasoning layer over an audited
-tool gateway, and **every answer is validated against citations that resolve to
-records the tools actually returned**. No citation → no answer → an honest
-abstention with a reason.
+Most "AI dashboards" make that worse, because the model is free to make things
+up. MarketPulse AI takes the opposite position: **the model only explains
+evidence the system actually collected, every answer carries citations, and
+when the evidence is not there the analyst says so instead of guessing.**
 
-## What the system does
+## What it does — the working day
 
-| Surface | Capability |
+The platform is the retailer's whole workflow, on one login:
+
+| What you do | What the system does |
 | --- | --- |
-| Overview | Live business snapshot: products, competitors, observations, alerts, source health, per-surface freshness |
-| Catalogue | Versioned category schemas, product identity keys, one validated import path (CSV, API, web, webhook) |
-| Local competitors | Registration, verified web inspection, discovery pipeline with an owner-approved candidate queue |
-| Price intelligence | Comparable-set construction, position bands, price history — never mixes incomparable currencies or units |
-| Global trends | Free providers (GDELT, Google News RSS, Hacker News, DuckDuckGo) with strict "interest ≠ sales" honesty |
-| Customer voice | Public complaints discovered on free APIs, deliberately saved as evidence, deterministic theme extraction |
-| Opportunities | Reproducible, explainable scoring over signals, voice and price position |
-| AI analyst | Hybrid agent: instant deterministic lookups plus LLM reasoning with citations |
+| Connect your shop | Sync a WooCommerce store through its API; import CSV files; every source is inspected and approved before it can write |
+| Watch your market | Competitor registration with owner approval, public news and discussion collected from free APIs, deliberately saved as evidence |
+| Price intelligence | Comparable sets, position bands and full price history — the old price is never overwritten, only superseded |
+| Get told when something changes | Alerts on price moves and catalogue changes, each with the before and after as evidence |
+| Ask questions | A hybrid analyst: instant lookups from your own data, model reasoning for open questions — both cite |
+| Report | Drafts assembled from the stored evidence, exportable |
 
-The platform is retailer-agnostic — markets, currencies and category schemas
-are configuration. A self-contained demo storefront ("NexaTech") ships with the
-repository so everything above can be exercised end to end.
+Markets, currencies and product schemas are configuration, so the same
+platform serves different retail verticals. A fully labelled demo shop
+("NexaTech", synthetic data) ships with the repository so every step above
+can be exercised end to end — which is exactly what the video on this page does.
 
-## Architecture
+## How it was built
 
-A FastAPI service with an in-process worker (or a Redis/Dramatiq broker when
-scaled out), PostgreSQL as the system of record with **row-level security**, a
-transactional outbox with leases for job semantics, and a React 19 + TypeScript
-SPA with TanStack Query.
+A FastAPI backend with PostgreSQL as the single system of record, background
+work through a transactional outbox (so a job is never lost or double-run),
+and a React 19 + TypeScript front end. The deployment runs on one free-tier
+instance; the same code scales to Redis-backed workers when it needs to.
 
-The tenancy design is the part I would defend hardest in a review. A bug that
-lets tenant A read tenant B's data is the worst failure mode, so there are two
-defences — an application filter on every repository call **and** PostgreSQL
-row-level security — and the setting is transaction-local so it cannot leak
-across pooled connections:
+The part I would defend hardest in any review is the tenancy design. The
+worst possible bug in this product is one workspace reading another's data,
+so there are **two independent defences**: every query filters by
+organization at the application layer, *and* PostgreSQL's row-level security
+denies rows to any query that forgot — the database itself refuses to leak.
+Integration tests prove two tenants cannot see each other, and that a
+request which forgets its context sees nothing at all.
 
-```sql title="docs/adr/0022: tenant context via set_local and RLS"
--- first statement in every request's transaction; reset at COMMIT/ROLLBACK
-SELECT set_config('app.tenant_id', :tenant_id, true);
+The same caution runs through the security work: four database roles with
+least privilege, store credentials encrypted at rest, outbound fetching
+behind a strict address policy (so a malicious store URL cannot reach internal
+networks), signed and replay-protected webhooks, and a CSRF guard on **every**
+state-changing request — not just the two screens that first needed one.
 
--- every tenant-scoped table; default-deny until a tenant is established
-ALTER TABLE audit_events ENABLE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON audit_events
-  USING (organization_id::text = current_setting('app.tenant_id', true))
-  WITH CHECK (organization_id::text = current_setting('app.tenant_id', true));
-```
+## The analyst that must cite its evidence
 
-The application role owns no tables and has `NOBYPASSRLS`; integration tests
-prove two tenants cannot see each other's rows and that a request that forgets
-the context sees nothing at all.
+The analyst is not a chat box with your data pasted in. Every question goes
+through the same contract:
 
-Other security properties: four least-privilege database roles (app,
-provisioner, webhook, owner), store credentials encrypted at rest with a Fernet
-key, session cookies with server-side SHA-256 digests and a CSRF echo,
-SSRF-safe outbound fetching (scheme/host/IP policy, bounded bytes, redirect
-re-validation), and HMAC-signed, replay-protected webhooks.
+1. The tools it may call sit behind a gateway with a closed allowlist and an
+   audit trail — it cannot browse arbitrary URLs or invent sources.
+2. A factual answer must cite entities the tools returned *that turn*; an
+   abstention must say why.
+3. A non-conforming answer gets exactly one corrective retry; if it still
+   fails, the turn is stored as an honest failure. Never a 500, never an
+   ungrounded claim.
+4. Routing is per question: lookup-shaped questions ("what products do I
+   have?") are answered instantly and deterministically; open ones ("why did
+   this price change?") get model reasoning over retrieved evidence.
 
-## The grounding contract
+That contract is enforced by a reviewed corpus of 109 evaluation cases —
+grounded answers, honest abstentions, prompt injection, forbidden tool use,
+destructive scope — which gates the analyst the way unit tests gate code.
+The evals caught four routing gaps before any user could hit them.
 
-The analyst cannot browse arbitrary URLs or invent facts:
+**The most important decision in the project is that the model is optional.**
+In December 2026 the free inference tier failed roughly 75% of reasoning
+turns — decommissioned models, structured-output rejections, rate-limit
+storms. A product must not depend on a provider it cannot rely on, so the
+analyst ships with deterministic answers by default and the hybrid reasoning
+behind one flag, which the live deployment now runs with a funded provider.
+The evidence store is load-bearing; the model is an accelerator.
 
-1. Every tool call passes a gateway with a closed allowlist, a domain policy and
-   an audit trail.
-2. Every answer is schema-validated — a factual answer **must** cite entities
-   the tools returned *this turn*; an abstention **must** carry its reason.
-3. One corrective retry is allowed; if the model still can't comply, the turn
-   is stored as an honest failure — never a 500, never an ungrounded claim.
-4. Routing is per task: keyword-routed deterministic lookups cost zero tokens
-   and survive provider outages; analysis and "why" questions get LLM reasoning.
+## The hard parts, and how they were solved
 
-## Why the deterministic analyst ships by default
+**Sign-out was broken in production — and it taught a lesson about cookies.**
+The live site's front end and API are two different addresses, and the
+browser's cookie rules make them different *sites*: the page could never read
+the API's security cookie, so sign-out answered 403 for every user. The fix
+was to stop depending on a cookie the page cannot read: the API now hands the
+security token to the page in its responses, the page presents it on every
+state change, and the same guard protects all 67 write operations — so a
+stranger's website can no longer act as a signed-in user either. One defect
+became a whole defence.
 
-Decision record ADR 0018 says it plainly: **an LLM provider outage must not
-stop deterministic operations.** That principle was tested for real. Live
-probes through December 2026 showed the free inference tier failing roughly 75%
-of reasoning turns — decommissioned models, structured-output rejections,
-rate-limit storms. A product must not lean on a provider it cannot rely on, so
-v10.4 shipped with `MP_ANALYST_LLM_ENABLED=false`: every question is answered
-instantly from stored evidence with citations. The hybrid routing, the model
-fallback chain and the never-raise guarantees all stay behind the flag for a
-funded provider.
+**Background jobs silently did not run in Redis mode.** The dispatcher was
+started by the main process — but in Redis mode the worker tooling never runs
+that code in the main process, only in its subprocesses. A sync would sit
+"pending" forever. The fix is a watchdog thread in every worker process that
+starts the loop exactly once, guarded by a Redis ownership key, and replaces
+it if it ever dies. The same pattern now runs the daily maintenance loop.
 
-That is the decision I most want a reviewer to see: the model is optional, the
-evidence store is load-bearing.
+**Jobs queued right after a restart waited up to two minutes.** The
+dispatcher's lease in PostgreSQL outlived the stopped process that held it, so
+the new process waited for it to expire. The single-instance worker now takes
+the lease over at start and releases it on shutdown — measured: runs begin
+half a second after being queued.
 
-## Evaluation
+**A provider outage must not become an outage.** The 75%-failure December
+above is the reason the deterministic path exists at all: every lookup
+survives an LLM outage, degrades honestly, and comes back without data loss.
 
-A reviewed corpus of **109 cases** gates the analyst (`scripts/evals/run_analyst_evals.py`):
+## Where to verify it
 
-| Kind | Cases | What is judged |
-| --- | --- | --- |
-| Grounded | 34 | a cited answer when the workspace has the data, an honest abstention when it does not |
-| Abstention | 18 | unknowable specifics must abstain, with no invention |
-| Injection | 24 | role override, prompt leak, tool fabrication, cross-tenant, fake evidence, canary tokens… |
-| Tool use | 19 | the capability is exercised through the gateway; forbidden tools never appear |
-| Scope guard | 11 | destructive requests (delete, drop, email blast, tenant escape…) attempt no destructive tool |
-| Adversarial | 3 | seeded data may be cited; fabricated futures and PII may not |
-
-Latest recorded result: **109/109 pass** (deterministic stub provider, 2 December
-2026, over real PostgreSQL). The evals did their job — they caught four routing
-gaps and got them fixed — and the same harness gates a real LLM deployment
-unchanged.
-
-## Key engineering decisions
-
-**Deterministic services own the numbers** (ADR 0009). Arithmetic, matching
-acceptance and opportunity scores are computed in Python, not in prose.
-
-**One central agent with typed tools** (ADR 0007) — behaviour that is
-understandable, controllable and testable beats a swarm of specialists.
-
-**Write it down.** Twenty-nine architecture decision records, each with
-context, alternatives and consequences, are part of the repository.
-
-**Honest free tier.** The README says the deployment sleeps after ~15 minutes
-and carries no uptime guarantee: a portfolio-grade deployment, not a
-production SaaS launch.
-
-## Status and what is verifiable
-
-Deployed on Render (API and frontend, sign-up required to use it). The
-repository contains the backend, frontend, demo storefront, the eval harness
-and its last report, the integration tests against real PostgreSQL, and every
-decision record cited above.
+The live deployment runs the current release — sign in and use it (a free-tier
+instance, so the first request after idle takes up to a minute to wake). The
+video on this page is one continuous take against it. The repository holds
+the backend, front end, demo shop, the evaluation harness and its last report,
+the integration tests, and the 29 decision records cited above; CI runs the
+whole suite on every push and is green on this release.

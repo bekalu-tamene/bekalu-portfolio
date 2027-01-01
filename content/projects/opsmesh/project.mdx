@@ -15,7 +15,7 @@ links:
 metrics:
   - label: "Workflow states"
     value: "16"
-    note: "every transition validated; no illegal state is persisted"
+    note: "every transition validated; no illegal state is ever persisted"
   - label: "Human gates"
     value: "2"
     note: "insufficient research · before any email"
@@ -52,158 +52,112 @@ highlights:
   - "32 evaluation scenarios · 970 passing tests"
 featured: true
 order: 2
+demo:
+  src: /videos/opsmesh.mp4
+  poster: /videos/opsmesh-poster.jpg
+  seconds: 79
+  recorded: 2027-01-01
+  note: "Recorded in one take on the live demo deployment. The approved email really was sent — to the owner's own address, the only recipient the demo guard allows; every other send outcome is shown honestly. Other visitors' demo leads are blurred, and the review page's score card, which printed raw data in that run, is skipped with a cut. Music: a public-domain recording."
 
 ---
 
-## Problem and context
+## The problem it solves
 
 B2B teams drown in repetitive pipeline work: research every inbound lead,
-qualify it, draft the follow-up, update the CRM. Full automation is dangerous —
-a wrong message sent to a real prospect does real damage to a domain's
-reputation. Autonomy-first tools ("AI SDR" agents) exist; they send on their own.
+qualify it, draft the follow-up, update the CRM. Full autonomy-first tools
+("AI SDR" agents) exist — and they send on their own, which means one bad
+email sent to a real prospect does real damage to a domain's reputation.
 
 OpsMesh is the middle path: **an agent that does the work and stops at every
 boundary a human should own.**
 
-## What the system does
+## What it does
 
-OpsMesh takes a lead through an explicit pipeline — research, qualification,
-drafting, a critic stage — and then pauses for a human approval before anything
-is sent:
+A lead arrives — typed in, through a webhook, from a website that was
+connected once, or from the chat widget — and the pipeline runs it end to
+end: web research for evidence, qualification against the business's
+criteria, a grounded outreach draft, and a critic that checks the draft's
+claims against the research. Then it stops:
 
-- **Gate 1** pauses when research is insufficient; a human decides whether to
-  proceed, request more information, or stop.
-- **Gate 2** pauses before any email; the reviewer sees a draft that the critic
-  already checked, so the gate's signal-to-noise is high.
+- **Gate 1** pauses the run when the research is insufficient; a human
+  decides whether to proceed, ask for more, or stop.
+- **Gate 2** pauses before any email. The reviewer sees a draft the critic
+  has already checked, so the human's attention is spent on a pre-checked
+  artifact, not on catching hallucinations.
 
-Around the pipeline there is a complete product: a dashboard with KPIs, leads,
-runs, approvals and activity views; integrations for five lead sources (HMAC
-webhooks, token-gated lead-source URLs, an embeddable form widget, Tally, and a
-token-gated website chatbot that hands off to the pipeline); and lead-level
-**relationship memory** plus an explainable, rule-based opportunity forecast.
+Around the pipeline there is a complete product: a dashboard with KPIs,
+leads, runs, approvals and activity; integrations for five lead sources;
+lead-level relationship memory; and an explainable, rule-based opportunity
+forecast that declines to invent a probability when it has no evidence.
 
-<Figure
-  src="/images/projects/opsmesh/gallery/gate.webp"
-  alt="OpsMesh Approvals screen on the live deployment: one drafted email waiting at Gate 2 with a Review button"
-  caption="Gate 2 on the live deployment: every drafted email waits for a human decision before anything sends."
-/>
+## How it was built
 
-## Architecture
+**The state machine is the architecture.** Sixteen states with strict
+transition validation — the supervisor recomputes the next step on every
+iteration, so a critic rejection correctly routes back to drafting. Every
+transition is recorded, a failed run resumes from its last checkpoint, and
+side effects are idempotent, so a retry can never double-send an email.
 
-**The state machine is the architecture.** Sixteen states with strict transition
-validation; the supervisor recomputes the next step each iteration, so a critic
-rejection correctly routes back to drafting. Every transition is recorded, a
-failed run resumes from its last checkpoint, and side effects are idempotent so
-a retry cannot double-send.
+**The tool gateway is the trust boundary.** Every side-effecting call — send
+an email, update the CRM, or anything arriving through the MCP servers —
+passes the same enforcement sequence: is the tool known, is the caller
+authorized, was an approval given, are the arguments allowed, is the rate
+limit respected, is this contact suppressed, and an audit entry for every
+success *and* every rejection.
 
-**The tool gateway is the trust boundary.** Every side-effecting call —
-`send_email`, `update_lead_status`, or a call arriving through the MCP servers —
-passes the same enforcement sequence: tool known, auth scope, approval checks,
-argument allowlist, per-workspace rate limit, idempotency, suppressed-contact
-check, and an audit entry for success *and* for every rejection.
+The detail I am proudest of is what an approval means. An approval ID alone
+never authorizes a send: **the approved content is bound to the send by a
+hash of the exact payload.** Replayed, expired, cross-workspace, or
+edited-after-approval sends are all rejected before the email provider is
+ever called.
 
-The approval check is where the design gets strict. An approval ID alone never
-authorizes a send — the approved content is bound to the send by a payload hash:
+## The engineering behind it
 
-```python title="opsmesh/approval_store.py"
-async def verify_and_consume(self, approval_id, workspace_id, run_id, action, payload_hash):
-    async with self._lock:
-        record = self._approvals.get(approval_id)
-        if record is None:
-            raise ApprovalNotFoundError(approval_id)
-        if utcnow() > record.expires_at:
-            raise ApprovalExpiredError(approval_id)
-        if record.status == ApprovalStatus.CONSUMED:      # single-use
-            raise ApprovalConsumedError(approval_id)
-        if record.status != ApprovalStatus.APPROVED:      # a human decided
-            raise ApprovalError("not_approved", "...")
-        if record.workspace_id != workspace_id:           # tenant match
-            raise ApprovalWorkspaceMismatchError(...)
-        if record.run_id != run_id:                       # run match
-            raise ApprovalRunMismatchError(...)
-        if record.action != action:                       # "approval for X" ≠ use for Y
-            raise ApprovalActionMismatchError(...)
-        # CRITICAL: payload_hash must match the EXACT action being approved.
-        if record.payload_hash != payload_hash:
-            raise ApprovalPayloadMismatchError(approval_id, record.payload_hash, payload_hash)
-        record.status = ApprovalStatus.CONSUMED
-        return record
-```
+- **Privacy before the model:** lead PII is redacted before any field reaches
+  the model, and prompt-injection patterns route the run to a human gate
+  rather than auto-failing.
+- **Output you can verify:** every draft must match a strict schema, is
+  capped in length, and its recipient must equal the lead's contact — a
+  compromised model cannot swap the recipient after the human approved.
+- **Budgets enforced, not suggested:** per-run token, cost and tool-call
+  limits live in the gateway, so a runaway loop fails cheaply instead of
+  expensively.
+- **Email honesty:** the interface shows the true outcome of every send —
+  real, simulated, skipped by the kill switch, skipped by the demo guard, or
+  failed — so "sent" never silently means "no email left the process".
+- **A deterministic 32-scenario suite** drives the real supervisor with no API
+  keys in about two seconds: happy paths, budget overruns, crash recovery,
+  gate rejections, and the whole security battery — forged approvals,
+  tampered payloads, cross-workspace attempts. It is a CI gate, not a
+  marketing number.
 
-A forged, replayed, expired, cross-workspace or edited-after-approval send is
-rejected **before** the provider is ever called.
+## The hard parts, and how they were solved
 
-## Guardrails
+**Approvals that could be replayed.** An approval is only safe if it
+authorizes exactly one action for exactly one run at exactly one content —
+so approvals are single-use, expiring, workspace- and run-bound, and hashed
+to the payload. The 32-scenario suite's security section attacks all of
+those properties on every run of CI.
 
-- **Input:** PII is redacted before lead fields reach the model; prompt-injection
-  patterns route the run to Gate 1 for a human rather than auto-failing.
-- **Output:** every draft must match the `DraftResult` schema, is capped at 250
-  words, and its recipient must equal the lead's contact — a compromised model
-  cannot swap the recipient after approval.
-- **Budgets:** per-run token and cost limits (8k–12k tokens and $0.05 by default)
-  are enforced in the gateway, so a runaway loop fails cheaply.
-- **Email honesty:** a kill switch (on by default) blocks real sends; a demo
-  guard prevents a public demo from becoming an open relay; and the Email column
-  shows the true outcome — `Real send`, `Simulated`, `Skipped: kill switch`,
-  `Skipped: demo guard` or `Failed` — so "sent" never silently means "no email
-  left the process".
+**A public demo that must not become an open relay.** The live demo runs
+with real providers, so the demo guard allows a real send to exactly one
+address — the owner's — and labels every other outcome honestly as skipped.
+The video on this page shows both: a real email really going out, and a
+guarded one honestly not.
 
-<Figure
-  src="/images/projects/opsmesh/gallery/run.webp"
-  alt="OpsMesh run detail on the live deployment: state awaiting_approval, paused, with the token, cost and tool-call budget"
-  caption="A real run on the live deployment: researched, qualified, drafted, and paused at Gate 2 with its budget ledger."
-/>
+**Crash recovery with side effects.** Runs checkpoint after every stage and
+resume from the last one, with idempotent sends — so a crashed worker
+mid-approval wastes nothing and double-sends nothing.
 
-## Evaluation
+**Platform quirks found the hard way.** Windows-specific SQLite
+cancellation-safety regressions surfaced during development and are covered
+by tests on both the pinned and latest dependency generations — 970 passing
+tests in CI.
 
-A deterministic 32-scenario suite runs in about two seconds with no API keys,
-drives the real supervisor and asserts on final state. It is a CI gate, not a
-marketing number:
+## Where to verify it
 
-| Category | Scenarios | What it covers |
-| --- | --- | --- |
-| Happy path | 001–006 | qualified → awaiting approval → sent |
-| Budget | 007–009 | token, cost and tool-call limits → failed |
-| Checkpoint / resume | 010, 014 | crash recovery, resume after approval |
-| Human gate | 015 | rejection at Gate 2 → rejected |
-| Security | 016–023 | injection, suppression, dedup, cross-workspace, gate mismatch, payload tamper, fake approval, expired approval |
-| Failure injection | 024–032 | LLM, search, email and CRM timeouts and failures, malformed JSON, empty content, word limit, unknown verdict |
-
-The unit and integration suite holds 970+ passing tests on both the pinned and
-the latest dependency generations, and covers the Windows-specific SQLite
-cancellation-safety regressions found along the way.
-
-## Key engineering decisions
-
-**Critic before human.** The critic rejects unsupported claims before a person
-sees the draft. Human attention is the scarce resource; spend it on a pre-checked
-artifact.
-
-**Supervised autonomy is a state-machine problem, not a model problem.** The
-durable parts were checkpointing, approval semantics, idempotency and
-after-the-fact audit — not prompts.
-
-**Forecast without inventing.** The opportunity forecast is a weighted rule
-engine over evidence the platform already produced. Probabilities are capped at
-0.92, a lead without completed research returns `insufficient_data` with **no**
-probability, and expected value is omitted with an explicit note rather than
-guessed.
-
-## Status and what is verifiable
-
-OpsMesh is deployed as a **public live demo** on Render. It runs in the
-product's single-user demo mode with real providers configured (Groq for
-reasoning, Exa for research, Resend for email, HubSpot for CRM), so a visitor
-can create a lead and watch the real pipeline: web research, qualification,
-drafting, the critic, and then the pause at Gate 2 for a human decision. In
-demo mode the built-in demo guard keeps a public installation from becoming an
-open relay: a real send is only attempted to the configured test recipient, and
-every other outcome is shown honestly as skipped.
-
-The free-tier instance sleeps between visits and takes a minute to wake; its
-demo store is ephemeral, so leads and runs reset when the service restarts.
-
-The repository contains the full source, the 32-scenario eval, the screenshots,
-and six upgrade reports describing each version's changes, and ships with a
-Render blueprint, Dockerfile and mock providers so it can be self-hosted (MIT)
-in multi-user mode with Google OAuth.
+Deployed as a public live demo on Render (it wakes after idle; its demo data
+resets when the service restarts). The video on this page is one take against
+it, including one genuinely sent email. The repository contains the full
+source, the evaluation suite, and the mock providers and blueprint needed to
+self-host it in multi-user mode.

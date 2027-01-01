@@ -46,14 +46,14 @@ if (-not (Test-Path -LiteralPath (Join-Path $root "package.json"))) {
 # This script ships inside the release zip. The folder must already hold THAT
 # release (its package.json comes with the zip): any other version means the zip
 # was not extracted here, or only partly.
-$release = "2.0.9"
+$release = "2.1.0"
 $pkg = Get-Content -LiteralPath (Join-Path $root "package.json") -Raw | ConvertFrom-Json
 if ($pkg.version -ne $release) {
     Write-Host ""
     Write-Host ("  X This folder holds a different site version (package version " + $pkg.version + "); this script finishes " + $release + ".") -ForegroundColor Red
     Write-Host "    The new files were not extracted here yet. Run this first:"
     Write-Host ""
-    Write-Host ('      Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.0.9.zip" -DestinationPath "." -Force') -ForegroundColor White
+    Write-Host ('      Expand-Archive -LiteralPath ".\bekalu-portfolio-v2.1.0.zip" -DestinationPath "." -Force') -ForegroundColor White
     Write-Host ""
     Write-Host "    (use the name of the zip you downloaded), then run this script again."
     Write-Host "    Nothing was changed."
@@ -63,7 +63,11 @@ if ($pkg.version -ne $release) {
 # extracted only partly, and a build would silently publish the old site.
 $mustHave = @(
     "public\google12bb92f320c9a711.html",
-    "public\images\portrait-cutout.png"
+    "public\images\portrait-cutout.png",
+    "public\videos\atlas.mp4",
+    "public\videos\opsmesh.mp4",
+    "public\videos\marketpulse-ai.mp4",
+    "components\projects\demo-video.tsx"
 )
 foreach ($rel in $mustHave) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $rel))) {

@@ -15,7 +15,7 @@ links:
 metrics:
   - label: "Knowledge base"
     value: "2,067"
-    note: "chunks across 8 documents"
+    note: "chunks across 8 technical documents"
   - label: "Tokens per query"
     value: "10–18k"
     note: "about $0.003–0.006"
@@ -41,110 +41,108 @@ highlights:
   - "Source-linked answers"
 featured: true
 order: 1
+demo:
+  src: /videos/atlas.mp4
+  poster: /videos/atlas-poster.jpg
+  seconds: 55
+  recorded: 2027-01-01
+  note: "Recorded in one take on the live deployment. The two answer waits are shortened and labelled with their speed (×4 and ×8); nothing is retouched or reordered. Music: a public-domain recording."
 
 ---
 
-## Problem and context
+## The problem it solves
 
-Industrial maintenance teams sit on thousands of pages of technical documentation —
-manuals, standards, service bulletins, equipment specifications — and still
-answer the same questions from memory or by searching PDFs by hand. The knowledge
-exists; under pressure it is not retrievable.
+Industrial maintenance teams sit on thousands of pages of technical
+documentation — manuals, standards, service bulletins, equipment
+specifications — and still answer the same questions from memory or by
+searching PDFs by hand. The knowledge exists; under pressure it is not
+retrievable.
 
-ATLAS turns that pile into a knowledge base that answers **with citations**: every
-statement in an answer points back to the passage it came from, and the source
-opens at the right page.
+ATLAS turns that pile into a knowledge base that answers **with citations**:
+every statement in an answer points back to the passage it came from, and
+clicking a citation opens the source at the right page. Questions outside the
+documents ("how do I bake bread?") are refused with an explanation instead
+of answered from the model's memory.
 
-## What the system does
+## What it does
 
-Given a maintenance question, ATLAS plans a research approach, retrieves relevant
-chunks, writes an answer with inline `[eN]` citations, and then runs an
-independent **critic** stage that checks each claim against the evidence before
-anything ships. Out-of-scope questions ("How do I bake bread?") are refused with
-an explanation instead of answered from the model's memory.
+Ask a maintenance question through the web interface and watch the pipeline
+run with live per-stage timings: the agent plans its research, retrieves the
+relevant passages, writes an answer with numbered citations, and an
+independent **critic** stage checks each claim against the evidence before
+anything ships. Answers stream in; citations open the source document;
+suggested follow-ups continue the research.
 
-The live UI is a chat-product shell with server-sent-events streaming: you watch
-the four stages run with per-stage timings, then the answer lands with numbered
-citations and follow-up suggestions.
+## How it was built
 
-## Architecture
+The agent is four components with three different jobs, deliberately not a
+swarm of specialists:
 
-The agent is four components with three different jobs:
+- **Planner** — a small, fast model that makes one binary decision per step:
+  retrieve, synthesize, or refuse.
+- **Retriever** — vector search over an SQLite + numpy store: zero exotic
+  dependencies, fully portable, and ample for two thousand chunks.
+- **Synthesizer** — the large model, writing the user-facing answer with
+  citations.
+- **Critic** — a second model that validates the synthesizer's claims and
+  sends the loop back when it finds one that is unsupported.
 
-- **Planner** (`gpt-oss-20b`) makes one binary decision per step: retrieve,
-  synthesize, or refuse.
-- **Retriever** runs vector search over an SQLite + numpy store — zero
-  dependencies, portable, and enough for two thousand chunks.
-- **Synthesizer** (`gpt-oss-120b`) writes the user-facing answer with citations.
-- **Critic** (`gpt-oss-20b`) validates the synthesizer's claims and sends the
-  loop back when it finds an unsupported one.
+Every run is bounded and the bounds are enforced: at most 8 reasoning steps,
+45 seconds and 30,000 tokens per question — so a user can never be left
+waiting on a runaway agent, and the hosting proxy can never time out into an
+error page the user sees.
 
-The model tiering is deliberate and lives in one settings object:
+## The engineering behind it
 
-```python title="src/atlas/config.py"
-groq_planner_model: str = "openai/gpt-oss-20b"
-groq_synthesizer_model: str = "openai/gpt-oss-120b"
-# 8B models are NOT reliable enough for the critic schema (verified in
-# eval: the ambiguous case failed with llama-3.1-8b-instant). 20B is the
-# minimum reliable critic model.
-groq_critic_model: str = "openai/gpt-oss-20b"
+**The critic is the most important component.** Without it, the synthesizer
+confidently writes facts that are not in the evidence; with it, an unsupported
+claim is caught before the answer ships, rewritten, or — after three loops —
+replaced by an honest abstention. That single design choice is what makes
+citations trustworthy enough to click.
 
-# --- Agent Bounds ---
-max_agent_steps: int = Field(default=8, ge=1, le=50)
-run_timeout_seconds: float = Field(default=45.0, ge=1.0, le=600.0)
-max_tokens_per_run: int = Field(default=30_000, ge=1000, le=1_000_000)
-```
+**Model tiering cut token cost by roughly 40%.** The planner only makes a
+binary decision, so it runs on a small model; the synthesizer and critic get
+the large ones. Quality did not drop — the money went where it changes the
+answer.
 
-Every bound is enforced: a run cannot exceed 8 agent steps, 45 seconds or
-30,000 tokens. The 45-second timeout is chosen to stay under the hosting
-provider's proxy timeout, so users never see a gateway error page.
+**Defence in depth around the model:** every query is sanitised (control
+characters, hidden-direction tricks and fake evidence tags are stripped),
+scanned for prompt-injection patterns and logged, and a fail-closed redactor
+removes anything that looks like an API key from every output. A rate limit
+of five questions per minute protects the free-tier quota the service runs
+on.
 
-## Evaluation harness
+**Evaluation without a bill:** the benchmark records real model responses
+once and replays them as fixtures, so every later evaluation run is free,
+deterministic and diffable — the same discipline as unit tests, applied to
+agent behaviour.
 
-Evaluation is part of the repository, not an afterthought: `eval/benchmark.jsonl`
-defines the cases, a `FixtureProvider` records real model responses once and
-replays them, so every later eval run is free, deterministic and diffable in
-code review. The runner writes a run trace per case, which is what the critic
-and the approval flow read back.
+## The hard parts, and how they were solved
 
-Published result figures are being refreshed against the current build and are
-deliberately not shown here; the benchmark files and the runner are in the
-repository for anyone who wants to reproduce a run.
+**The critic's small model could not be trusted.** An 8B-class model failed
+the critic's output schema on exactly the ambiguous cases it existed to
+judge — discovered in evaluation, not in production. The critic now runs on
+a 20B-class model, the verified minimum for that job, while the planner
+(which genuinely only decides "retrieve or refuse") stays small.
 
-## Defense in depth
+**The free tier's proxy would cut long runs off.** The 45-second bound is
+chosen to finish under the host's proxy timeout, so users see an answer or an
+honest abstention — never a gateway error page.
 
-Four independent layers in `atlas.security`, wired through the API:
+**A critic that cannot answer must not kill the query.** When the critic
+returns unparseable output, the system degrades gracefully: the synthesizer's
+answer is accepted, the failure is logged, and the run finishes — instead of
+a retry cascade burning the budget on one question.
 
-1. **Sanitizer** strips control characters, Trojan-Source bidi and zero-width
-   characters, and fake evidence tags from every query.
-2. **Injection scanner** detects injection signatures in queries and evidence and
-   records them in the run trace (`GET /runs/{run_id}`) — it never blocks.
-3. **Redactor** is a fail-closed last line: every known API-key format is stripped
-   from answers, refusal reasons and error messages.
-4. **Rate limiter**: 5 requests per minute per client, because each query burns
-   10–18k tokens on a free tier with a daily quota.
+**Proof beats claims.** Published result figures are being refreshed against
+the current build and are deliberately not shown here; the benchmark files
+and the recorded-fixture runner are in the repository for anyone to
+reproduce a run.
 
-## Key engineering decisions
+## Where to verify it
 
-**The critic is the most important component.** Without it the synthesizer
-hallucinates facts that are not in the evidence; every answer on the live demo
-carries citations precisely because the critic checks each claim against the
-retrieved evidence before it ships.
-
-**Model tiering cut token cost by 40%.** The planner only makes a binary
-decision; it does not need a 120B model. Quality did not drop.
-
-**Fixture-based evaluation.** A live eval run costs more tokens than the free
-daily quota allows, so a `FixtureProvider` records real responses once and
-replays them, making every later eval free and deterministic.
-
-**Graceful degradation over hard failure.** When the critic cannot produce
-valid JSON, the synthesizer's output is accepted and the failure is logged,
-instead of a cascade of retries killing the query.
-
-## Status and what is verifiable
-
-Live at the link above (free tier — the first request after 15 minutes of
-inactivity takes 30–60 seconds). The repository contains the agent, the eval
-runner, the benchmark files and the recorded fixtures, the Dockerfile and the Render
-blueprint.
+Live at the link above — a free-tier instance, so the first request after
+idle takes 30–60 seconds to wake. The video on this page is one continuous
+take against it. The repository contains the agent, the evaluation runner and
+its fixtures, the benchmark files, and the Dockerfile and render blueprint to
+self-host it.
