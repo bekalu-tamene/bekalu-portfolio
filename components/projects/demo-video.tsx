@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import type { Project } from "@/lib/content/registry";
 import { shortDate } from "@/lib/format";
@@ -15,18 +16,22 @@ function mmss(seconds: number): string {
  * The recorded live-demo video of a project, presented the way portfolio
  * research says demos work best: near the top of the page, with the poster
  * frame of the real recording and an unmistakable play affordance over it.
- * Nothing loads until the visitor presses play: the player shows the poster
- * only (preload="none").
+ *
+ * Weight: the poster is served through next/image (an optimized, lazy-loaded
+ * copy of the frame, tens of KB instead of the full JPEG) and the video
+ * itself loads nothing at all (preload="none") until the visitor presses
+ * play. A page with this section is no heavier than one without it.
  */
 export function DemoVideo({ project }: { project: Project }) {
   const demo = project.demo;
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [started, setStarted] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const [playing, setPlaying] = useState(false);
   if (!demo) return null;
   const label = `Live demo of ${project.title}: ${demo.seconds} seconds, recorded ${shortDate(demo.recorded)}`;
 
   const start = () => {
-    setStarted(true);
+    setPressed(true);
     void videoRef.current?.play();
   };
 
@@ -38,14 +43,14 @@ export function DemoVideo({ project }: { project: Project }) {
       <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-[var(--r-xl)] border border-line bg-surface shadow-float">
         <video
           ref={videoRef}
-          className="h-full w-full"
+          className="relative h-full w-full"
           controls
           preload="none"
-          poster={demo.poster}
           playsInline
           width={1920}
           height={1080}
           aria-label={label}
+          onPlaying={() => setPlaying(true)}
         >
           <source src={demo.src} type="video/mp4" />
           <p>
@@ -56,12 +61,17 @@ export function DemoVideo({ project }: { project: Project }) {
             .
           </p>
         </video>
-        {!started ? (
-          <button
-            type="button"
-            onClick={start}
-            className="group absolute inset-0 grid place-items-center bg-black/5"
-          >
+        {!playing ? (
+          <Image
+            src={demo.poster}
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 76rem, 100vw"
+            className="pointer-events-none absolute inset-0 object-cover"
+          />
+        ) : null}
+        {!pressed ? (
+          <button type="button" onClick={start} className="group absolute inset-0 grid place-items-center bg-black/5">
             <span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
             <span className="pointer-events-none absolute bottom-4 left-5 flex items-center gap-2 text-sm font-medium text-white/90">
               <Play className="text-[0.9em]" />
